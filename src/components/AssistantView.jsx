@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react'
 import { Sparkles } from 'lucide-react'
 import assistantPrompt from '../assistantPrompt.md?raw'
-import { getMatches, getOpponents, getPlayers, getInjuries, agendaClub, agendaPersonal, getModeloJuego, getConceptosCatalogo } from '../db.js'
+import { getMatches, getOpponents, getPlayers, getInjuries, getPartidosNpa, agendaClub, agendaPersonal, getModeloJuego, getConceptosCatalogo } from '../db.js'
+import { computePlayerStats } from '../statsEngine.js'
 import { toISODate, formatDateLong } from '../dateUtils.js'
 import PromptWorkbench from './PromptWorkbench.jsx'
 import PageHeader from './PageHeader.jsx'
@@ -72,9 +73,20 @@ function buildDataSummary() {
       return acc
     }, {})
     lines.push(`- Por posición: ${Object.entries(porPosicion).map(([k, v]) => `${k}: ${v}`).join(', ')}`)
-    const conTarjetas = players.filter((p) => (p.stats?.amarillas || 0) >= 2 || (p.stats?.rojas || 0) >= 1)
+    // Las tarjetas reales vienen de los partidos importados de NPA Stats; el
+    // campo manual `p.stats` (solo se rellena al importar un JSON de plantilla)
+    // se usa únicamente si ese jugador aún no tiene ningún partido importado,
+    // para no contar dos veces las mismas tarjetas.
+    const partidosNpa = getPartidosNpa()
+    const tarjetas = players.map((p) => {
+      const npa = computePlayerStats(partidosNpa, p.nombre).agg
+      return npa.partidos > 0
+        ? { p, amarillas: npa.yellow, rojas: npa.red }
+        : { p, amarillas: p.stats?.amarillas || 0, rojas: p.stats?.rojas || 0 }
+    })
+    const conTarjetas = tarjetas.filter((t) => t.amarillas >= 2 || t.rojas >= 1)
     if (conTarjetas.length > 0) {
-      lines.push(`- Jugadores a vigilar por tarjetas: ${conTarjetas.map((p) => p.nombre).join(', ')}`)
+      lines.push(`- Jugadores a vigilar por tarjetas (criterio de la app, no un reglamento: ≥2 amarillas o ≥1 roja acumuladas): ${conTarjetas.map((t) => `${t.p.nombre} (${t.amarillas} amarilla${t.amarillas === 1 ? '' : 's'}, ${t.rojas} roja${t.rojas === 1 ? '' : 's'})`).join(', ')}`)
     }
     const activas = getInjuries().filter((i) => i.estado === 'Activa')
     if (activas.length > 0) {
