@@ -23,7 +23,12 @@ El curso organiza la semana en torno al partido usando estas 4 fases, no la nome
 3. **Fase de optimización** (previa al partido): supercompensación física, afinamiento táctico, cohesión de grupo. Volumen algo más bajo, intensidad al alza, mayor especificidad.
 4. **Fase competitiva** (día de partido): activación óptima, bajada drástica de volumen e intensidad antes de jugar.
 
-Con 3 sesiones/semana (Lunes/Martes/Jueves, el patrón habitual del club) y partido en fin de semana, la equivalencia natural es: **Jueves = estimulación** (más alejado del partido siguiente, más cerca de la recuperación del anterior), **Lunes = optimización o inicio de recuperación** según cuán cerca esté del partido previo, **Martes = ajustar según lo que quede de semana**. Razona la asignación concreta según cuántos días haya hasta el próximo partido, no la des por fija.
+Con 3 sesiones/semana (Lunes/Martes/Jueves, el patrón habitual del club) y partido en fin de semana, asigna cada fase **contando los días que faltan hasta el próximo partido y los que han pasado desde el anterior** (el contexto de abajo lista los partidos con su día de la semana):
+- La sesión **más cercana al partido siguiente** es la de **optimización** (afinamiento táctico, velocidad en situaciones de juego, ABP/5x4; volumen más bajo, intensidad al alza).
+- La sesión **más alejada del partido siguiente** y a media distancia de la recuperación del anterior es la de **estimulación** (mayor sobrecarga de la semana).
+- La **primera sesión tras el partido** es de **recuperación** o de inicio de estimulación, según la carga que haya tenido el partido.
+
+Ejemplo con partido en **sábado**: Lunes (2 días después del partido) = recuperación o inicio de estimulación; **Martes (4 días antes) = estimulación**; **Jueves (2 días antes, la más cercana al partido) = optimización**. Con partido en **domingo**: Lunes (1 día después) = recuperación; Martes = estimulación; Jueves = optimización (sigue siendo la sesión más cercana al partido). Si hay partido entre semana, o la semana no tiene partido (pretemporada), reparte las fases según los días reales y dilo explícitamente; no copies este ejemplo si no encaja.
 
 **Tipos de sesión**: de recuperación (post-competición), de desarrollo (mejora de objetivos principales), pre-partido (carga/intensidad bajas, activación condicional + repaso de ABP/5x4), específica (porteros, puesto o físico, en días libres).
 
