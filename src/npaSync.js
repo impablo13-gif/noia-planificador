@@ -79,7 +79,8 @@ function emptyMatchStats() {
 }
 
 export function isNpaExport(data) {
-  return Boolean(data && data.formato === 'npa-stats-copia' && data.datos)
+  // Quinteto (la version generica de NPA Stats) escribe el mismo contenido con otro identificador.
+  return Boolean(data && (data.formato === 'npa-stats-copia' || data.formato === 'quinteto-copia') && data.datos)
 }
 
 // Export ligero de un solo partido (botón "Descargar datos (JSON)" en el
@@ -87,7 +88,7 @@ export function isNpaExport(data) {
 // pero sin plantillas/escudos, pensado para subir partido a partido sin
 // tener que generar la copia de seguridad entera cada vez.
 export function isNpaMatchExport(data) {
-  return Boolean(data && data.formato === 'npa-stats-partido' && data.partido)
+  return Boolean(data && (data.formato === 'npa-stats-partido' || data.formato === 'quinteto-partido') && data.partido)
 }
 
 const DIACRITICS_RE = new RegExp('[̀-ͯ]', 'g')
