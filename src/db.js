@@ -1034,11 +1034,12 @@ export function removeStaffMember(id) {
 // Perfil activo en ESTE navegador (quién usa la app ahora). Va aparte de la
 // organización porque es una preferencia del dispositivo, no un dato del
 // club, y por eso no entra en la copia de seguridad.
-const PERFIL_KEY = 'banquillo:perfil'
+const PERFIL_KEY = 'nexo:perfil'
+const PERFIL_KEY_ANTIGUA = 'banquillo:perfil'
 
 export function getPerfilActivo() {
   try {
-    const raw = localStorage.getItem(PERFIL_KEY)
+    const raw = localStorage.getItem(PERFIL_KEY) ?? localStorage.getItem(PERFIL_KEY_ANTIGUA)
     return raw ? JSON.parse(raw) : { rol: 'entrenador', staffId: null }
   } catch {
     return { rol: 'entrenador', staffId: null }
@@ -1179,4 +1180,43 @@ export function removeGeneradorFavorito(id) {
   const next = getGeneradorFavoritos().filter((f) => f.id !== id)
   writeJSON(KEYS.generadorFavoritos, next)
   return next
+}
+
+// ---------- Ficha integral: objetivos individuales y observaciones ----------
+// Viven dentro del propio jugador (no en otra colección) para que no haya
+// "una ficha por departamento": todo el cuerpo técnico escribe en la misma.
+
+function patchPlayerList(playerId, field, fn) {
+  const p = getPlayers().find((x) => x.id === playerId)
+  if (!p) return null
+  updatePlayer(playerId, { [field]: fn(p[field] || []) })
+  return getPlayers().find((x) => x.id === playerId)
+}
+
+export function addPlayerObjetivo(playerId, objetivo) {
+  const perfil = getPerfilActivo()
+  return patchPlayerList(playerId, 'objetivos', (list) => [
+    { id: uid(), texto: '', area: 'General', estado: 'en_curso', fechaLimite: '', autorRol: perfil.rol, autorStaffId: perfil.staffId || null, creado: toISODate(new Date()), ...objetivo },
+    ...list,
+  ])
+}
+
+export function updatePlayerObjetivo(playerId, id, patch) {
+  return patchPlayerList(playerId, 'objetivos', (list) => list.map((o) => (o.id === id ? { ...o, ...patch, actualizado: toISODate(new Date()) } : o)))
+}
+
+export function removePlayerObjetivo(playerId, id) {
+  return patchPlayerList(playerId, 'objetivos', (list) => list.filter((o) => o.id !== id))
+}
+
+export function addPlayerObservacion(playerId, { texto, area = 'General', visibilidad = 'cuerpo_tecnico' }) {
+  const perfil = getPerfilActivo()
+  return patchPlayerList(playerId, 'observaciones', (list) => [
+    { id: uid(), texto, area, visibilidad, autorRol: perfil.rol, autorStaffId: perfil.staffId || null, fecha: new Date().toISOString() },
+    ...list,
+  ])
+}
+
+export function removePlayerObservacion(playerId, id) {
+  return patchPlayerList(playerId, 'observaciones', (list) => list.filter((o) => o.id !== id))
 }

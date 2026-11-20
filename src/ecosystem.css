@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Banquillo — estilos del ecosistema (navegación agrupada, Centro de
+   Nexo — estilos del ecosistema (navegación agrupada, Centro de
    operaciones, Herramientas, Generador, Pizarra, Ajustes). Usa los mismos
    tokens que index.css; el acento sale de --brand (configurable por club).
    ========================================================================== */
@@ -464,3 +464,35 @@
 @media (min-width: 1400px) {
   .home-grid { grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); }
 }
+
+/* ---------- Ficha integral del jugador ---------- */
+.pf { display: flex; flex-direction: column; gap: 14px; }
+.pf-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pf-block { background: var(--gray-50); border: 1px solid var(--hairline); border-radius: 14px; padding: 14px 16px; min-width: 0; }
+.pf-block__title { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 13.5px; margin-bottom: 10px; }
+.pf-block__title svg { color: var(--accent-600); }
+.pf-stats { display: flex; flex-wrap: wrap; gap: 18px; }
+.pf-stat { display: flex; flex-direction: column; min-width: 64px; }
+.pf-stat__value { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.pf-stat__label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-500); font-weight: 600; }
+.pf-stat__sub { font-size: 12px; color: var(--ink-700); }
+.pf-matches, .pf-list, .pf-goals, .pf-feed { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.pf-matches li { display: grid; grid-template-columns: 60px 1fr 50px auto; gap: 8px; font-size: 13px; padding: 4px 0; border-top: 1px solid var(--gray-100); }
+.pf-list li { font-size: 13.5px; }
+.pf-area { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--accent-100); color: var(--accent-800); margin-right: 4px; }
+.pf-dots { display: flex; gap: 4px; margin-top: 10px; }
+.pf-dots span { width: 14px; height: 14px; border-radius: 4px; }
+.pf-spark { display: flex; align-items: flex-end; gap: 3px; height: 42px; margin-top: 10px; }
+.pf-spark span { flex: 1; max-width: 12px; border-radius: 3px 3px 1px 1px; }
+.pf-form { display: flex; gap: 6px; flex-wrap: wrap; }
+.pf-form input[type='text'] { flex: 1 1 240px; }
+.pf-form select, .pf-form input[type='date'] { width: auto; }
+.pf-goal { display: flex; justify-content: space-between; gap: 10px; align-items: center; background: var(--white); border: 1px solid var(--hairline); border-left: 3px solid var(--blue-500); border-radius: 10px; padding: 8px 10px; font-size: 13.5px; }
+.pf-goal select { width: auto; padding: 4px 6px; font-size: 12.5px; }
+.pf-goal--conseguido { border-left-color: var(--success-600); }
+.pf-goal--revisar { border-left-color: var(--warn-600); }
+.pf-goal--descartado { border-left-color: var(--gray-300); opacity: 0.7; }
+.pf-feed li { background: var(--white); border: 1px solid var(--hairline); border-radius: 10px; padding: 8px 12px; }
+.pf-feed__head { display: flex; align-items: center; gap: 8px; font-size: 13px; flex-wrap: wrap; }
+.pf-feed p { margin: 4px 0 0; font-size: 13.5px; white-space: pre-wrap; }
+@media (max-width: 640px) { .pf-two { grid-template-columns: 1fr; } }

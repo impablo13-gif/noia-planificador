@@ -7,9 +7,12 @@ import PlayerStatsPanel from './PlayerStatsPanel.jsx'
 import PlayerLoadPanel from './PlayerLoadPanel.jsx'
 import PlayerConceptosPanel from './PlayerConceptosPanel.jsx'
 import RadarChart from './RadarChart.jsx'
+import { PlayerResumenPanel, PlayerSeguimientoPanel } from './PlayerProfilePanels.jsx'
 import { addPlayer, updatePlayer, removePlayer, PUESTOS, LATERALIDADES, CUALIDADES_EJES } from '../db.js'
 
 const TABS = [
+  { id: 'resumen', label: 'Resumen' },
+  { id: 'seguimiento', label: 'Seguimiento' },
   { id: 'datos', label: 'Datos' },
   { id: 'cualidades', label: 'Cualidades' },
   { id: 'estadisticas', label: 'Estadísticas' },
@@ -18,8 +21,11 @@ const TABS = [
   { id: 'club', label: 'Ficha de club' },
 ]
 
-export default function PlayerModal({ player, onClose, onSaved }) {
-  const [tab, setTab] = useState('datos')
+export default function PlayerModal({ player: initialPlayer, onClose, onSaved }) {
+  // Objetivos y observaciones se guardan al momento (no esperan a
+  // «Guardar»), así que la ficha guarda su propia copia actualizada.
+  const [player, setPlayer] = useState(initialPlayer)
+  const [tab, setTab] = useState(initialPlayer.id ? 'resumen' : 'datos')
   const [nombre, setNombre] = useState(player.nombre || '')
   const [dorsal, setDorsal] = useState(player.dorsal ?? '')
   const [posicion, setPosicion] = useState(player.posicion || PUESTOS[0])
@@ -61,6 +67,7 @@ export default function PlayerModal({ player, onClose, onSaved }) {
   }
 
   function handleDelete() {
+    if (!window.confirm(`¿Eliminar a ${player.nombre || 'este jugador'} de la plantilla? Se pierden su ficha, objetivos y observaciones.`)) return
     if (player.id) removePlayer(player.id)
     onSaved()
   }
@@ -69,7 +76,7 @@ export default function PlayerModal({ player, onClose, onSaved }) {
     <Modal
       title={player.id ? nombre || 'Editar jugador' : 'Nuevo jugador'}
       onClose={onClose}
-      maxWidth={620}
+      maxWidth={760}
       footer={
         <>
           {player.id && (
@@ -180,6 +187,9 @@ export default function PlayerModal({ player, onClose, onSaved }) {
           </div>
         </div>
       )}
+
+      {player.id && tab === 'resumen' && <PlayerResumenPanel player={player} onGoTab={setTab} />}
+      {player.id && tab === 'seguimiento' && <PlayerSeguimientoPanel player={player} onPlayerChange={setPlayer} />}
 
       {player.id && tab === 'estadisticas' && <PlayerStatsPanel nombre={nombre} />}
 
