@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Presentation, Play, Pause, SkipBack, SkipForward, ChevronLeft, ChevronRight, Plus, Trash2, Copy, Save, Download, Upload,
-  MousePointer2, MoveRight, Type, Eraser, Undo2, Box, Square, Wand2, ArrowUp, ArrowDown, FilePlus2, Image as ImageIcon, Search,
+  MousePointer2, MoveRight, Type, Eraser, Undo2, Box, Square, Wand2, ArrowUp, ArrowDown, FilePlus2, Image as ImageIcon, Search, Film,
 } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
 import {
   PISTA, TIPOS_FLECHA, nuevaAccion, posicionesFase, posicionesEnTiempo, avanzar, faseDesdeFlechas, duracionTotal, clamp, pid, validarAccion,
 } from '../pizarraEngine.js'
+import { grabarVideo, videoSoportado } from '../pizarraVideo.js'
 import { getPizarraAcciones, savePizarraAccion, removePizarraAccion, ACCION_CATEGORIAS, getTareas, getMatches, getOpponents } from '../db.js'
 
 const VIEWBOX = `-2 -2.5 ${PISTA.largo + 4} ${PISTA.ancho + 5}`
@@ -215,6 +216,7 @@ export default function PizarraView() {
   const [filtro, setFiltro] = useState('')
   const [filtroCat, setFiltroCat] = useState('')
   const [savedMsg, setSavedMsg] = useState('')
+  const [grabando, setGrabando] = useState(null)
   const svgRef = useRef(null)
   const importRef = useRef(null)
   const rafRef = useRef(null)
@@ -485,6 +487,23 @@ export default function PizarraView() {
     }
   }
 
+  async function exportVideo() {
+    if (accion.fases.length < 2) {
+      window.alert('Necesitas al menos dos fases para grabar un vídeo.')
+      return
+    }
+    setPlaying(false)
+    setGrabando(0)
+    try {
+      const blob = await grabarVideo(accion, { velocidad: speed, onProgreso: (p) => setGrabando(p) })
+      download(`${slug(accion.nombre)}.webm`, blob)
+    } catch (e) {
+      window.alert(`No se pudo grabar el vídeo: ${e.message || e}`)
+    } finally {
+      setGrabando(null)
+    }
+  }
+
   function exportPNG() {
     const svg = svgRef.current
     const clone = svg.cloneNode(true)
@@ -698,6 +717,11 @@ export default function PizarraView() {
             </select>
             <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
               <button type="button" className="btn btn-ghost btn-sm" onClick={exportPNG} disabled={vista !== '2d'} title="Imagen de la fase actual"><ImageIcon size={14} /> PNG</button>
+              {videoSoportado() && (
+                <button type="button" className="btn btn-ghost btn-sm" onClick={exportVideo} disabled={grabando != null} title="Vídeo WebM de la secuencia a la velocidad elegida">
+                  <Film size={14} /> {grabando != null ? `Grabando ${Math.round(grabando * 100)}%` : 'Vídeo'}
+                </button>
+              )}
               <button type="button" className="btn btn-ghost btn-sm" onClick={exportJSON}><Download size={14} /> Exportar</button>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => importRef.current?.click()}><Upload size={14} /> Importar</button>
               <input ref={importRef} type="file" accept="application/json,.json" onChange={importJSON} style={{ display: 'none' }} />
