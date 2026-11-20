@@ -2,6 +2,7 @@
 // (fotos, escudos, PDFs de sesiones/informes). No hay servidor: todo vive en este navegador.
 
 import { toISODate } from './dateUtils.js'
+import { TESTS_POR_DEFECTO } from './evaluaciones.js'
 
 const KEYS = {
   seeded: 'noia-plan:seeded',
@@ -35,6 +36,8 @@ const KEYS = {
   actividad: 'noia-plan:actividad',
   pizarraAcciones: 'noia-plan:pizarraAcciones',
   generadorFavoritos: 'noia-plan:generadorFavoritos',
+  evaluacionTests: 'noia-plan:evaluacionTests',
+  evaluacionSesiones: 'noia-plan:evaluacionSesiones',
 }
 
 function readJSON(key, fallback) {
@@ -1109,6 +1112,7 @@ const AREA_POR_CLAVE = {
   organizacion: 'Organización', disponibilidad: 'Disponibilidad', pizarraAcciones: 'Pizarra táctica',
   trainingOverrides: 'Entrenamientos', preseasonTrainings: 'Entrenamientos', trainingRule: 'Entrenamientos',
   agendaClub: 'Agenda del club', agendaPersonal: 'Recordatorios', generadorFavoritos: 'Generador de tareas',
+  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas',
 }
 
 function registrarActividad(storageKey) {
@@ -1219,4 +1223,34 @@ export function addPlayerObservacion(playerId, { texto, area = 'General', visibi
 
 export function removePlayerObservacion(playerId, id) {
   return patchPlayerList(playerId, 'observaciones', (list) => list.filter((o) => o.id !== id))
+}
+
+// ---------- Preparación física: tests y evaluaciones ----------
+
+export function getEvaluacionTests() {
+  return readJSON(KEYS.evaluacionTests, null) || TESTS_POR_DEFECTO
+}
+
+export function saveEvaluacionTests(list) {
+  writeJSON(KEYS.evaluacionTests, list)
+}
+
+export function getEvaluacionSesiones() {
+  return readJSON(KEYS.evaluacionSesiones, [])
+}
+
+export function saveEvaluacionSesion(sesion) {
+  const list = getEvaluacionSesiones()
+  const perfil = getPerfilActivo()
+  const next = sesion.id && list.some((s) => s.id === sesion.id)
+    ? list.map((s) => (s.id === sesion.id ? { ...s, ...sesion } : s))
+    : [{ ...sesion, id: uid(), autorRol: perfil.rol, autorStaffId: perfil.staffId || null }, ...list]
+  writeJSON(KEYS.evaluacionSesiones, next)
+  return next
+}
+
+export function removeEvaluacionSesion(id) {
+  const next = getEvaluacionSesiones().filter((s) => s.id !== id)
+  writeJSON(KEYS.evaluacionSesiones, next)
+  return next
 }

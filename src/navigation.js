@@ -1,6 +1,6 @@
 import {
   CalendarDays, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
-  FolderKanban, Dumbbell, UserSearch, PenTool, Gauge, Wrench, Search, Settings, Wand2, Presentation,
+  FolderKanban, Dumbbell, UserSearch, PenTool, Gauge, Wrench, Search, Settings, Wand2, Presentation, Timer,
 } from 'lucide-react'
 
 // Navegación agrupada por áreas de trabajo del cuerpo técnico, en vez de una
@@ -26,6 +26,7 @@ export const NAV_GROUPS = [
     label: 'Rendimiento y salud',
     items: [
       { id: 'bienestar', label: 'Bienestar y carga', icon: HeartPulse },
+      { id: 'evaluaciones', label: 'Evaluaciones físicas', icon: Timer },
       { id: 'lesiones', label: 'Lesiones', icon: Bandage },
     ],
   },

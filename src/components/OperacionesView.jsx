@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import {
   Gauge, CalendarDays, Trophy, HeartPulse, ListTodo, History, ArrowRight, House, Plane, HelpCircle, Dumbbell, BarChart3,
-  Video, ShieldHalf, Presentation, Wand2, Users, UserSearch, Bandage, ClipboardCheck, Compass, LayoutGrid,
+  Video, ShieldHalf, Presentation, Wand2, Users, UserSearch, Bandage, ClipboardCheck, Compass, LayoutGrid, Activity,
 } from 'lucide-react'
 import {
   getMatches, getOpponents, getPlayers, getPartidosNpa, getActividad, agendaClub, getMercadoJugadores, MERCADO_ESTADOS,
@@ -18,7 +18,7 @@ const QUICK = {
   entrenador: ['calendario', 'pizarra', 'generador', 'rivales', 'estadisticas', 'modelo'],
   segundo: ['calendario', 'tareas', 'generador', 'pizarra', 'asistencia', 'playbook'],
   analista: ['estadisticas', 'analisis', 'rivales', 'pizarra', 'playbook', 'calendario'],
-  fisico: ['bienestar', 'asistencia', 'lesiones', 'calendario', 'mesociclos', 'tareas'],
+  fisico: ['evaluaciones', 'bienestar', 'asistencia', 'lesiones', 'calendario', 'mesociclos'],
   fisio: ['lesiones', 'bienestar', 'asistencia', 'calendario'],
   porteros: ['tareas', 'generador', 'pizarra', 'estadisticas', 'analisis', 'calendario'],
   metodologia: ['modelo', 'tareas', 'generador', 'mesociclos', 'playbook', 'pizarra'],
@@ -29,7 +29,7 @@ const SECTION_META = {
   rivales: ['Rivales', ShieldHalf], estadisticas: ['Estadísticas', BarChart3], modelo: ['Modelo de juego', Compass],
   tareas: ['Tareas', Dumbbell], asistencia: ['Asistencia', ClipboardCheck], playbook: ['Playbook', LayoutGrid],
   analisis: ['Vídeo', Video], bienestar: ['Bienestar y carga', HeartPulse], lesiones: ['Lesiones', Bandage],
-  mesociclos: ['Mesociclos', LayoutGrid], plantilla: ['Plantilla', Users], mercado: ['Mercado', UserSearch],
+  mesociclos: ['Mesociclos', LayoutGrid], evaluaciones: ['Evaluaciones físicas', Activity], plantilla: ['Plantilla', Users], mercado: ['Mercado', UserSearch],
 }
 
 function saludo() {

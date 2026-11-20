@@ -19,6 +19,7 @@ import HerramientasView from './components/HerramientasView.jsx'
 import GeneradorTareasView from './components/GeneradorTareasView.jsx'
 import PizarraView from './components/PizarraView.jsx'
 import AjustesView from './components/AjustesView.jsx'
+import EvaluacionesView from './components/EvaluacionesView.jsx'
 import GlobalSearch from './components/GlobalSearch.jsx'
 import RestrictedView from './components/RestrictedView.jsx'
 import ProfileSwitcher from './components/ProfileSwitcher.jsx'
@@ -172,6 +173,7 @@ export default function App() {
           {tab === 'plantilla' && <RosterView />}
           {tab === 'asistencia' && <AsistenciaView />}
           {tab === 'bienestar' && <BienestarView />}
+          {tab === 'evaluaciones' && <EvaluacionesView />}
           {tab === 'lesiones' && (ROLES_SANITARIOS.includes(perfil.rol) ? <InjuriesView /> : <RestrictedView onNavigate={setTab} />)}
           {tab === 'estadisticas' && <EstadisticasView />}
           {tab === 'analisis' && (
