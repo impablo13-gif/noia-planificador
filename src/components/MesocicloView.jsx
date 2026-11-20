@@ -52,7 +52,7 @@ function buildDataSummary({ startDate, endDate }) {
   } else {
     matches.forEach((m) => {
       const opponent = opponents.find((o) => o.id === m.opponentId)
-      lines.push(`- ${formatDateLong(parseISODate(m.date))} · ${m.competition}${m.jornada ? ` (jornada ${m.jornada})` : ''} · ${m.isHome ? 'en casa' : 'fuera'} vs ${opponent ? opponent.name : 'rival por confirmar'}`)
+      lines.push(`- ${formatDateLong(parseISODate(m.date))} · ${m.competition}${m.jornada ? ` (jornada ${m.jornada})` : ''} · ${m.isHome === true ? 'en casa' : m.isHome === false ? 'fuera' : 'sede por confirmar'} vs ${opponent ? opponent.name : 'rival por confirmar'}`)
       const highlights = opponent?.scouting?.highlights?.filter(Boolean)
       if (highlights?.length) {
         highlights.forEach((h) => lines.push(`  - Scouting: ${h}`))

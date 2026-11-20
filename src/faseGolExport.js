@@ -5,7 +5,7 @@
 // SheetJS descarta los colores de celda al escribir el archivo.
 import * as XLSXStyle from 'xlsx-js-style'
 import { GOAL_PHASES, GOAL_PHASE_GROUPS } from './statsEngine.js'
-import { parseISODate, formatDateShort } from './dateUtils.js'
+import { parseISODate, formatDateShort, toISODate } from './dateUtils.js'
 
 const rgbNoHash = (hex) => hex.replace('#', '').toUpperCase()
 const hexToRgb = (hex) => {
@@ -124,5 +124,5 @@ export function exportFaseGolStatsToExcel(rows, totalsFor, totalsAgainst, teamLa
   const wb = XLSXStyle.utils.book_new()
   XLSXStyle.utils.book_append_sheet(wb, buildSheet(rows, totalsFor, totalsAgainst), 'Fases de gol')
   const nameBase = (teamLabel || 'noia').toString().replace(/[\\/:*?"<>|]/g, '').trim() || 'noia'
-  XLSXStyle.writeFile(wb, `${nameBase}_fases_de_gol_${new Date().toISOString().slice(0, 10)}.xlsx`)
+  XLSXStyle.writeFile(wb, `${nameBase}_fases_de_gol_${toISODate(new Date())}.xlsx`)
 }

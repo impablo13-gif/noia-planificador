@@ -453,3 +453,14 @@
 }
 .player-bar select { width: auto; padding: 5px 8px; }
 .side-card select, .side-card input[type='text'], .side-card textarea { width: 100%; }
+
+/* AUD-001: con la barra lateral de 258px, entre 1280 y 1536 px la cuadrícula
+   del mes (antes min-width 860px) no cabía en 2fr y aplastaba la columna
+   derecha. Ahora el mes se encoge con su columna y la portada del calendario
+   solo va a dos columnas cuando hay sitio de verdad para las dos. */
+.calendar-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); min-width: 0; }
+.home-grid { grid-template-columns: minmax(0, 1fr); }
+.home-grid > * { min-width: 0; }
+@media (min-width: 1400px) {
+  .home-grid { grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); }
+}

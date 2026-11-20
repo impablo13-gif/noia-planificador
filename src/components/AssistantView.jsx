@@ -26,7 +26,7 @@ function buildDataSummary() {
 
   lines.push('### Próximo partido')
   if (nextMatch) {
-    lines.push(`- ${nextMatch.competition}${nextMatch.jornada ? ` (jornada ${nextMatch.jornada})` : ''}, ${formatDateLong(new Date(nextMatch.date + 'T00:00:00'))}, ${nextMatch.isHome ? 'en casa' : 'fuera'}.`)
+    lines.push(`- ${nextMatch.competition}${nextMatch.jornada ? ` (jornada ${nextMatch.jornada})` : ''}, ${formatDateLong(new Date(nextMatch.date + 'T00:00:00'))}, ${nextMatch.isHome === true ? 'en casa' : nextMatch.isHome === false ? 'fuera' : 'sede por confirmar'}.`)
     lines.push(`- Rival: ${nextOpponent ? nextOpponent.name : 'por confirmar'}.`)
     if (nextOpponent?.scouting) {
       const s = nextOpponent.scouting

@@ -116,7 +116,10 @@ export default function MatchModal({ match, opponents, onClose, onSaved, onGoToR
   const [rivalMode, setRivalMode] = useState('list')
   const [newRivalName, setNewRivalName] = useState('')
   const [newRivalShieldFileId, setNewRivalShieldFileId] = useState(null)
-  const [isHome, setIsHome] = useState(match.isHome ?? true)
+  // Tres estados: true (casa), false (fuera) y null (sin confirmar). Los
+  // partidos importados de NPA/Quinteto llegan con null y no se debe
+  // inventar que son en casa al guardarlos (AUD-024).
+  const [isHome, setIsHome] = useState(match.isHome === undefined ? true : match.isHome)
   const [resultText, setResultText] = useState(match.resultText || '')
   const [reportText, setReportText] = useState(match.reportText || '')
   // Migra el antiguo campo de un solo archivo (reportFileId) a la lista, si
@@ -300,11 +303,14 @@ export default function MatchModal({ match, opponents, onClose, onSaved, onGoToR
           <div className="field">
             <label className="field__label">Local / Visitante</label>
             <div className="chip-group">
-              <button type="button" className={`chip${isHome ? ' is-active' : ''}`} onClick={() => setIsHome(true)}>
+              <button type="button" className={`chip${isHome === true ? ' is-active' : ''}`} onClick={() => setIsHome(true)}>
                 <House size={13} /> Casa
               </button>
-              <button type="button" className={`chip${!isHome ? ' is-active' : ''}`} onClick={() => setIsHome(false)}>
+              <button type="button" className={`chip${isHome === false ? ' is-active' : ''}`} onClick={() => setIsHome(false)}>
                 <Plane size={13} /> Fuera
+              </button>
+              <button type="button" className={`chip${isHome == null ? ' is-active' : ''}`} onClick={() => setIsHome(null)}>
+                Sin confirmar
               </button>
             </div>
           </div>

@@ -74,7 +74,7 @@ export default function EventModal({ date, events, opponents, onClose, onOpenTra
                 onClick={() => onOpenMatch(m)}
               >
                 <div className="tile-card__top">
-                  {m.isHome ? <House size={16} color="var(--accent-700)" /> : <Plane size={16} color="var(--warn-600)" />}
+                  {m.isHome === true ? <House size={16} color="var(--accent-700)" /> : m.isHome === false ? <Plane size={16} color="var(--warn-600)" /> : null}
                   <div>
                     <div className="tile-card__name">
                       {m.time ? `${m.time} · ` : ''}

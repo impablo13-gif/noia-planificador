@@ -41,10 +41,10 @@ export default function WeekRivalCard({ matches, opponents, onGoToRival, onChang
         Jornada {upcoming.jornada} · {formatDateLong(new Date(upcoming.date + 'T00:00:00'))}
       </div>
       <div className="rival-card__name">
-        {upcoming.isHome ? <House size={17} style={{ verticalAlign: -3, marginRight: 6 }} /> : <Plane size={17} style={{ verticalAlign: -3, marginRight: 6 }} />}
+        {upcoming.isHome === true ? <House size={17} style={{ verticalAlign: -3, marginRight: 6 }} /> : upcoming.isHome === false ? <Plane size={17} style={{ verticalAlign: -3, marginRight: 6 }} /> : null}
         {opponent ? opponent.name : 'Rival por determinar'}
         <span style={{ opacity: 0.75, fontSize: 13, fontWeight: 400, marginLeft: 8 }}>
-          {upcoming.isHome ? '(en casa)' : '(fuera)'}
+          {upcoming.isHome === true ? '(en casa)' : upcoming.isHome === false ? '(fuera)' : '(sede por confirmar)'}
         </span>
       </div>
 
