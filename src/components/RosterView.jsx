@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { UserPlus, Users, FileJson, Bandage, ClipboardPaste } from 'lucide-react'
-import { getPlayers, savePlayers, uid, PUESTOS, getInjuries, getPartidosNpa } from '../db.js'
+import { getPlayers, savePlayers, uid, PUESTOS, getInjuries, getPartidosNpa, getOrganizacion } from '../db.js'
 import { isNpaExport, syncNpaExport } from '../npaSync.js'
 import { computePlayerStats } from '../statsEngine.js'
 import { latestBienestarByPlayer as getLatestBienestarByPlayer } from '../bienestarStats.js'
@@ -10,6 +10,7 @@ import RosterDashboard from './RosterDashboard.jsx'
 import WellnessBadge from './WellnessBadge.jsx'
 import PasteBienestarModal from './PasteBienestarModal.jsx'
 import PageHeader from './PageHeader.jsx'
+import PlantillaGestionPanel from './PlantillaGestionPanel.jsx'
 
 function foldAccents(s) {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -104,7 +105,7 @@ export default function RosterView() {
 
   return (
     <div>
-      <PageHeader icon={Users} title="Plantilla" hint={`Temporada 26/27 · ${players.length} jugador${players.length === 1 ? '' : 'es'}`}>
+      <PageHeader icon={Users} title="Plantilla" hint={`${getOrganizacion().temporada ? `Temporada ${getOrganizacion().temporada} · ` : ''}${players.length} jugador${players.length === 1 ? '' : 'es'}`}>
         <label className="btn btn-secondary" style={{ cursor: 'pointer' }}>
           <FileJson size={15} />
           Importar JSON
@@ -154,6 +155,7 @@ export default function RosterView() {
         </div>
       )}
 
+      {visiblePlayers.length > 0 && <PlantillaGestionPanel players={visiblePlayers} onOpenPlayer={(p) => p && setEditing(p)} />}
       {visiblePlayers.length > 0 && <RosterDashboard players={visiblePlayers} />}
 
       {players.length === 0 ? (

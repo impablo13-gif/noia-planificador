@@ -40,6 +40,9 @@ export default function PlayerModal({ player: initialPlayer, onClose, onSaved })
   const [tutorTelefono, setTutorTelefono] = useState(player.tutorTelefono || '')
   const [tutorEmail, setTutorEmail] = useState(player.tutorEmail || '')
   const [talla, setTalla] = useState(player.talla || '')
+  const [licenciaCaduca, setLicenciaCaduca] = useState(player.licenciaCaduca || '')
+  const [reconocimientoCaduca, setReconocimientoCaduca] = useState(player.reconocimientoCaduca || '')
+  const [autorizacionMenor, setAutorizacionMenor] = useState(!!player.autorizacionMenor)
   const [fichaFederativaFileId, setFichaFederativaFileId] = useState(player.fichaFederativaFileId || null)
   const [cualidades, setCualidades] = useState(() => {
     const base = {}
@@ -55,7 +58,7 @@ export default function PlayerModal({ player: initialPlayer, onClose, onSaved })
     if (!nombre.trim()) return
     const patch = {
       nombre: nombre.trim(), dorsal, posicion, equipo: equipo.trim(), lateralidad, clubProcedencia: clubProcedencia.trim(), fechaNacimiento, fotoFileId, notas, stats,
-      tutorNombre: tutorNombre.trim(), tutorTelefono: tutorTelefono.trim(), tutorEmail: tutorEmail.trim(), talla: talla.trim(), fichaFederativaFileId,
+      tutorNombre: tutorNombre.trim(), tutorTelefono: tutorTelefono.trim(), tutorEmail: tutorEmail.trim(), talla: talla.trim(), fichaFederativaFileId, licenciaCaduca, reconocimientoCaduca, autorizacionMenor,
       cualidades,
     }
     if (player.id) {
@@ -225,6 +228,14 @@ export default function PlayerModal({ player: initialPlayer, onClose, onSaved })
 
           <hr className="divider" />
           <h4 style={{ fontSize: 13.5, color: 'var(--ink-700)' }}>Ficha federativa</h4>
+          <div className="field">
+            <label className="field__label">Caducidades</label>
+            <div className="grid cols-2">
+              <label className="range-label">Licencia federativa <input type="date" value={licenciaCaduca} onChange={(e) => setLicenciaCaduca(e.target.value)} /></label>
+              <label className="range-label">Reconocimiento médico <input type="date" value={reconocimientoCaduca} onChange={(e) => setReconocimientoCaduca(e.target.value)} /></label>
+            </div>
+            <label className="range-label" style={{ marginTop: 6 }}><input type="checkbox" checked={autorizacionMenor} onChange={(e) => setAutorizacionMenor(e.target.checked)} /> Autorización de menor firmada (imagen, desplazamientos, datos)</label>
+          </div>
           <div className="field">
             <label className="field__label">Talla de equipación <span className="field__optional">(opcional)</span></label>
             <input type="text" value={talla} onChange={(e) => setTalla(e.target.value)} placeholder="Ej. M, 14 años…" style={{ maxWidth: 160 }} />
