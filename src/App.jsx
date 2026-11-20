@@ -19,6 +19,7 @@ import HerramientasView from './components/HerramientasView.jsx'
 import GeneradorTareasView from './components/GeneradorTareasView.jsx'
 import PizarraView from './components/PizarraView.jsx'
 import AjustesView from './components/AjustesView.jsx'
+import AsistentesView from './components/AsistentesView.jsx'
 import EvaluacionesView from './components/EvaluacionesView.jsx'
 import GlobalSearch from './components/GlobalSearch.jsx'
 import RestrictedView from './components/RestrictedView.jsx'
@@ -55,7 +56,10 @@ export default function App() {
   })
   const [tab, setTabState] = useState(sectionFromHash)
   const [org, setOrg] = useState(getOrganizacion)
-  const [perfil, setPerfil] = useState(getPerfilActivo)
+  const [perfilVersion, setPerfilVersion] = useState(0)
+  // El perfil depende de la organización (en modo entrenador único siempre es
+  // el entrenador), así que se recalcula cuando cambia cualquiera de los dos.
+  const perfil = useMemo(() => getPerfilActivo(), [org, perfilVersion])
   const [focusOpponentId, setFocusOpponentId] = useState(null)
   const [focusAnalisisProyectoId, setFocusAnalisisProyectoId] = useState(null)
   const [showWhiteboard, setShowWhiteboard] = useState(false)
@@ -91,7 +95,7 @@ export default function App() {
 
   function changePerfil(next) {
     setPerfilActivo(next)
-    setPerfil(next)
+    setPerfilVersion((v) => v + 1)
   }
 
   function goToOpponent(opponentId) {
@@ -146,7 +150,13 @@ export default function App() {
         </nav>
 
         <div className="app-sidebar__footer">
-          <ProfileSwitcher perfil={perfil} staff={org.staff} onChange={changePerfil} />
+          {perfil.solo ? (
+            <button type="button" className="solo-badge" onClick={() => setTab('asistentes')} title="Llevas tú todo el cuerpo técnico; los demás departamentos son asistentes virtuales">
+              <span className="solo-badge__dot" /> Entrenador · cuerpo técnico virtual
+            </button>
+          ) : (
+            <ProfileSwitcher perfil={perfil} staff={org.staff} onChange={changePerfil} />
+          )}
           <div className="row" style={{ gap: 8 }}>
             <button type="button" className="btn btn-secondary btn-sm" style={{ flex: 1 }} onClick={() => setShowWhiteboard(true)}>
               <PenTool size={14} />
@@ -169,6 +179,7 @@ export default function App() {
       <div className="app-content">
         <main className="app-main">
           {tab === 'hoy' && <OperacionesView perfil={perfil} org={org} onNavigate={setTab} onGoToRival={goToOpponent} />}
+          {tab === 'asistentes' && <AsistentesView org={org} onNavigate={setTab} onOrgChange={setOrg} />}
           {tab === 'calendario' && <CalendarView onGoToRival={goToOpponent} />}
           {tab === 'plantilla' && <RosterView />}
           {tab === 'asistencia' && <AsistenciaView />}

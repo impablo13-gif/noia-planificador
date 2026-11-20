@@ -1,6 +1,6 @@
 import {
   CalendarDays, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
-  FolderKanban, Dumbbell, UserSearch, PenTool, Gauge, Wrench, Search, Settings, Wand2, Presentation, Timer,
+  FolderKanban, Dumbbell, UserSearch, PenTool, Gauge, Wrench, Search, Settings, Wand2, Presentation, Timer, Bot,
 } from 'lucide-react'
 
 // Navegación agrupada por áreas de trabajo del cuerpo técnico, en vez de una
@@ -11,6 +11,7 @@ export const NAV_GROUPS = [
     label: 'Operaciones',
     items: [
       { id: 'hoy', label: 'Centro de operaciones', icon: Gauge },
+      { id: 'asistentes', label: 'Cuerpo técnico virtual', icon: Bot },
       { id: 'calendario', label: 'Calendario', icon: CalendarDays },
     ],
   },
@@ -53,7 +54,7 @@ export const NAV_GROUPS = [
       { id: 'herramientas', label: 'Todas las herramientas', icon: Wrench },
       { id: 'pizarra', label: 'Pizarra táctica', icon: Presentation },
       { id: 'generador', label: 'Generador de tareas', icon: Wand2 },
-      { id: 'asistente', label: 'Asistente', icon: Sparkles },
+      { id: 'asistente', label: 'Asistente general', icon: Sparkles },
     ],
   },
 ]

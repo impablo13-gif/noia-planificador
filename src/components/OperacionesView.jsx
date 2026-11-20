@@ -12,6 +12,9 @@ import { teamRiskPlayers } from '../bienestarStats.js'
 import { summarize } from '../statsEngine.js'
 import { toISODate, parseISODate, addDays, formatDateLong } from '../dateUtils.js'
 import DisponibilidadPanel from './DisponibilidadPanel.jsx'
+import { AvisoItem, ICONOS_ASISTENTE } from './AsistentesView.jsx'
+import { calcularAvisos, rutinaDelDia, ASISTENTES } from '../asistentesEngine.js'
+import { buildSnapshot } from '../asistentesData.js'
 
 // Accesos rápidos según el trabajo de cada perfil.
 const QUICK = {
@@ -98,6 +101,10 @@ export default function OperacionesView({ perfil, org, onNavigate, onGoToRival }
     return { today, nextMatch, rival, diasPartido, semana, proximoEntreno, riesgo, temporada, mercadoPorEstado, porPuesto, players }
   }, [])
 
+  const virtual = useMemo(() => {
+    const snap = buildSnapshot()
+    return { avisos: calcularAvisos(snap, org), rutina: rutinaDelDia(snap) }
+  }, [org])
   const actividad = getActividad().slice(0, 8)
   const pendientes = agenda.filter((t) => !t.done)
 
@@ -172,6 +179,29 @@ export default function OperacionesView({ perfil, org, onNavigate, onGoToRival }
           )}
         </button>
       </section>
+
+      {(virtual.avisos.length > 0 || virtual.rutina.length > 0) && (
+        <section className="ops-card ops-card--virtual">
+          <div className="ops-card__head">
+            <div className="ops-card__title"><Gauge size={16} /> Tu cuerpo técnico virtual</div>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => onNavigate('asistentes')}>Ver todos <ArrowRight size={13} /></button>
+          </div>
+          {virtual.rutina.length > 0 && (
+            <div className="virtual-rutina">
+              {virtual.rutina.map((r, i) => {
+                const Icon = ICONOS_ASISTENTE[r.asistente]
+                return <span key={i} className="virtual-rutina__item"><Icon size={13} /> {r.texto}</span>
+              })}
+            </div>
+          )}
+          <ul className="aviso-list">
+            {virtual.avisos.slice(0, 5).map((a) => (
+              <AvisoItem key={a.id} aviso={{ ...a, titulo: `${ASISTENTES.find((x) => x.id === a.asistente)?.nombre}: ${a.titulo}` }} onNavigate={onNavigate} />
+            ))}
+          </ul>
+          {virtual.avisos.length > 5 && <p className="muted" style={{ fontSize: 12.5 }}>Y {virtual.avisos.length - 5} avisos más.</p>}
+        </section>
+      )}
 
       <div className="ops-grid">
         <div className="ops-col">

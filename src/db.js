@@ -1001,8 +1001,10 @@ const DEFAULT_ORG = {
   equipoCorto: '',
   temporada: '',
   colorMarca: '',
+  modoTrabajo: 'solo',
   staff: [],
   herramientas: {},
+  asistentes: {},
 }
 
 export function getOrganizacion() {
@@ -1040,7 +1042,11 @@ export function removeStaffMember(id) {
 const PERFIL_KEY = 'nexo:perfil'
 const PERFIL_KEY_ANTIGUA = 'banquillo:perfil'
 
+// Entrenador único (`modoTrabajo: 'solo'`): no hay perfiles que elegir, la
+// persona que usa la app lo es todo y ve todo; el resto de departamentos los
+// cubren los asistentes virtuales.
 export function getPerfilActivo() {
+  if (getOrganizacion().modoTrabajo === 'solo') return { rol: 'entrenador', staffId: null, solo: true }
   try {
     const raw = localStorage.getItem(PERFIL_KEY) ?? localStorage.getItem(PERFIL_KEY_ANTIGUA)
     return raw ? JSON.parse(raw) : { rol: 'entrenador', staffId: null }

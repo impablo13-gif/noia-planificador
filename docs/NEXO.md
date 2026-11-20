@@ -38,11 +38,14 @@ seguridad incluye automáticamente los almacenes nuevos.
 | Herramientas | Atalaya V2 (local, `http://localhost:5186/`, con indicador de si está en marcha) y Quinteto (`https://impablo13-gif.github.io/quinteto/`), ambas comprobadas; enlaces propios | `HerramientasView.jsx` |
 | Generador de tareas | Formulario de 16 parámetros → prompt que cita las rutas reales del disco E: (comprobadas el 20/11/2026) y las fichas del catálogo RFEF más parecidas, con las 9 instrucciones de trabajo y formato de entrega. Editable, copiable, favoritos; biblioteca de carpetas editable | `GeneradorTareasView.jsx`, `taskPromptBuilder.js`, `bibliotecaLocal.js` |
 | Pizarra táctica | Acciones por fases; flechas de desplazamiento, pase, conducción, tiro, bloqueo y línea; texto; **«Siguiente fase desde las flechas»**; reproducción animada (play/pausa, fase a fase, línea de tiempo, velocidad); vista en perspectiva 3D; biblioteca con categorías, etiquetas y vínculo a tarea/partido; PNG y JSON | `PizarraView.jsx`, `pizarraEngine.js` |
+| Entrenador único | Modo **«lo llevo yo solo»** (por defecto): sin perfiles que elegir, ve todo. Modo «somos varias personas» para staffs completos | Ajustes · `db.js` (`modoTrabajo`) |
+| Cuerpo técnico virtual | 6 asistentes (preparación física, salud, planificación, análisis, porteros, metodología) con avisos basados en reglas sobre datos reales, consejo y acceso directo; rutina del día según el microciclo; consulta preparada para la IA con los datos del departamento. Cada departamento: persona real, asistente o desactivado; umbrales e indicaciones propias del equipo | `AsistentesView.jsx`, `asistentesEngine.js`, `asistentesData.js` |
+| Evaluaciones físicas | Tests editables (medido / estimado / subjetivo), mediciones por fecha, tabla con cambio, mejor marca y evolución | `EvaluacionesView.jsx`, `evaluaciones.js` |
 | Auditoría | AUD-001 (calendario a 1280-1536 px), AUD-003, AUD-013, AUD-024 (sede «sin confirmar»), AUD-029 (fecha local en Excel), contraste de textos secundarios, confirmación al borrar jugador | varios |
 
 ## 4. Pruebas ejecutadas
 
-- `npm test` (`node --test`, sin dependencias nuevas): **11/11**. Cubren la
+- `npm test` (`node --test`, sin dependencias nuevas): **20/20**. Cubren la
   herencia e interpolación de la pizarra, la fase desde flechas, el balón
   elevado, el ranking de fichas sobre el catálogo real, el contenido del
   prompt, el orden de biblioteca para porteros, la búsqueda sin acentos, la
@@ -75,8 +78,8 @@ seguridad incluye automáticamente los almacenes nuevos.
 
 ## 6. Pendiente (orden recomendado)
 
-1. Espacios propios por departamento (física: tests y evaluaciones; porteros:
-   intervenciones; metodología: etapas y objetivos por categoría).
+1. Más espacios por departamento (porteros: intervenciones; metodología:
+   etapas y objetivos por categoría). Física ya tiene Evaluaciones.
 2. Sistema documental (carpetas, etiquetas, relaciones) sobre IndexedDB.
 3. Instalación vacía para un club nuevo + asistente de primera
    configuración.
@@ -94,6 +97,12 @@ seguridad incluye automáticamente los almacenes nuevos.
 **Primer arranque.** Ajustes (engranaje en la barra lateral): nombre del
 club, equipo, temporada y color. Añade al cuerpo técnico con su rol y pulsa
 «Usar este perfil» en el tuyo. El escudo se cambia pulsando sobre él.
+
+**Si llevas tú solo el equipo.** Es el modo por defecto. Entra en «Cuerpo
+técnico virtual»: cada asistente te dice qué falta y por qué, con un botón
+para resolverlo. «Preparar consulta» genera el texto para tu IA con los
+datos reales del departamento; «Personalizar» define quién cubre el
+departamento, cuándo avisar y cómo trabajáis (se añade a cada consulta).
 
 **Cada día.** El Centro de operaciones muestra lo que toca hoy según tu
 perfil. Marca la disponibilidad con «Cambiar» (el estado lo ve todo el

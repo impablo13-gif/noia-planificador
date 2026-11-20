@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Settings, Building2, Users, ShieldAlert, Plus, Trash2, Palette } from 'lucide-react'
+import { Settings, Building2, Users, ShieldAlert, Plus, Trash2, Palette, Bot, UsersRound } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
 import { updateOrganizacion, addStaffMember, updateStaffMember, removeStaffMember, ROLES, ROLES_SANITARIOS, rolLabel } from '../db.js'
 import { BRAND } from '../brand.js'
@@ -58,6 +58,23 @@ export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
       </section>
 
       <section className="card">
+        <h3 className="card-title">¿Cómo es tu cuerpo técnico?</h3>
+        <div className="mode-picker">
+          <button type="button" className={`mode-option${draft.modoTrabajo === 'solo' ? ' is-active' : ''}`} onClick={() => patch({ modoTrabajo: 'solo' })}>
+            <Bot size={22} />
+            <strong>Lo llevo yo solo</strong>
+            <span>Ves todo sin cambiar de perfil. Preparación física, salud, análisis, porteros y metodología funcionan como asistentes virtuales que te avisan y te preparan el trabajo.</span>
+          </button>
+          <button type="button" className={`mode-option${draft.modoTrabajo === 'equipo' ? ' is-active' : ''}`} onClick={() => patch({ modoTrabajo: 'equipo' })}>
+            <UsersRound size={22} />
+            <strong>Somos varias personas</strong>
+            <span>Cada integrante elige su perfil y su portada, y la información sanitaria se restringe. Los departamentos que no cubra nadie siguen como asistentes virtuales.</span>
+          </button>
+        </div>
+        <p className="section-hint">Qué cubre cada persona o asistente, y cómo trabaja cada asistente, se ajusta en Cuerpo técnico virtual → Personalizar.</p>
+      </section>
+
+      <section className="card">
         <div className="row spread">
           <h3 className="card-title" style={{ margin: 0 }}><Users size={16} style={{ verticalAlign: -3 }} /> Cuerpo técnico</h3>
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => refreshStaff(addStaffMember({}))}><Plus size={14} /> Añadir</button>
@@ -75,6 +92,8 @@ export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
                 type="button"
                 className={`btn btn-sm ${perfil.staffId === m.id ? 'btn-primary' : 'btn-ghost'}`}
                 onClick={() => onPerfilChange({ rol: m.rol, staffId: m.id })}
+                disabled={perfil.solo}
+                title={perfil.solo ? 'En modo «lo llevo yo solo» no se cambia de perfil' : undefined}
               >
                 {perfil.staffId === m.id ? 'Soy yo' : 'Usar este perfil'}
               </button>
