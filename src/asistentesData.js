@@ -12,6 +12,8 @@ import { toISODate, parseISODate, addDays, startOfWeek } from './dateUtils.js'
 import { summarize } from './statsEngine.js'
 import { tablaEquipo } from './evaluaciones.js'
 import { cuando } from './asistentesEngine.js'
+import { listaMovimientos, cargaSemanalJugadores } from './movimientos.js'
+import { getMovimientosManuales, inicioTemporada, getOrganizacion } from './db.js'
 
 function diffDias(aISO, bISO) {
   return Math.round((parseISODate(bISO) - parseISODate(aISO)) / 86400000)
@@ -69,6 +71,11 @@ export function buildSnapshot() {
   const sesionesEval = getEvaluacionSesiones()
   const ultimoTest = sesionesEval.map((s) => s.fecha).sort().pop() || null
 
+  const movs = listaMovimientos({ asistencia, manuales: getMovimientosManuales(), matches, desde: inicioTemporada() })
+  const cargaOtros = cargaSemanalJugadores({ asistencia, movs, fechasPartidoPropias: matches.map((m) => m.date), playerIds: players.map((p) => p.id), diaISO: hoy, maxSesiones: Number(getOrganizacion().maxSesionesSemana ?? 5) })
+    .filter((c) => c.alerta && (c.sesionesFuera + c.partidosFuera) > 0)
+    .map((c) => ({ ...c, nombre: players.find((p) => p.id === c.playerId)?.nombre || '?' }))
+
   const wk = getWeeklyGoals()[toISODate(startOfWeek(today))]
   const modelo = getModeloJuego() || {}
 
@@ -92,6 +99,7 @@ export function buildSnapshot() {
     objetivosSemana: !!(wk && (wk.objetivos?.trim() || wk.contenidos?.trim())),
     modeloJuegoDefinido: !!['identidad', 'conceptos', 'sistemaOfensivo', 'sistemaDefensivo'].some((k) => modelo[k]?.trim()),
     numTareas: getTareas().length,
+    cargaOtros,
   }
 }
 

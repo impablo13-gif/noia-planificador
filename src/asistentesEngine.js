@@ -128,6 +128,16 @@ function reglasFisico(s, u) {
       if (d > u.diasSinTest) out.push({ nivel: 'info', titulo: `Último test físico hace ${d} días`, detalle: `(${fechaCorta(s.ultimoTest)})`, consejo: 'Repite al menos un test rápido para ver si la carga está funcionando.', accion: { section: 'evaluaciones', label: 'Evaluaciones' } })
     }
   }
+  ;(s.cargaOtros || []).forEach((c) => {
+    const motivo = c.dosPartidosFinde ? 'dos partidos este fin de semana' : c.partidosConsecutivos ? 'partidos en días seguidos' : `${c.total} sesiones esta semana`
+    out.push({
+      nivel: c.dosPartidosFinde || c.partidosConsecutivos ? 'alta' : 'media',
+      titulo: `${c.nombre}: ${motivo} sumando otro equipo`,
+      detalle: `Con nosotros ${c.sesionesPropias + c.partidosPropios}, con otro equipo ${c.sesionesFuera + c.partidosFuera}.`,
+      consejo: 'Coordina con el otro cuerpo técnico y reduce su volumen en tu próxima sesión: la carga de los dos equipos se suma.',
+      accion: { section: 'movimientos', label: 'Movimientos' },
+    })
+  })
   if (s.diasAlPartido != null && s.diasAlPartido <= 2 && s.diasAlPartido >= 1) {
     out.push({ nivel: 'info', titulo: `Partido ${cuando(s.diasAlPartido)}`, detalle: '', consejo: 'Sesión de optimización: volumen bajo, intensidad alta en acciones cortas, velocidad de reacción y ABP. Nada de cargas nuevas.', accion: { section: 'calendario', label: 'Calendario' } })
   }

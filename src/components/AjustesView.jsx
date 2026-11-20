@@ -3,6 +3,7 @@ import { Settings, Building2, Users, ShieldAlert, Plus, Trash2, Palette, Bot, Us
 import PageHeader from './PageHeader.jsx'
 import { updateOrganizacion, addStaffMember, updateStaffMember, removeStaffMember, ROLES, ROLES_SANITARIOS, rolLabel } from '../db.js'
 import { BRAND } from '../brand.js'
+import { EQUIPOS_CLUB_POR_DEFECTO } from '../movimientos.js'
 import { IaAjustes } from './IaComponents.jsx'
 
 const PALETA = ['#3355d1', '#0f766e', '#7c3aed', '#c2410c', '#be123c', '#15803d', '#1e293b', '#b45309']
@@ -57,6 +58,14 @@ export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
             <span className="section-hint">Compruébalo en el reglamento de tu competición. 0 = no avisar.</span>
           </div>
           <div className="field">
+            <label className="field__label">Inicio de temporada (para los contadores)</label>
+            <input type="date" value={draft.inicioTemporada || ''} onChange={(e) => patch({ inicioTemporada: e.target.value })} />
+          </div>
+          <div className="field">
+            <label className="field__label">Máximo de sesiones por semana (sumando otros equipos)</label>
+            <input type="number" min={0} value={draft.maxSesionesSemana ?? 5} onChange={(e) => patch({ maxSesionesSemana: Number(e.target.value) })} />
+          </div>
+          <div className="field">
             <label className="field__label">Máximo de convocados</label>
             <input type="number" min={5} value={draft.maxConvocados ?? 12} onChange={(e) => patch({ maxConvocados: Number(e.target.value) })} />
           </div>
@@ -90,6 +99,20 @@ export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
             <span>Cada integrante elige su perfil y su portada, y la información sanitaria se restringe. Los departamentos que no cubra nadie siguen como asistentes virtuales.</span>
           </button>
         </div>
+        <h4 className="group-title">Otros equipos del club</h4>
+        <div className="staff-list">
+          {(draft.equiposClub?.length ? draft.equiposClub : EQUIPOS_CLUB_POR_DEFECTO).map((e, i, arr) => (
+            <div key={e.id} className="staff-row" style={{ gridTemplateColumns: 'minmax(0,1fr) 180px auto' }}>
+              <input type="text" value={e.nombre} onChange={(ev) => patch({ equiposClub: arr.map((x) => (x.id === e.id ? { ...x, nombre: ev.target.value } : x)) })} aria-label="Nombre del equipo" />
+              <select value={e.relacion} onChange={(ev) => patch({ equiposClub: arr.map((x) => (x.id === e.id ? { ...x, relacion: ev.target.value } : x)) })} aria-label="Relación">
+                <option value="superior">Superior al mío</option>
+                <option value="inferior">Inferior al mío</option>
+              </select>
+              <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label={`Quitar ${e.nombre}`} disabled={['primer', 'filial', 'juvb'].includes(e.id)} title={['primer', 'filial', 'juvb'].includes(e.id) ? 'Va ligado a los estados de Asistencia; renómbralo si hace falta' : undefined} onClick={() => window.confirm(`¿Quitar ${e.nombre}?`) && patch({ equiposClub: arr.filter((x) => x.id !== e.id) })}><Trash2 size={13} /></button>
+            </div>
+          ))}
+        </div>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => { const arr = draft.equiposClub?.length ? draft.equiposClub : EQUIPOS_CLUB_POR_DEFECTO; patch({ equiposClub: [...arr, { id: `eq${Date.now()}`, nombre: 'Nuevo equipo', relacion: 'inferior' }] }) }}><Plus size={13} /> Añadir equipo</button>
         <p className="section-hint">Qué cubre cada persona o asistente, y cómo trabaja cada asistente, se ajusta en Cuerpo técnico virtual → Personalizar.</p>
       </section>
 

@@ -3,7 +3,8 @@ import { Trophy, Copy, Check, Printer, Star, Wand2, AlertTriangle, ClipboardPen,
 import PageHeader from './PageHeader.jsx'
 import { PreguntarAqui, DictadoBoton } from './IaComponents.jsx'
 import { EstadoPill } from './DisponibilidadPanel.jsx'
-import { getMatches, getOpponents, getPlayers, getPartidosNpa, getInjuries, updateMatch, disponibilidadDe } from '../db.js'
+import { getMatches, getOpponents, getPlayers, getPartidosNpa, getInjuries, updateMatch, disponibilidadDe, getJugadoresExternos } from '../db.js'
+import { EQUIPOS_CLUB_POR_DEFECTO } from '../movimientos.js'
 import { computePlayerStats } from '../statsEngine.js'
 import { situacionTarjetas, repartoMinutos, mensajeConvocatoria, fechaLarga, DEBRIEF_VACIO, debriefCompleto } from '../matchday.js'
 import { toISODate } from '../dateUtils.js'
@@ -40,6 +41,8 @@ export default function JornadaView({ org }) {
   const rival = match ? opponents.find((o) => o.id === match.opponentId) : null
 
   const players = useMemo(() => getPlayers(), [])
+  const externos = useMemo(() => getJugadoresExternos(), [])
+  const equiposClub = org.equiposClub?.length ? org.equiposClub : EQUIPOS_CLUB_POR_DEFECTO
   const filas = useMemo(() => {
     const injuries = getInjuries()
     const npa = getPartidosNpa().filter((m) => /juvenil/i.test(m.equipo || ''))
@@ -61,9 +64,15 @@ export default function JornadaView({ org }) {
     )
   }
 
-  const conv = match.convocatoria || { jugadores: [], inicial: [], equipacion: '', notas: '' }
+  const conv = { jugadores: [], inicial: [], externos: [], equipacion: '', notas: '', ...(match.convocatoria || {}) }
   const max = Number(org.maxConvocados) || 12
-  const convocados = conv.jugadores.map((id) => players.find((p) => p.id === id)).filter(Boolean)
+  const externosConv = conv.externos.map((id) => externos.find((x) => x.id === id)).filter(Boolean)
+  const nombreEquipo = (id) => equiposClub.find((e) => e.id === id)?.nombre || id
+  const convocados = [
+    ...conv.jugadores.map((id) => players.find((p) => p.id === id)).filter(Boolean),
+    ...externosConv.map((x) => ({ ...x, nombre: `${x.nombre} (${nombreEquipo(x.equipo)})` })),
+  ]
+  const totalConvocados = conv.jugadores.length + conv.externos.length
   const sede = match.isHome === true ? org.pabellonLocal : match.isHome === false ? { nombre: rival?.pabellon, direccion: rival?.direccion } : null
   const mensaje = mensajeConvocatoria({ match, rival: rival?.name, convocados, sede, equipacion: conv.equipacion ?? org.equipacion, notas: conv.notas, equipo: org.equipoCorto })
   const debrief = { ...DEBRIEF_VACIO, ...(match.debrief || {}) }
@@ -133,10 +142,10 @@ export default function JornadaView({ org }) {
         <div className="jornada-grid">
           <section className="card">
             <div className="row spread" style={{ flexWrap: 'wrap', gap: 8 }}>
-              <h3 className="card-title" style={{ margin: 0 }}>Convocados {conv.jugadores.length}/{max} · Cinco inicial {conv.inicial.length}/5</h3>
+              <h3 className="card-title" style={{ margin: 0 }}>Convocados {totalConvocados}/{max} · Cinco inicial {conv.inicial.length}/5</h3>
               <button type="button" className="btn btn-secondary btn-sm" onClick={sugerir}><Wand2 size={14} /> Sugerir convocatoria</button>
             </div>
-            {conv.jugadores.length > max && <p className="aviso aviso--media" style={{ marginTop: 8 }}><AlertTriangle size={14} /> Hay más convocados que el máximo ({max}).</p>}
+            {totalConvocados > max && <p className="aviso aviso--media" style={{ marginTop: 8 }}><AlertTriangle size={14} /> Hay más convocados que el máximo ({max}).</p>}
             {enRiesgo.length > 0 && (
               <div className="aviso aviso--media" style={{ marginTop: 10 }}>
                 <AlertTriangle size={15} className="aviso__icon" />
@@ -179,6 +188,20 @@ export default function JornadaView({ org }) {
               </table>
             </div>
             {filas.filas.length === 0 && <p className="ops-empty">Da de alta la plantilla para convocar.</p>}
+            <div className="convoc-externos">
+              <span className="field__label">Jugadores de otros equipos</span>
+              <div className="chip-group">
+                {externos.length === 0 && <span className="muted" style={{ fontSize: 12.5 }}>Añádelos en Plantilla → Movimientos entre equipos.</span>}
+                {externos.map((x) => {
+                  const on = conv.externos.includes(x.id)
+                  return (
+                    <button key={x.id} type="button" className={`chip${on ? ' is-active' : ''}`} onClick={() => setConv({ externos: on ? conv.externos.filter((i) => i !== x.id) : [...conv.externos, x.id] })}>
+                      {x.nombre} · {nombreEquipo(x.equipo)}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
           </section>
 
           <section className="card">

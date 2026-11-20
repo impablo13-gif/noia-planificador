@@ -35,6 +35,7 @@ import JornadaView from './components/JornadaView.jsx'
 import SesionesView from './components/SesionesView.jsx'
 import ContenidosView from './components/ContenidosView.jsx'
 import CronometroView from './components/CronometroView.jsx'
+import MovimientosView from './components/MovimientosView.jsx'
 
 const SECTION_IDS = new Set(ALL_SECTIONS.map((s) => s.id))
 
@@ -197,6 +198,7 @@ export default function App() {
           {tab === 'jornada' && <JornadaView org={org} />}
           {tab === 'calendario' && <CalendarView onGoToRival={goToOpponent} />}
           {tab === 'plantilla' && <RosterView />}
+          {tab === 'movimientos' && <MovimientosView org={org} />}
           {tab === 'asistencia' && <AsistenciaView />}
           {tab === 'bienestar' && <BienestarView />}
           {tab === 'evaluaciones' && <EvaluacionesView />}

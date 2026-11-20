@@ -3,6 +3,7 @@
 
 import { toISODate } from './dateUtils.js'
 import { TESTS_POR_DEFECTO } from './evaluaciones.js'
+import { EQUIPOS_CLUB_POR_DEFECTO } from './movimientos.js'
 
 const KEYS = {
   seeded: 'noia-plan:seeded',
@@ -39,6 +40,8 @@ const KEYS = {
   evaluacionTests: 'noia-plan:evaluacionTests',
   evaluacionSesiones: 'noia-plan:evaluacionSesiones',
   sesiones: 'noia-plan:sesiones',
+  jugadoresExternos: 'noia-plan:jugadoresExternos',
+  movimientos: 'noia-plan:movimientos',
 }
 
 function readJSON(key, fallback) {
@@ -1007,6 +1010,9 @@ const DEFAULT_ORG = {
   equipacion: '',
   cicloAmarillas: 5,
   maxConvocados: 12,
+  equiposClub: EQUIPOS_CLUB_POR_DEFECTO,
+  inicioTemporada: '',
+  maxSesionesSemana: 5,
   staff: [],
   herramientas: {},
   asistentes: {},
@@ -1123,7 +1129,7 @@ const AREA_POR_CLAVE = {
   organizacion: 'Organización', disponibilidad: 'Disponibilidad', pizarraAcciones: 'Pizarra táctica',
   trainingOverrides: 'Entrenamientos', preseasonTrainings: 'Entrenamientos', trainingRule: 'Entrenamientos',
   agendaClub: 'Agenda del club', agendaPersonal: 'Recordatorios', generadorFavoritos: 'Generador de tareas',
-  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones',
+  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos',
 }
 
 function registrarActividad(storageKey) {
@@ -1285,5 +1291,52 @@ export function saveSesion(sesion) {
 export function removeSesion(id) {
   const next = getSesiones().filter((x) => x.id !== id)
   writeJSON(KEYS.sesiones, next)
+  return next
+}
+
+// ---------- Movimientos entre equipos del club ----------
+
+// Inicio de temporada para los contadores: el de la ficha de organización o,
+// si no está, el 1 de julio de la temporada en curso.
+export function inicioTemporada() {
+  const org = getOrganizacion()
+  if (org.inicioTemporada) return org.inicioTemporada
+  const hoy = new Date()
+  const y = hoy.getMonth() >= 6 ? hoy.getFullYear() : hoy.getFullYear() - 1
+  return `${y}-07-01`
+}
+
+export function getJugadoresExternos() {
+  return readJSON(KEYS.jugadoresExternos, [])
+}
+
+export function saveJugadorExterno(j) {
+  const list = getJugadoresExternos()
+  const next = j.id && list.some((x) => x.id === j.id)
+    ? list.map((x) => (x.id === j.id ? { ...x, ...j } : x))
+    : [...list, { posicion: '', dorsal: '', notas: '', ...j, id: uid() }]
+  writeJSON(KEYS.jugadoresExternos, next)
+  return next
+}
+
+export function removeJugadorExterno(id) {
+  const next = getJugadoresExternos().filter((x) => x.id !== id)
+  writeJSON(KEYS.jugadoresExternos, next)
+  return next
+}
+
+export function getMovimientosManuales() {
+  return readJSON(KEYS.movimientos, [])
+}
+
+export function addMovimiento(m) {
+  const next = [{ ...m, id: uid() }, ...getMovimientosManuales()]
+  writeJSON(KEYS.movimientos, next)
+  return next
+}
+
+export function removeMovimiento(id) {
+  const next = getMovimientosManuales().filter((x) => x.id !== id)
+  writeJSON(KEYS.movimientos, next)
   return next
 }
