@@ -42,6 +42,7 @@ const KEYS = {
   sesiones: 'noia-plan:sesiones',
   jugadoresExternos: 'noia-plan:jugadoresExternos',
   movimientos: 'noia-plan:movimientos',
+  documentos: 'noia-plan:documentos',
 }
 
 function readJSON(key, fallback) {
@@ -1129,7 +1130,7 @@ const AREA_POR_CLAVE = {
   organizacion: 'Organización', disponibilidad: 'Disponibilidad', pizarraAcciones: 'Pizarra táctica',
   trainingOverrides: 'Entrenamientos', preseasonTrainings: 'Entrenamientos', trainingRule: 'Entrenamientos',
   agendaClub: 'Agenda del club', agendaPersonal: 'Recordatorios', generadorFavoritos: 'Generador de tareas',
-  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos',
+  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos',
 }
 
 function registrarActividad(storageKey) {
@@ -1338,5 +1339,24 @@ export function addMovimiento(m) {
 export function removeMovimiento(id) {
   const next = getMovimientosManuales().filter((x) => x.id !== id)
   writeJSON(KEYS.movimientos, next)
+  return next
+}
+
+// ---------- Documentos ----------
+
+export function getDocumentos() {
+  return readJSON(KEYS.documentos, [])
+}
+
+export function saveDocumento(doc) {
+  const list = getDocumentos()
+  const next = doc.id && list.some((d) => d.id === doc.id) ? list.map((d) => (d.id === doc.id ? { ...d, ...doc } : d)) : [{ ...doc, id: uid() }, ...list]
+  writeJSON(KEYS.documentos, next)
+  return next
+}
+
+export function removeDocumento(id) {
+  const next = getDocumentos().filter((d) => d.id !== id)
+  writeJSON(KEYS.documentos, next)
   return next
 }

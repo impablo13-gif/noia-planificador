@@ -1,6 +1,6 @@
 import {
   CalendarDays, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
-  FolderKanban, Dumbbell, UserSearch, Gauge, Wrench, Settings, Wand2, Presentation, Timer, Bot, Trophy, NotebookPen, PieChart, ArrowLeftRight, FileBarChart,
+  FolderKanban, Dumbbell, UserSearch, Gauge, Wrench, Settings, Wand2, Presentation, Timer, Bot, Trophy, NotebookPen, PieChart, ArrowLeftRight, FileBarChart, FolderOpen,
 } from 'lucide-react'
 
 // Menú lateral corto, agrupado por áreas. Las funciones de apoyo no ocupan
@@ -75,6 +75,7 @@ export const SUBSECCIONES = {
     { id: 'pizarra', label: 'Pizarra táctica', icon: Presentation },
     { id: 'generador', label: 'Generador de tareas', icon: Wand2 },
     { id: 'cronometro', label: 'Cronómetro', icon: Timer },
+    { id: 'documentos', label: 'Documentos', icon: FolderOpen },
     { id: 'asistente', label: 'Asistente general', icon: Sparkles },
   ],
 }

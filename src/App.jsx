@@ -38,6 +38,7 @@ import ContenidosView from './components/ContenidosView.jsx'
 import CronometroView from './components/CronometroView.jsx'
 import MovimientosView from './components/MovimientosView.jsx'
 import InformeView from './components/InformeView.jsx'
+import DocumentosView from './components/DocumentosView.jsx'
 
 const SECTION_IDS = new Set(ALL_SECTIONS.map((s) => s.id))
 
@@ -241,6 +242,7 @@ export default function App() {
           {tab === 'herramientas' && <HerramientasView org={org} onNavigate={setTab} onOrgChange={setOrg} />}
           {tab === 'pizarra' && <PizarraView />}
           {tab === 'cronometro' && <CronometroView />}
+          {tab === 'documentos' && <DocumentosView onNavigate={setTab} />}
           {tab === 'generador' && <GeneradorTareasView org={org} onOrgChange={setOrg} />}
           {tab === 'ajustes' && <AjustesView org={org} onChange={setOrg} perfil={perfil} onPerfilChange={changePerfil} />}
         </main>
