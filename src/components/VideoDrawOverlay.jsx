@@ -235,13 +235,13 @@ export default function VideoDrawOverlay({ videoRef, onRecorded }) {
           type="button"
           className="btn btn-sm"
           onClick={() => setActive((v) => !v)}
-          style={{ color: '#fff', background: active ? 'var(--red-600)' : 'transparent', borderColor: '#fff' }}
+          style={{ color: '#fff', background: active ? 'var(--accent-600)' : 'transparent', borderColor: '#fff' }}
         >
           <Pencil size={13} />
           {active ? 'Dibujando' : 'Pizarra'}
         </button>
         {recording ? (
-          <button type="button" className="btn btn-sm" onClick={stopRecording} style={{ color: '#fff', background: 'var(--red-600)', borderColor: '#fff' }}>
+          <button type="button" className="btn btn-sm" onClick={stopRecording} style={{ color: '#fff', background: 'var(--accent-600)', borderColor: '#fff' }}>
             <Square size={13} />
             ● REC — Detener
           </button>

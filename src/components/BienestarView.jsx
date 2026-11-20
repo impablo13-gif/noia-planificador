@@ -21,7 +21,7 @@ const WELLNESS_METRICS = [
   { key: 'dolorMuscular', label: 'Dolor muscular', icon: Bone, min: 1, max: 5, invert: false, color: 'var(--danger-600)' },
   { key: 'energia', label: 'Energía', icon: BatteryMedium, min: 1, max: 5, invert: false, color: 'var(--success-600)' },
   { key: 'fatiga', label: 'Fatiga', icon: Gauge, min: 1, max: 5, invert: false, color: 'var(--orange-600)' },
-  { key: 'condicionGeneral', label: 'Condición', icon: HeartPulse, min: 1, max: 5, invert: false, color: 'var(--red-600)' },
+  { key: 'condicionGeneral', label: 'Condición', icon: HeartPulse, min: 1, max: 5, invert: false, color: 'var(--accent-600)' },
 ]
 
 function HeroStat({ label, value, unit, sub }) {
@@ -295,10 +295,10 @@ export default function BienestarView() {
           <div className="grid cols-2">
             <div className="card">
               <div className="row" style={{ gap: 9, marginBottom: 12 }}>
-                <div className="icon-chip" style={{ '--chip-color': 'var(--red-600)' }}><Flame size={15} /></div>
+                <div className="icon-chip" style={{ '--chip-color': 'var(--accent-600)' }}><Flame size={15} /></div>
                 <h4 style={{ margin: 0, fontSize: 13.5 }}>RPE medio por día</h4>
               </div>
-              <TrendChart data={rpeTrend} color="var(--red-600)" min={0} max={10} />
+              <TrendChart data={rpeTrend} color="var(--accent-600)" min={0} max={10} />
             </div>
             <div className="card">
               <div className="row" style={{ gap: 9, marginBottom: 12 }}>
@@ -374,10 +374,10 @@ export default function BienestarView() {
           <SessionRpePanel fecha={currentFecha} players={equipoPlayers} title={`RPE del ${formatDateShort(parseISODate(currentFecha))}`} onChange={bump} />
           <div className="card">
             <div className="row" style={{ gap: 9, marginBottom: 12 }}>
-              <div className="icon-chip" style={{ '--chip-color': 'var(--red-600)' }}><Flame size={15} /></div>
+              <div className="icon-chip" style={{ '--chip-color': 'var(--accent-600)' }}><Flame size={15} /></div>
               <h4 style={{ margin: 0, fontSize: 13.5 }}>RPE medio por día</h4>
             </div>
-            <TrendChart data={rpeTrend} color="var(--red-600)" min={0} max={10} maxPoints={16} height={150} />
+            <TrendChart data={rpeTrend} color="var(--accent-600)" min={0} max={10} maxPoints={16} height={150} />
           </div>
         </div>
       )}

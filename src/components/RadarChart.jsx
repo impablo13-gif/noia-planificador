@@ -1,7 +1,7 @@
 // Radar de N ejes (pentágono para los 5 ejes del club) — reutilizado tanto
 // para el resumen individual de un jugador como para la media del equipo en
 // el dashboard de Plantilla, igual que el resumen "tipo FIFA" de Fixo.
-export default function RadarChart({ axes, values, size = 200, color = 'var(--red-600)', max = 10 }) {
+export default function RadarChart({ axes, values, size = 200, color = 'var(--accent-600)', max = 10 }) {
   const center = size / 2
   const maxRadius = size / 2 - 28
   const n = axes.length

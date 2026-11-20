@@ -31,7 +31,7 @@ function TareaThumb({ fileId }) {
 
   if (url) return <img src={url} alt="" style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 'var(--radius-sm)', flexShrink: 0 }} />
   return (
-    <div className="icon-chip" style={{ '--chip-color': isPdf ? 'var(--red-600)' : 'var(--blue-600)' }}>
+    <div className="icon-chip" style={{ '--chip-color': isPdf ? 'var(--accent-600)' : 'var(--blue-600)' }}>
       {isPdf ? <FileText size={16} /> : <ImageIcon size={16} />}
     </div>
   )

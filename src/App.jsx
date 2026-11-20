@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { CalendarDays, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass, FolderKanban, Dumbbell, UserSearch, PenTool } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { PenTool, Search, Settings } from 'lucide-react'
 import CalendarView from './components/CalendarView.jsx'
 import RosterView from './components/RosterView.jsx'
 import OpponentsView from './components/OpponentsView.jsx'
@@ -14,40 +14,84 @@ import ModeloJuegoView from './components/ModeloJuegoView.jsx'
 import PlaybookView from './components/PlaybookView.jsx'
 import TareasView from './components/TareasView.jsx'
 import MercadoView from './components/MercadoView.jsx'
+import OperacionesView from './components/OperacionesView.jsx'
+import HerramientasView from './components/HerramientasView.jsx'
+import GeneradorTareasView from './components/GeneradorTareasView.jsx'
+import PizarraView from './components/PizarraView.jsx'
+import AjustesView from './components/AjustesView.jsx'
+import GlobalSearch from './components/GlobalSearch.jsx'
+import RestrictedView from './components/RestrictedView.jsx'
+import ProfileSwitcher from './components/ProfileSwitcher.jsx'
 import QuickWhiteboardModal from './components/QuickWhiteboardModal.jsx'
 import ClubCrest from './components/ClubCrest.jsx'
 import BackupControls from './components/BackupControls.jsx'
 import { seedIfNeeded } from './seedData.js'
+import { getOrganizacion, getPerfilActivo, setPerfilActivo, ROLES_SANITARIOS } from './db.js'
+import { BRAND } from './brand.js'
+import { NAV_GROUPS, ALL_SECTIONS } from './navigation.js'
 
-const TABS = [
-  { id: 'calendario', label: 'Calendario', icon: CalendarDays },
-  { id: 'plantilla', label: 'Plantilla', icon: Users },
-  { id: 'asistencia', label: 'Asistencia', icon: ClipboardCheck },
-  { id: 'bienestar', label: 'Bienestar', icon: HeartPulse },
-  { id: 'lesiones', label: 'Lesiones', icon: Bandage },
-  { id: 'estadisticas', label: 'Estadísticas', icon: BarChart3 },
-  { id: 'analisis', label: 'Análisis', icon: Video },
-  { id: 'rivales', label: 'Rivales', icon: ShieldHalf },
-  { id: 'modelo', label: 'Modelo de juego', icon: Compass },
-  { id: 'playbook', label: 'Playbook', icon: FolderKanban },
-  { id: 'tareas', label: 'Tareas', icon: Dumbbell },
-  { id: 'mercado', label: 'Mercado', icon: UserSearch },
-  { id: 'mesociclos', label: 'Mesociclos', icon: LayoutGrid },
-  { id: 'asistente', label: 'Asistente', icon: Sparkles },
-]
+const SECTION_IDS = new Set(ALL_SECTIONS.map((s) => s.id))
+
+// La sección vive en la URL (#/plantilla): recargar ya no devuelve siempre a
+// la portada y cada pantalla se puede guardar como favorito del navegador.
+function sectionFromHash() {
+  const id = window.location.hash.replace(/^#\/?/, '').split('?')[0]
+  return SECTION_IDS.has(id) ? id : 'hoy'
+}
+
+function applyBrandColor(org) {
+  const color = /^#[0-9a-f]{6}$/i.test(org.colorMarca || '') ? org.colorMarca : BRAND.accent
+  document.documentElement.style.setProperty('--brand', color)
+}
 
 export default function App() {
   // Lazy initializer: corre de forma síncrona en el primer render, antes de
-  // montar CalendarView, para que su primera lectura de datos ya encuentre
-  // la semilla escrita (evita la carrera con useEffect, que corre después).
+  // montar la primera vista, para que su primera lectura de datos ya
+  // encuentre la semilla escrita (evita la carrera con useEffect).
   useState(() => {
     seedIfNeeded()
     return true
   })
-  const [tab, setTab] = useState('calendario')
+  const [tab, setTabState] = useState(sectionFromHash)
+  const [org, setOrg] = useState(getOrganizacion)
+  const [perfil, setPerfil] = useState(getPerfilActivo)
   const [focusOpponentId, setFocusOpponentId] = useState(null)
   const [focusAnalisisProyectoId, setFocusAnalisisProyectoId] = useState(null)
   const [showWhiteboard, setShowWhiteboard] = useState(false)
+  const [showSearch, setShowSearch] = useState(false)
+
+  useEffect(() => {
+    const onHash = () => setTabState(sectionFromHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  useEffect(() => {
+    applyBrandColor(org)
+    document.title = org.clubCorto ? `${BRAND.name} · ${org.clubCorto}` : BRAND.name
+  }, [org])
+
+  useEffect(() => {
+    function onKey(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setShowSearch(true)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  function setTab(id) {
+    if (window.location.hash !== `#/${id}`) window.location.hash = `/${id}`
+    setTabState(id)
+    window.scrollTo({ top: 0 })
+  }
+
+  function changePerfil(next) {
+    setPerfilActivo(next)
+    setPerfil(next)
+  }
 
   function goToOpponent(opponentId) {
     setFocusOpponentId(opponentId)
@@ -59,48 +103,76 @@ export default function App() {
     setTab('analisis')
   }
 
+  const subtitle = useMemo(
+    () => [org.clubCorto || org.clubNombre, org.equipoCorto || org.equipo, org.temporada].filter(Boolean).join(' · '),
+    [org],
+  )
+
   return (
     <div className="app-shell">
       <aside className="app-sidebar">
-        <div className="mac-dots" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
-
         <div className="app-sidebar__brand">
-          <ClubCrest />
-          <div>
-            <div className="app-header__title">Segundo Cerebro</div>
-            <div className="app-header__subtitle">Noia Portus Apostoli FS · Juvenil DH · 26-27</div>
+          <ClubCrest fallback={org.clubCorto} />
+          <div style={{ minWidth: 0 }}>
+            <div className="app-header__title">{BRAND.name}</div>
+            <div className="app-header__subtitle" title={org.clubNombre}>{subtitle || 'Configura tu organización'}</div>
           </div>
         </div>
 
-        <nav className="sidebar-nav">
-          {TABS.map(({ id, label, icon: Icon }) => (
-            <button key={id} className={`sidebar-nav__item${tab === id ? ' is-active' : ''}`} onClick={() => setTab(id)}>
-              <Icon size={16} />
-              {label}
-            </button>
+        <button type="button" className="sidebar-search" onClick={() => setShowSearch(true)}>
+          <Search size={14} />
+          <span>Buscar</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+
+        <nav className="sidebar-nav" aria-label="Secciones">
+          {NAV_GROUPS.map((g) => (
+            <div key={g.label} className="sidebar-nav__group">
+              <div className="sidebar-nav__group-label">{g.label}</div>
+              {g.items.map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  className={`sidebar-nav__item${tab === id ? ' is-active' : ''}`}
+                  aria-current={tab === id ? 'page' : undefined}
+                  onClick={() => setTab(id)}
+                >
+                  <Icon size={16} />
+                  {label}
+                </button>
+              ))}
+            </div>
           ))}
         </nav>
 
         <div className="app-sidebar__footer">
-          <button type="button" className="btn btn-secondary btn-block" onClick={() => setShowWhiteboard(true)}>
-            <PenTool size={15} />
-            Pizarra rápida
-          </button>
+          <ProfileSwitcher perfil={perfil} staff={org.staff} onChange={changePerfil} />
+          <div className="row" style={{ gap: 8 }}>
+            <button type="button" className="btn btn-secondary btn-sm" style={{ flex: 1 }} onClick={() => setShowWhiteboard(true)}>
+              <PenTool size={14} />
+              Pizarra rápida
+            </button>
+            <button
+              type="button"
+              className={`btn btn-secondary btn-sm btn-icon${tab === 'ajustes' ? ' is-active' : ''}`}
+              onClick={() => setTab('ajustes')}
+              aria-label="Ajustes"
+              title="Ajustes"
+            >
+              <Settings size={15} />
+            </button>
+          </div>
           <BackupControls />
         </div>
       </aside>
 
       <div className="app-content">
         <main className="app-main">
+          {tab === 'hoy' && <OperacionesView perfil={perfil} org={org} onNavigate={setTab} onGoToRival={goToOpponent} />}
           {tab === 'calendario' && <CalendarView onGoToRival={goToOpponent} />}
           {tab === 'plantilla' && <RosterView />}
           {tab === 'asistencia' && <AsistenciaView />}
           {tab === 'bienestar' && <BienestarView />}
-          {tab === 'lesiones' && <InjuriesView />}
+          {tab === 'lesiones' && (ROLES_SANITARIOS.includes(perfil.rol) ? <InjuriesView /> : <RestrictedView onNavigate={setTab} />)}
           {tab === 'estadisticas' && <EstadisticasView />}
           {tab === 'analisis' && (
             <AnalisisView initialProyectoId={focusAnalisisProyectoId} onConsumeInitial={() => setFocusAnalisisProyectoId(null)} />
@@ -118,10 +190,27 @@ export default function App() {
           {tab === 'mercado' && <MercadoView />}
           {tab === 'mesociclos' && <MesocicloView />}
           {tab === 'asistente' && <AssistantView />}
+          {tab === 'herramientas' && <HerramientasView org={org} onNavigate={setTab} onOrgChange={setOrg} />}
+          {tab === 'pizarra' && <PizarraView />}
+          {tab === 'generador' && <GeneradorTareasView org={org} onOrgChange={setOrg} />}
+          {tab === 'ajustes' && <AjustesView org={org} onChange={setOrg} perfil={perfil} onPerfilChange={changePerfil} />}
         </main>
       </div>
 
       {showWhiteboard && <QuickWhiteboardModal onClose={() => setShowWhiteboard(false)} />}
+      {showSearch && (
+        <GlobalSearch
+          onClose={() => setShowSearch(false)}
+          onNavigate={(id) => {
+            setShowSearch(false)
+            setTab(id)
+          }}
+          onGoToRival={(id) => {
+            setShowSearch(false)
+            goToOpponent(id)
+          }}
+        />
+      )}
     </div>
   )
 }

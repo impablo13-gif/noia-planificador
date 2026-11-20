@@ -115,7 +115,7 @@ export default function LiveMatchPanel({ match, players, onClose }) {
   return (
     <div className="card">
       <div className="row" style={{ gap: 9, marginBottom: 4 }}>
-        <div className="icon-chip" style={{ '--chip-color': 'var(--red-600)' }}><Timer size={15} /></div>
+        <div className="icon-chip" style={{ '--chip-color': 'var(--accent-600)' }}><Timer size={15} /></div>
         <h4 style={{ margin: 0, fontSize: 14 }}>Partido en directo</h4>
       </div>
       <p className="section-hint" style={{ marginTop: 4, marginBottom: 10 }}>

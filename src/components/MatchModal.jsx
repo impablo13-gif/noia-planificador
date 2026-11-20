@@ -24,7 +24,7 @@ function HeaderRpe({ fecha }) {
   return (
     <span
       className="row"
-      style={{ gap: 4, fontSize: 13, fontWeight: 700, color: 'var(--red-600)', flexShrink: 0 }}
+      style={{ gap: 4, fontSize: 13, fontWeight: 700, color: 'var(--accent-600)', flexShrink: 0 }}
       title={`RPE medio del partido · ${count} respuesta${count === 1 ? '' : 's'}`}
     >
       <Flame size={14} />
@@ -88,7 +88,7 @@ function NpaSummary({ npaMatch }) {
         <div className="stack" style={{ gap: 4 }}>
           {events.map((ev) => (
             <div key={ev.id} className="row" style={{ gap: 6, fontSize: 12 }}>
-              {ev.type === 'for' ? <Goal size={12} color="var(--red-600)" /> : <ShieldAlert size={12} color="var(--blue-600)" />}
+              {ev.type === 'for' ? <Goal size={12} color="var(--accent-600)" /> : <ShieldAlert size={12} color="var(--blue-600)" />}
               <span>{ev.type === 'for' ? (ev.authorName || 'Gol a favor') : 'Gol en contra'}{ev.phase ? ` · ${ev.phase}` : ''}</span>
               <span className="row" style={{ gap: 2, marginLeft: 'auto' }}>
                 {(ev.onCourt || []).slice(0, 5).map((p, i) => (

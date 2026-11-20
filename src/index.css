@@ -1,12 +1,16 @@
 :root {
-  --red-900: #6e0f14;
-  --red-800: #8a141a;
-  --red-700: #a51920;
-  --red-600: #c21f26;
-  --red-500: #d93a3f;
-  --red-400: #e8656a;
-  --red-100: #fbe4e4;
-  --red-50: #fef4f4;
+  /* Color de producto. El club puede poner el suyo en Ajustes >
+     Organización: App.jsx sobrescribe --brand y toda la escala se recalcula
+     sola con color-mix, sin mantener una paleta por cliente. */
+  --brand: #3355d1;
+  --accent-900: color-mix(in srgb, var(--brand) 52%, #000);
+  --accent-800: color-mix(in srgb, var(--brand) 70%, #000);
+  --accent-700: color-mix(in srgb, var(--brand) 85%, #000);
+  --accent-600: var(--brand);
+  --accent-500: color-mix(in srgb, var(--brand) 84%, #fff);
+  --accent-400: color-mix(in srgb, var(--brand) 62%, #fff);
+  --accent-100: color-mix(in srgb, var(--brand) 13%, #fff);
+  --accent-50: color-mix(in srgb, var(--brand) 6%, #fff);
   --blue-700: #163d6b;
   --blue-600: #1e5799;
   --blue-500: #2f74c4;
@@ -18,8 +22,8 @@
   --gray-300: #cecdd2;
   --ink-900: #1c1a1d;
   --ink-700: #46424a;
-  --ink-500: #767179;
-  --ink-300: #a6a2a9;
+  --ink-500: #6b6670;
+  --ink-300: #8f8a93;
   --success-600: #2f7a4f;
   --success-100: #e3f3e9;
   --danger-600: #b03535;
@@ -56,7 +60,7 @@
   --shadow-lg: 0 26px 60px rgba(20, 18, 20, 0.18), 0 6px 18px rgba(20, 18, 20, 0.08);
 
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-head: 'Oswald', var(--font-body);
+  --font-head: var(--font-body);
 
   color-scheme: light;
 }
@@ -81,8 +85,8 @@ body {
      el mismo truco de "resplandor ambiental" que usa el fondo de escritorio
      de macOS detrás de las ventanas. */
   background:
-    radial-gradient(1100px 560px at 12% -12%, rgba(194, 31, 38, 0.05), transparent 60%),
-    radial-gradient(900px 520px at 105% -6%, rgba(30, 87, 153, 0.05), transparent 55%),
+    radial-gradient(1100px 560px at 12% -12%, color-mix(in srgb, var(--brand) 7%, transparent), transparent 60%),
+    radial-gradient(900px 520px at 105% -6%, rgba(120, 140, 180, 0.07), transparent 55%),
     var(--gray-50);
   background-attachment: fixed;
   color: var(--ink-900);
@@ -129,9 +133,9 @@ h3,
 h4 {
   font-family: var(--font-head);
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.015em;
   margin: 0;
-  color: var(--red-800);
+  color: var(--ink-900);
 }
 
 p {
@@ -163,7 +167,7 @@ button {
   padding: 18px 14px;
   /* Mismo degradado semitransparente + desenfoque "vibrancy" que llevaba la
      cabecera -- el contenido se intuye difuminado detrás al hacer scroll. */
-  background: linear-gradient(165deg, rgba(138, 20, 26, 0.94) 0%, rgba(165, 25, 32, 0.92) 55%, rgba(22, 61, 107, 0.92) 130%);
+  background: linear-gradient(180deg, rgba(22, 25, 33, 0.97) 0%, rgba(28, 32, 43, 0.95) 100%);
   backdrop-filter: saturate(180%) blur(var(--glass-blur));
   -webkit-backdrop-filter: saturate(180%) blur(var(--glass-blur));
   color: var(--white);
@@ -215,7 +219,7 @@ button {
   height: 38px;
   border-radius: 50%;
   background: var(--white);
-  color: var(--red-700);
+  color: var(--accent-700);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -284,7 +288,7 @@ button {
 
 .sidebar-nav__item.is-active {
   background: var(--white);
-  color: var(--red-800);
+  color: var(--accent-800);
   box-shadow: var(--shadow-sm);
 }
 
@@ -440,8 +444,8 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--red-100);
-  color: var(--red-700);
+  background: var(--accent-100);
+  color: var(--accent-700);
   flex-shrink: 0;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 3px rgba(20, 18, 20, 0.06);
 }
@@ -465,7 +469,7 @@ button {
    medio, bienestar del equipo, rival de la semana…). Un único estilo
    compartido en vez de repetir el mismo gradiente inline en cada sitio. */
 .hero-card {
-  background: linear-gradient(135deg, var(--red-800) 0%, var(--red-600) 100%);
+  background: linear-gradient(135deg, var(--accent-800) 0%, var(--accent-600) 100%);
   color: #fff;
   border: none;
   position: relative;
@@ -580,9 +584,9 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: var(--red-600);
+  border-color: var(--accent-600);
   background: var(--white);
-  box-shadow: 0 0 0 3.5px rgba(194, 31, 38, 0.15);
+  box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--brand) 18%, transparent);
 }
 
 input::placeholder,
@@ -629,7 +633,7 @@ textarea::placeholder {
    plano -- ese filo es lo que hace que un botón lea como una superficie de
    cristal/plástico pulido en vez de un rectángulo de color liso. */
 .btn-primary {
-  background: linear-gradient(180deg, var(--red-600), var(--red-700));
+  background: linear-gradient(180deg, var(--accent-600), var(--accent-700));
   color: #fff;
   box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
@@ -652,13 +656,13 @@ textarea::placeholder {
 
 .btn-secondary {
   background: var(--gray-50);
-  color: var(--red-800);
+  color: var(--accent-800);
   border: 1px solid var(--hairline-strong);
 }
 
 .btn-secondary:hover:not(:disabled) {
   background: var(--gray-100);
-  border-color: var(--red-300, var(--hairline-strong));
+  border-color: var(--accent-300, var(--hairline-strong));
 }
 
 .btn-ghost {
@@ -712,15 +716,15 @@ textarea::placeholder {
 }
 
 .chip:hover {
-  border-color: var(--red-500);
+  border-color: var(--accent-500);
   transform: translateY(-1px);
 }
 
 .chip.is-active {
-  background: var(--red-700);
-  border-color: var(--red-700);
+  background: var(--accent-700);
+  border-color: var(--accent-700);
   color: #fff;
-  box-shadow: 0 3px 10px rgba(165, 25, 32, 0.3);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--brand) 30%, transparent);
 }
 
 .chip-group {
@@ -740,8 +744,8 @@ textarea::placeholder {
 }
 
 .badge-red {
-  background: linear-gradient(180deg, var(--red-700), var(--red-800));
-  color: var(--red-50);
+  background: linear-gradient(180deg, var(--accent-700), var(--accent-800));
+  color: var(--accent-50);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
@@ -764,7 +768,7 @@ textarea::placeholder {
    que Liga/Amistoso/Copa destaquen mucho más que el resto de la interfaz
    (incluido el celeste suave de los entrenos). */
 .badge-comp-liga {
-  background: linear-gradient(180deg, var(--red-600), var(--red-700));
+  background: linear-gradient(180deg, var(--accent-600), var(--accent-700));
   color: #fff;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
@@ -842,13 +846,13 @@ textarea::placeholder {
 }
 
 .empty-state svg {
-  color: var(--red-600);
+  color: var(--accent-600);
   margin-bottom: 14px;
   padding: 14px;
   width: 56px;
   height: 56px;
   box-sizing: border-box;
-  background: var(--red-50);
+  background: var(--accent-50);
   border-radius: 50%;
 }
 
@@ -875,7 +879,7 @@ textarea::placeholder {
 
 .spinner.dark {
   border-color: var(--gray-300);
-  border-top-color: var(--red-700);
+  border-top-color: var(--accent-700);
 }
 
 @keyframes spin {
@@ -1038,7 +1042,7 @@ textarea::placeholder {
 .calendar-nav__title {
   font-family: var(--font-head);
   font-size: 20px;
-  color: var(--red-800);
+  color: var(--accent-800);
   text-transform: capitalize;
 }
 
@@ -1085,7 +1089,7 @@ textarea::placeholder {
 }
 
 .calendar-day:hover {
-  border-color: var(--red-500);
+  border-color: var(--accent-500);
   background: var(--white);
 }
 
@@ -1127,14 +1131,14 @@ textarea::placeholder {
    crece de tamaño cuando cae en la semana activa — así solo esa semana
    destaca de verdad y el resto del mes no se llena de casillas gigantes. */
 .calendar-day.is-match-day {
-  background: var(--red-50);
+  background: var(--accent-50);
   border-width: 2px;
-  border-color: var(--red-600);
+  border-color: var(--accent-600);
   z-index: 1;
 }
 
 .calendar-day.is-match-day .calendar-day__num {
-  color: var(--red-800);
+  color: var(--accent-800);
 }
 
 .calendar-day.is-match-day.is-current-week {
@@ -1280,7 +1284,7 @@ textarea::placeholder {
 }
 
 .calendar-event.is-comp-liga {
-  background: var(--red-700);
+  background: var(--accent-700);
   color: #fff;
   font-weight: 700;
 }
@@ -1449,7 +1453,7 @@ textarea::placeholder {
 }
 
 .rival-card {
-  background: linear-gradient(135deg, var(--red-800), var(--red-700));
+  background: linear-gradient(135deg, var(--accent-800), var(--accent-700));
   color: var(--white);
   border-radius: var(--radius-lg);
   padding: 20px;
@@ -1537,7 +1541,7 @@ textarea::placeholder {
 }
 
 .tile-card:hover {
-  border-color: var(--red-500);
+  border-color: var(--accent-500);
   box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }
@@ -1565,14 +1569,14 @@ textarea::placeholder {
   font-family: var(--font-head);
   font-weight: 800;
   font-size: 24px;
-  color: var(--red-600);
+  color: var(--accent-600);
   line-height: 1;
   flex-shrink: 0;
   margin-left: 8px;
 }
 
 .tile-card--player {
-  background: var(--red-50);
+  background: var(--accent-50);
   min-height: 176px;
 }
 
@@ -1670,8 +1674,8 @@ textarea::placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, var(--chip-color, var(--red-600)) 14%, white);
-  color: var(--chip-color, var(--red-600));
+  background: color-mix(in srgb, var(--chip-color, var(--accent-600)) 14%, white);
+  color: var(--chip-color, var(--accent-600));
   flex-shrink: 0;
   /* Filo de luz arriba + un pelín de sombra propia -- el mismo truco de
      "superficie pulida" de los botones, aplicado al cuadradito de icono. */
@@ -1761,7 +1765,7 @@ textarea::placeholder {
   font-family: var(--font-head);
   font-size: 28px;
   font-weight: 800;
-  color: var(--red-700);
+  color: var(--accent-700);
   line-height: 1;
 }
 
@@ -1989,8 +1993,8 @@ button.match-row:hover {
 }
 
 .match-row--liga {
-  background: var(--red-100);
-  border-left: 6px solid var(--red-700);
+  background: var(--accent-100);
+  border-left: 6px solid var(--accent-700);
 }
 
 .match-row--amistoso {

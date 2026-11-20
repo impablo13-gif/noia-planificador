@@ -45,7 +45,7 @@ export default function PromptWorkbench({ prompt, response, onResponseChange, ex
       {response.trim() && (
         <div className="task-card" style={{ marginTop: 16 }}>
           <div className="task-card__head row">
-            <Sparkles size={15} color="var(--red-700)" />
+            <Sparkles size={15} color="var(--accent-700)" />
             <strong style={{ fontSize: 14 }}>{resultLabel}</strong>
           </div>
           <div className="task-card__body">

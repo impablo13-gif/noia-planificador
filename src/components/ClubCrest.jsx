@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { getFile, saveFile, deleteFile, getClubCrestFileId, setClubCrestFileId } from '../db.js'
 
-// Escudo del club en la cabecera: si no hay ninguno subido muestra "NPA".
+// Escudo del club en la cabecera: si no hay ninguno subido muestra las siglas
+// de la organización (Ajustes > Organización).
 // Clic en el escudo abre el selector de archivo para subir/cambiarlo.
-export default function ClubCrest() {
+export default function ClubCrest({ fallback }) {
   const [fileId, setFileId] = useState(getClubCrestFileId())
   const [url, setUrl] = useState(null)
   const inputRef = useRef(null)
@@ -48,7 +49,7 @@ export default function ClubCrest() {
       {url ? (
         <img src={url} alt="Escudo del club" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
       ) : (
-        'NPA'
+        (fallback || '—').slice(0, 4)
       )}
       <input ref={inputRef} type="file" accept="image/*" onChange={handleFile} style={{ display: 'none' }} />
     </button>

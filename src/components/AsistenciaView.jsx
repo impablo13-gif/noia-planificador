@@ -81,7 +81,7 @@ export default function AsistenciaView() {
                 <span className="text-muted" style={{ minWidth: 90 }}>{dowLabels()[(new Date(s.fecha).getDay() + 6) % 7]} {s.fecha.slice(8, 10)}/{s.fecha.slice(5, 7)}</span>
                 <span className="row" style={{ flex: 1, gap: 8 }}>
                   {s.kind === 'partido'
-                    ? <Trophy size={14} color="var(--red-600)" />
+                    ? <Trophy size={14} color="var(--accent-600)" />
                     : <Dumbbell size={14} color="var(--blue-600)" />}
                   {s.label}
                 </span>

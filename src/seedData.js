@@ -1,4 +1,4 @@
-import { isSeeded, markSeeded, saveOpponents, saveMatches, savePreseasonTrainings } from './db.js'
+import { isSeeded, markSeeded, saveOpponents, saveMatches, savePreseasonTrainings, hasOrganizacion, updateOrganizacion } from './db.js'
 
 // Datos reales extraídos de "Proyecto Temporada 26-27" (carpeta de Pablo):
 //  - DHJ G1.pdf: calendario oficial RFEF, División de Honor Juvenil Fútbol Sala Grupo 1, 2026-2027
@@ -294,8 +294,26 @@ export function buildPreseasonFriendlySeed() {
   ]
 }
 
+// Ficha de organización de este cliente. Antes estaba escrita a mano en la
+// cabecera de la app; ahora es un dato editable en Ajustes > Organización.
+export const ORGANIZACION_SEED = {
+  clubNombre: 'Noia Portus Apostoli FS',
+  clubCorto: 'NPA',
+  equipo: 'Juvenil División de Honor',
+  equipoCorto: 'Juvenil DH',
+  temporada: '2026-27',
+  colorMarca: '',
+  staff: [],
+  herramientas: {},
+}
+
 export function seedIfNeeded() {
+  // Instalaciones anteriores a la ficha de organización: se crea una vez con
+  // los mismos datos que mostraba la cabecera, para que nada cambie al
+  // actualizar.
+  if (isSeeded() && !hasOrganizacion()) updateOrganizacion(ORGANIZACION_SEED)
   if (isSeeded()) return
+  updateOrganizacion(ORGANIZACION_SEED)
   saveOpponents(buildOpponentsSeed())
   saveMatches([...buildMatchesSeed(), ...buildPreseasonFriendlySeed()])
   savePreseasonTrainings(buildPreseasonTrainingsSeed())

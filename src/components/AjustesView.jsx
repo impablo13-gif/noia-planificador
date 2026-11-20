@@ -1,0 +1,100 @@
+import { useState } from 'react'
+import { Settings, Building2, Users, ShieldAlert, Plus, Trash2, Palette } from 'lucide-react'
+import PageHeader from './PageHeader.jsx'
+import { updateOrganizacion, addStaffMember, updateStaffMember, removeStaffMember, ROLES, ROLES_SANITARIOS, rolLabel } from '../db.js'
+import { BRAND } from '../brand.js'
+
+const PALETA = ['#3355d1', '#0f766e', '#7c3aed', '#c2410c', '#be123c', '#15803d', '#1e293b', '#b45309']
+
+// Ficha de la organización que usa la app (marca blanca): nada del club está
+// escrito en el código; un club nuevo solo rellena esta pantalla.
+export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
+  const [draft, setDraft] = useState(org)
+
+  function patch(p) {
+    const next = { ...draft, ...p }
+    setDraft(next)
+    onChange(updateOrganizacion(p))
+  }
+
+  function refreshStaff(updated) {
+    setDraft(updated)
+    onChange(updated)
+  }
+
+  const field = (key, label, placeholder) => (
+    <div className="field">
+      <label className="field__label">{label}</label>
+      <input type="text" value={draft[key] || ''} placeholder={placeholder} onChange={(e) => patch({ [key]: e.target.value })} />
+    </div>
+  )
+
+  return (
+    <div>
+      <PageHeader icon={Settings} title="Ajustes" hint={`${BRAND.name} · ${BRAND.tagline}`} />
+
+      <section className="card">
+        <h3 className="card-title"><Building2 size={16} style={{ verticalAlign: -3 }} /> Organización</h3>
+        <div className="grid cols-2">
+          {field('clubNombre', 'Nombre del club', 'Ej. Club Deportivo Futsal')}
+          {field('clubCorto', 'Siglas (escudo provisional)', 'Ej. CDF')}
+          {field('equipo', 'Equipo', 'Ej. Primer equipo, Juvenil División de Honor')}
+          {field('equipoCorto', 'Equipo (abreviado)', 'Ej. Juvenil DH')}
+          {field('temporada', 'Temporada', 'Ej. 2026-27')}
+        </div>
+        <div className="field">
+          <label className="field__label"><Palette size={13} style={{ verticalAlign: -2 }} /> Color de la interfaz</label>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" className={`swatch${!draft.colorMarca ? ' is-active' : ''}`} style={{ background: BRAND.accent }} onClick={() => patch({ colorMarca: '' })} title={`Color de ${BRAND.name}`} aria-label={`Color de ${BRAND.name}`} />
+            {PALETA.slice(1).map((c) => (
+              <button key={c} type="button" className={`swatch${draft.colorMarca === c ? ' is-active' : ''}`} style={{ background: c }} onClick={() => patch({ colorMarca: c })} aria-label={`Color ${c}`} />
+            ))}
+            <label className="swatch swatch--custom" title="Color del club">
+              <input type="color" value={draft.colorMarca || BRAND.accent} onChange={(e) => patch({ colorMarca: e.target.value })} aria-label="Color personalizado" />
+            </label>
+          </div>
+          <p className="section-hint">El escudo se cambia pulsando sobre él en la barra lateral.</p>
+        </div>
+      </section>
+
+      <section className="card">
+        <div className="row spread">
+          <h3 className="card-title" style={{ margin: 0 }}><Users size={16} style={{ verticalAlign: -3 }} /> Cuerpo técnico</h3>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => refreshStaff(addStaffMember({}))}><Plus size={14} /> Añadir</button>
+        </div>
+        <p className="section-hint">Cada integrante elige su perfil en la barra lateral: el Centro de operaciones se adapta a su trabajo y la actividad queda firmada con su nombre.</p>
+        {draft.staff.length === 0 && <p className="ops-empty">Aún no hay nadie dado de alta.</p>}
+        <div className="staff-list">
+          {draft.staff.map((m) => (
+            <div key={m.id} className="staff-row">
+              <input type="text" value={m.nombre} placeholder="Nombre" onChange={(e) => refreshStaff(updateStaffMember(m.id, { nombre: e.target.value }))} aria-label="Nombre" />
+              <select value={m.rol} onChange={(e) => refreshStaff(updateStaffMember(m.id, { rol: e.target.value }))} aria-label="Rol">
+                {ROLES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+              </select>
+              <button
+                type="button"
+                className={`btn btn-sm ${perfil.staffId === m.id ? 'btn-primary' : 'btn-ghost'}`}
+                onClick={() => onPerfilChange({ rol: m.rol, staffId: m.id })}
+              >
+                {perfil.staffId === m.id ? 'Soy yo' : 'Usar este perfil'}
+              </button>
+              <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label={`Quitar a ${m.nombre || 'este integrante'}`} onClick={() => window.confirm(`¿Quitar a ${m.nombre || 'este integrante'} del cuerpo técnico?`) && refreshStaff(removeStaffMember(m.id))}>
+                <Trash2 size={14} />
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="card card--warn">
+        <h3 className="card-title"><ShieldAlert size={16} style={{ verticalAlign: -3 }} /> Privacidad y límites (léelo)</h3>
+        <ul className="plain-list">
+          <li>Todos los datos se guardan <strong>solo en este navegador</strong>. No hay servidor ni cuentas: los perfiles ordenan la información, <strong>no son contraseñas</strong> y no impiden que alguien con acceso a este ordenador vea los datos.</li>
+          <li>Los datos de salud se muestran completos solo a los perfiles {ROLES_SANITARIOS.map(rolLabel).join(', ')}; el resto ve el estado de disponibilidad. Es un filtro de pantalla, no un cifrado.</li>
+          <li>Para compartir con el resto del cuerpo técnico usa la copia de seguridad (barra lateral). Trata ese archivo como confidencial: incluye datos de salud de menores si los hay registrados (RGPD, art. 9).</li>
+          <li>Colaboración en tiempo real, cuentas y permisos reales requieren un servidor; está documentado como siguiente paso en el informe del proyecto.</li>
+        </ul>
+      </section>
+    </div>
+  )
+}

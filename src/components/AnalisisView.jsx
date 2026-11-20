@@ -103,7 +103,7 @@ export default function AnalisisView({ initialProyectoId, onConsumeInitial }) {
               return (
                 <div key={p.id} className="tile-card" onClick={() => setOpenId(p.id)}>
                   <div className="tile-card__top">
-                    <div className="icon-chip" style={{ '--chip-color': p.tipo === 'rival' ? 'var(--red-600)' : 'var(--blue-600)' }}>
+                    <div className="icon-chip" style={{ '--chip-color': p.tipo === 'rival' ? 'var(--accent-600)' : 'var(--blue-600)' }}>
                       {p.tipo === 'rival' ? <ShieldHalf size={16} /> : <Users size={16} />}
                     </div>
                     <div>

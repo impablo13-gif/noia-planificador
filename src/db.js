@@ -30,6 +30,11 @@ const KEYS = {
   playbookJugadas: 'noia-plan:playbookJugadas',
   tareas: 'noia-plan:tareas',
   mercadoJugadores: 'noia-plan:mercadoJugadores',
+  organizacion: 'noia-plan:organizacion',
+  disponibilidad: 'noia-plan:disponibilidad',
+  actividad: 'noia-plan:actividad',
+  pizarraAcciones: 'noia-plan:pizarraAcciones',
+  generadorFavoritos: 'noia-plan:generadorFavoritos',
 }
 
 function readJSON(key, fallback) {
@@ -44,6 +49,7 @@ function readJSON(key, fallback) {
 
 function writeJSON(key, value) {
   localStorage.setItem(key, JSON.stringify(value))
+  if (key !== KEYS.actividad) registrarActividad(key)
 }
 
 export function uid() {
@@ -526,7 +532,7 @@ export const ASISTENCIA_ESTADOS = [
   { id: 'lesion_presente', label: 'Lesión (en pista)', color: 'var(--warn-600)', bg: 'var(--warn-100)', kinds: ['entreno', 'partido'] },
   { id: 'lesion_ausente', label: 'Lesión (ausente)', color: 'var(--danger-600)', bg: 'var(--danger-100)', kinds: ['entreno', 'partido'] },
   { id: 'filial', label: 'Filial', color: 'var(--blue-600)', bg: 'var(--blue-100)', kinds: ['entreno', 'partido'] },
-  { id: 'primer_equipo', label: '1º Equipo', color: 'var(--red-700)', bg: 'var(--red-100)', kinds: ['entreno', 'partido'] },
+  { id: 'primer_equipo', label: '1º Equipo', color: 'var(--accent-700)', bg: 'var(--accent-100)', kinds: ['entreno', 'partido'] },
   { id: 'juvenil_b', label: 'Juvenil B', color: 'var(--gold-600)', bg: 'var(--gold-100)', kinds: ['entreno'] },
   { id: 'no_convocado', label: 'No convocado', color: 'var(--violet-600)', bg: 'var(--violet-100)', kinds: ['partido'] },
   { id: 'falta', label: 'Falta', color: 'var(--ink-500)', bg: 'var(--gray-100)', kinds: ['entreno', 'partido'] },
@@ -590,7 +596,7 @@ export const DEFAULT_BOTONES = [
   { id: 'presion-rival', label: 'Presión rival', color: 'var(--warn-600)' },
   { id: 'abp-favor', label: 'ABP a favor', color: 'var(--gold-600)' },
   { id: 'abp-contra', label: 'ABP en contra', color: 'var(--orange-600)' },
-  { id: 'gol', label: 'Gol', color: 'var(--red-600)' },
+  { id: 'gol', label: 'Gol', color: 'var(--accent-600)' },
 ]
 
 export function getAnalisisProyectos() {
@@ -803,7 +809,7 @@ export const MERCADO_ESTADOS = [
   { id: 'en_seguimiento', label: 'En seguimiento', color: 'var(--blue-600)', bg: 'var(--blue-100)' },
   { id: 'interesa', label: 'Interesa', color: 'var(--success-600)', bg: 'var(--success-100)' },
   { id: 'contactado', label: 'Contactado', color: 'var(--gold-600)', bg: 'var(--gold-100)' },
-  { id: 'fichado', label: 'Fichado', color: 'var(--red-700)', bg: 'var(--red-100)' },
+  { id: 'fichado', label: 'Fichado', color: 'var(--accent-700)', bg: 'var(--accent-100)' },
   { id: 'descartado', label: 'Descartado', color: 'var(--ink-300)', bg: 'var(--gray-100)' },
 ]
 
@@ -961,4 +967,216 @@ export async function putFileWithId(id, blob, name, type, createdAt) {
 // aquí queda incluido automáticamente en el backup sin tocar backup.js.
 export function allStorageKeys() {
   return { ...KEYS }
+}
+
+// ---------- Organización (configuración de marca blanca) ----------
+// El producto tiene su propia identidad (brand.js); lo que es del CLIENTE
+// (club, equipo, temporada, color, cuerpo técnico) vive aquí como dato
+// editable, no en el código. Un club nuevo solo rellena esta ficha.
+
+export const ROLES = [
+  { id: 'entrenador', label: 'Entrenador principal' },
+  { id: 'segundo', label: 'Segundo entrenador' },
+  { id: 'analista', label: 'Analista' },
+  { id: 'fisico', label: 'Preparador físico' },
+  { id: 'fisio', label: 'Fisioterapeuta' },
+  { id: 'porteros', label: 'Entrenador de porteros' },
+  { id: 'metodologia', label: 'Metodología / cantera' },
+  { id: 'director', label: 'Director deportivo' },
+]
+
+// Roles que ven la información sanitaria completa (zona, tipo de lesión,
+// notas). El resto solo ve el estado de disponibilidad y la restricción
+// funcional. OJO: es un filtro de interfaz dentro de un único navegador, no
+// una barrera de seguridad -- sin servidor no existen cuentas reales.
+export const ROLES_SANITARIOS = ['fisio', 'fisico', 'entrenador']
+
+const DEFAULT_ORG = {
+  clubNombre: '',
+  clubCorto: '',
+  equipo: '',
+  equipoCorto: '',
+  temporada: '',
+  colorMarca: '',
+  staff: [],
+  herramientas: {},
+}
+
+export function getOrganizacion() {
+  return { ...DEFAULT_ORG, ...readJSON(KEYS.organizacion, {}) }
+}
+
+export function hasOrganizacion() {
+  return localStorage.getItem(KEYS.organizacion) != null
+}
+
+export function updateOrganizacion(patch) {
+  const next = { ...getOrganizacion(), ...patch }
+  writeJSON(KEYS.organizacion, next)
+  return next
+}
+
+export function addStaffMember(member) {
+  const org = getOrganizacion()
+  return updateOrganizacion({ staff: [...org.staff, { id: uid(), nombre: '', rol: 'entrenador', ...member }] })
+}
+
+export function updateStaffMember(id, patch) {
+  const org = getOrganizacion()
+  return updateOrganizacion({ staff: org.staff.map((m) => (m.id === id ? { ...m, ...patch } : m)) })
+}
+
+export function removeStaffMember(id) {
+  const org = getOrganizacion()
+  return updateOrganizacion({ staff: org.staff.filter((m) => m.id !== id) })
+}
+
+// Perfil activo en ESTE navegador (quién usa la app ahora). Va aparte de la
+// organización porque es una preferencia del dispositivo, no un dato del
+// club, y por eso no entra en la copia de seguridad.
+const PERFIL_KEY = 'banquillo:perfil'
+
+export function getPerfilActivo() {
+  try {
+    const raw = localStorage.getItem(PERFIL_KEY)
+    return raw ? JSON.parse(raw) : { rol: 'entrenador', staffId: null }
+  } catch {
+    return { rol: 'entrenador', staffId: null }
+  }
+}
+
+export function setPerfilActivo(perfil) {
+  try {
+    localStorage.setItem(PERFIL_KEY, JSON.stringify(perfil))
+  } catch {
+    // Sin almacenamiento el perfil vive solo en memoria durante la sesión.
+  }
+}
+
+export function rolLabel(rolId) {
+  return ROLES.find((r) => r.id === rolId)?.label || rolId
+}
+
+// ---------- Disponibilidad (estado compartido, sin datos clínicos) ----------
+
+export const DISPONIBILIDAD_ESTADOS = [
+  { id: 'disponible', label: 'Disponible', color: 'var(--success-600)', bg: 'var(--success-100)' },
+  { id: 'restricciones', label: 'Con restricciones', color: 'var(--warn-600)', bg: 'var(--warn-100)' },
+  { id: 'seguimiento', label: 'En seguimiento', color: 'var(--blue-600)', bg: 'var(--blue-100)' },
+  { id: 'readaptacion', label: 'Readaptación', color: 'var(--violet-600)', bg: 'var(--violet-100)' },
+  { id: 'no_disponible', label: 'No disponible', color: 'var(--danger-600)', bg: 'var(--danger-100)' },
+]
+
+function getDisponibilidadManual() {
+  return readJSON(KEYS.disponibilidad, {})
+}
+
+export function setDisponibilidad(playerId, { estado, restriccion = '' }) {
+  const all = getDisponibilidadManual()
+  writeJSON(KEYS.disponibilidad, { ...all, [playerId]: { estado, restriccion, fecha: toISODate(new Date()) } })
+}
+
+export function clearDisponibilidad(playerId) {
+  const all = { ...getDisponibilidadManual() }
+  delete all[playerId]
+  writeJSON(KEYS.disponibilidad, all)
+}
+
+// Lo que marque a mano el cuerpo técnico manda; si no hay nada se deduce de
+// Lesiones (Activa -> No disponible, en recuperación -> Readaptación). Así
+// la misma baja no se registra dos veces y el estado manual sirve para
+// matizar ("con restricciones", "en seguimiento").
+export function disponibilidadDe(playerId, injuries = getInjuries()) {
+  const manual = getDisponibilidadManual()[playerId]
+  if (manual) return { ...manual, origen: 'manual' }
+  const lesion = injuries.find((i) => i.playerId === playerId && i.estado !== 'De alta')
+  if (lesion?.estado === 'Activa') return { estado: 'no_disponible', restriccion: '', origen: 'lesion', fecha: lesion.fechaLesion }
+  if (lesion) return { estado: 'readaptacion', restriccion: '', origen: 'lesion', fecha: lesion.fechaLesion }
+  return { estado: 'disponible', restriccion: '', origen: 'defecto' }
+}
+
+// ---------- Registro de actividad ----------
+// Cada escritura deja una línea (qué área cambió, cuándo y desde qué
+// perfil). Las escrituras seguidas del mismo área y perfil en menos de 2
+// minutos se agrupan, para que editar un formulario no llene el registro.
+
+const AREA_POR_CLAVE = {
+  matches: 'Partidos', opponents: 'Rivales', players: 'Plantilla', injuries: 'Lesiones',
+  partidosNpa: 'Estadísticas', bienestar: 'Bienestar', asistencia: 'Asistencia', weeklyGoals: 'Objetivos semanales',
+  analisisProyectos: 'Análisis', analisisEventos: 'Análisis', modeloJuego: 'Modelo de juego', conceptosCatalogo: 'Modelo de juego',
+  playbookCarpetas: 'Playbook', playbookJugadas: 'Playbook', tareas: 'Tareas', mercadoJugadores: 'Mercado',
+  organizacion: 'Organización', disponibilidad: 'Disponibilidad', pizarraAcciones: 'Pizarra táctica',
+  trainingOverrides: 'Entrenamientos', preseasonTrainings: 'Entrenamientos', trainingRule: 'Entrenamientos',
+  agendaClub: 'Agenda del club', agendaPersonal: 'Recordatorios', generadorFavoritos: 'Generador de tareas',
+}
+
+function registrarActividad(storageKey) {
+  const clave = Object.keys(KEYS).find((k) => KEYS[k] === storageKey)
+  const area = AREA_POR_CLAVE[clave]
+  if (!area) return
+  try {
+    const perfil = getPerfilActivo()
+    const now = Date.now()
+    const log = readJSON(KEYS.actividad, [])
+    const last = log[0]
+    if (last && last.area === area && last.rol === perfil.rol && now - last.at < 120000) {
+      log[0] = { ...last, at: now, n: (last.n || 1) + 1 }
+    } else {
+      log.unshift({ area, rol: perfil.rol, staffId: perfil.staffId || null, at: now, n: 1 })
+    }
+    localStorage.setItem(KEYS.actividad, JSON.stringify(log.slice(0, 200)))
+  } catch {
+    // El registro es secundario: si falla (cuota llena) no debe romper el guardado.
+  }
+}
+
+export function getActividad() {
+  return readJSON(KEYS.actividad, [])
+}
+
+// ---------- Pizarra táctica: biblioteca de acciones ----------
+
+export const ACCION_CATEGORIAS = [
+  'Saque de banda', 'Saque de esquina', 'Saque de portería', 'Falta / ABP', 'Superioridad (5x4 / 4x3)',
+  'Inferioridad (4x5)', 'Portero-jugador', 'Ataque organizado', 'Salida de presión', 'Movimientos del pívot',
+  'Sistema ofensivo', 'Sistema defensivo', 'Transición', 'Otra',
+]
+
+export function getPizarraAcciones() {
+  return readJSON(KEYS.pizarraAcciones, [])
+}
+
+export function savePizarraAccion(accion) {
+  const list = getPizarraAcciones()
+  const now = new Date().toISOString()
+  if (accion.id && list.some((a) => a.id === accion.id)) {
+    const next = list.map((a) => (a.id === accion.id ? { ...a, ...accion, updatedAt: now } : a))
+    writeJSON(KEYS.pizarraAcciones, next)
+    return next.find((a) => a.id === accion.id)
+  }
+  const nueva = { ...accion, id: uid(), createdAt: now, updatedAt: now }
+  writeJSON(KEYS.pizarraAcciones, [nueva, ...list])
+  return nueva
+}
+
+export function removePizarraAccion(id) {
+  writeJSON(KEYS.pizarraAcciones, getPizarraAcciones().filter((a) => a.id !== id))
+}
+
+// ---------- Generador de tareas: configuraciones favoritas ----------
+
+export function getGeneradorFavoritos() {
+  return readJSON(KEYS.generadorFavoritos, [])
+}
+
+export function addGeneradorFavorito(nombre, config) {
+  const next = [{ id: uid(), nombre, config, createdAt: new Date().toISOString() }, ...getGeneradorFavoritos()]
+  writeJSON(KEYS.generadorFavoritos, next)
+  return next
+}
+
+export function removeGeneradorFavorito(id) {
+  const next = getGeneradorFavoritos().filter((f) => f.id !== id)
+  writeJSON(KEYS.generadorFavoritos, next)
+  return next
 }
