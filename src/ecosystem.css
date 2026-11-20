@@ -739,3 +739,13 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .welcome__lead { color: var(--ink-700); margin: 0 0 14px; }
 .welcome__options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 @media (max-width: 760px) { .welcome__options { grid-template-columns: 1fr; } .welcome__card { padding: 22px; } }
+
+/* ---------- Informes ---------- */
+.informe__head h2 { font-size: 22px; margin: 0; }
+.informe__head p { margin: 2px 0 0; color: var(--ink-500); }
+.result-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.result-list li { display: grid; grid-template-columns: 90px 1fr auto; gap: 8px; padding: 7px 10px; border-radius: 10px; background: var(--gray-50); border-left: 3px solid var(--gray-300); font-size: 13.5px; }
+.result-list li.is-w { border-left-color: var(--success-600); }
+.result-list li.is-l { border-left-color: var(--danger-600); }
+.result-list li.is-d { border-left-color: var(--warn-600); }
+@media print { .informe { border: none; box-shadow: none; } .informe .kpi { box-shadow: none; } }

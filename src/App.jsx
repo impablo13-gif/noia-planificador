@@ -37,6 +37,7 @@ import SesionesView from './components/SesionesView.jsx'
 import ContenidosView from './components/ContenidosView.jsx'
 import CronometroView from './components/CronometroView.jsx'
 import MovimientosView from './components/MovimientosView.jsx'
+import InformeView from './components/InformeView.jsx'
 
 const SECTION_IDS = new Set(ALL_SECTIONS.map((s) => s.id))
 
@@ -209,6 +210,7 @@ export default function App() {
           )}
           {tab === 'hoy' && <OperacionesView perfil={perfil} org={org} onNavigate={setTab} onGoToRival={goToOpponent} />}
           {tab === 'asistentes' && <AsistentesView org={org} onNavigate={setTab} onOrgChange={setOrg} />}
+          {tab === 'informes' && <InformeView org={org} />}
           {tab === 'jornada' && <JornadaView org={org} onOrgChange={setOrg} />}
           {tab === 'calendario' && <CalendarView onGoToRival={goToOpponent} />}
           {tab === 'plantilla' && <RosterView />}
