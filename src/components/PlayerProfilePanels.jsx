@@ -9,6 +9,7 @@ import { playerBienestarHistory, wellnessScore } from '../bienestarStats.js'
 import { resumenAsistencia, puedeVer, VISIBILIDADES, AREAS_SEGUIMIENTO, ESTADOS_OBJETIVO, minutosJugados } from '../playerProfile.js'
 import { parseISODate } from '../dateUtils.js'
 import { EstadoPill } from './DisponibilidadPanel.jsx'
+import { DictadoBoton } from './IaComponents.jsx'
 
 function autorDe(item, org) {
   return org.staff.find((s) => s.id === item.autorStaffId)?.nombre || rolLabel(item.autorRol)
@@ -223,7 +224,7 @@ export function PlayerSeguimientoPanel({ player, onPlayerChange }) {
       </section>
 
       <section className="pf-block">
-        <div className="pf-block__title"><MessageSquare size={15} /> Observaciones del cuerpo técnico</div>
+        <div className="pf-block__title row spread"><span className="row" style={{ gap: 7 }}><MessageSquare size={15} /> Observaciones del cuerpo técnico</span><DictadoBoton onTexto={(t) => setObs((o) => ({ ...o, texto: `${o.texto ? `${o.texto} ` : ''}${t}` }))} /></div>
         <textarea rows={2} value={obs.texto} onChange={(e) => setObs({ ...obs, texto: e.target.value })} placeholder="Qué has visto, qué conviene trabajar, cómo responde…" aria-label="Observación" />
         <div className="pf-form" style={{ marginTop: 6 }}>
           <select value={obs.area} onChange={(e) => setObs({ ...obs, area: e.target.value })} aria-label="Área">

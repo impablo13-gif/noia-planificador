@@ -7,6 +7,7 @@ import PageHeader from './PageHeader.jsx'
 import { ASISTENTES, configAsistente, calcularAvisos, rutinaDelDia, promptAsistente } from '../asistentesEngine.js'
 import { buildSnapshot, contextoAsistente } from '../asistentesData.js'
 import { updateOrganizacion, rolLabel } from '../db.js'
+import { PreguntarAqui } from './IaComponents.jsx'
 
 export const ICONOS_ASISTENTE = { fisico: Dumbbell, fisio: Stethoscope, segundo: ClipboardList, analista: BarChart3, porteros: Hand, metodologia: BookOpen }
 const NIVEL_ICON = { alta: CircleAlert, media: AlertTriangle, info: Info }
@@ -105,6 +106,7 @@ function AsistenteCard({ asistente, org, snapshot, avisos, onNavigate, onOrgChan
               {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copiada' : 'Copiar'}
             </button>
           </div>
+          <PreguntarAqui prompt={prompt} />
         </div>
       )}
 

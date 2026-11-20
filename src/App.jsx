@@ -34,6 +34,7 @@ import { NAV_GROUPS, ALL_SECTIONS, SUBSECCIONES, PADRE } from './navigation.js'
 import JornadaView from './components/JornadaView.jsx'
 import SesionesView from './components/SesionesView.jsx'
 import ContenidosView from './components/ContenidosView.jsx'
+import CronometroView from './components/CronometroView.jsx'
 
 const SECTION_IDS = new Set(ALL_SECTIONS.map((s) => s.id))
 
@@ -221,6 +222,7 @@ export default function App() {
           {tab === 'asistente' && <AssistantView />}
           {tab === 'herramientas' && <HerramientasView org={org} onNavigate={setTab} onOrgChange={setOrg} />}
           {tab === 'pizarra' && <PizarraView />}
+          {tab === 'cronometro' && <CronometroView />}
           {tab === 'generador' && <GeneradorTareasView org={org} onOrgChange={setOrg} />}
           {tab === 'ajustes' && <AjustesView org={org} onChange={setOrg} perfil={perfil} onPerfilChange={changePerfil} />}
         </main>

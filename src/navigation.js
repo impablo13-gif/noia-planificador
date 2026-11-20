@@ -69,6 +69,7 @@ export const SUBSECCIONES = {
     { id: 'herramientas', label: 'Todas', icon: Wrench },
     { id: 'pizarra', label: 'Pizarra táctica', icon: Presentation },
     { id: 'generador', label: 'Generador de tareas', icon: Wand2 },
+    { id: 'cronometro', label: 'Cronómetro', icon: Timer },
     { id: 'asistente', label: 'Asistente general', icon: Sparkles },
   ],
 }

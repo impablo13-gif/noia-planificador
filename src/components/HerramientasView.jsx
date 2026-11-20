@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Wrench, Telescope, Timer, Presentation, Wand2, Sparkles, ExternalLink, Pencil, Plus, Trash2, Link2, Check, X } from 'lucide-react'
+import { Wrench, Telescope, Timer, Presentation, Wand2, Sparkles, AlarmClock, ExternalLink, Pencil, Plus, Trash2, Link2, Check, X } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
 import { updateOrganizacion, uid } from '../db.js'
 
@@ -37,6 +37,7 @@ const EXTERNAS = [
 const INTERNAS = [
   { id: 'pizarra', nombre: 'Pizarra táctica', icon: Presentation, descripcion: 'Acciones por fases en 2D y en perspectiva 3D, con reproducción, biblioteca y exportación.' },
   { id: 'generador', nombre: 'Generador de tareas', icon: Wand2, descripcion: 'Prepara un prompt para una IA, apoyado en tu biblioteca de tareas del disco duro.' },
+  { id: 'cronometro', nombre: 'Cronómetro de tareas', icon: AlarmClock, descripcion: 'Series, trabajo y pausa con aviso sonoro para cantar los tiempos en pista.' },
   { id: 'asistente', nombre: 'Asistente', icon: Sparkles, descripcion: 'Resumen de los datos del equipo listo para pedir recomendaciones a una IA.' },
 ]
 

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { NotebookPen, Plus, Copy, Trash2, Save, X, Search, CalendarPlus, Flame, ChevronDown, ChevronUp } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
+import { DictadoBoton } from './IaComponents.jsx'
 import { getSesiones, saveSesion, removeSesion, getTareas, uid } from '../db.js'
 import { FASES_CARGA, CONTENIDOS_BASE, minutosSesion, filtrarSesiones } from '../sesionesEngine.js'
 import { getEventsInRange } from '../eventsEngine.js'
@@ -91,7 +92,7 @@ function Editor({ inicial, tareas, onCancel, onSave }) {
             {['Muy bien', 'Bien', 'Regular', 'Mal'].map((v) => <button key={v} type="button" className={`chip${s.valoracion === v ? ' is-active' : ''}`} onClick={() => set({ valoracion: s.valoracion === v ? '' : v })}>{v}</button>)}
           </div>
         </div>
-        <div className="field"><label className="field__label">Observaciones</label><textarea rows={2} value={s.observaciones} onChange={(e) => set({ observaciones: e.target.value })} placeholder="Qué funcionó, qué cambiarías, incidencias" /></div>
+        <div className="field"><label className="field__label row spread">Observaciones <DictadoBoton onTexto={(t) => set({ observaciones: `${s.observaciones ? `${s.observaciones} ` : ''}${t}` })} /></label><textarea rows={2} value={s.observaciones} onChange={(e) => set({ observaciones: e.target.value })} placeholder="Qué funcionó, qué cambiarías, incidencias" /></div>
       </div>
       <div className="row" style={{ gap: 8, justifyContent: 'flex-end' }}>
         <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>Cancelar</button>

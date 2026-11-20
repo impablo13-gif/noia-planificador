@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Trophy, Copy, Check, Printer, Star, Wand2, AlertTriangle, ClipboardPen, Users, FileText, House, Plane } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
+import { PreguntarAqui, DictadoBoton } from './IaComponents.jsx'
 import { EstadoPill } from './DisponibilidadPanel.jsx'
 import { getMatches, getOpponents, getPlayers, getPartidosNpa, getInjuries, updateMatch, disponibilidadDe } from '../db.js'
 import { computePlayerStats } from '../statsEngine.js'
@@ -275,9 +276,15 @@ export default function JornadaView({ org }) {
                 <input type="text" value={debrief.foco} onChange={(e) => setDebrief({ foco: e.target.value })} placeholder="Ej. balance defensivo tras pérdida en zona 2" />
               </div>
               <div className="field">
-                <label className="field__label">Notas (individuales, incidencias, árbitro…)</label>
+                <label className="field__label row spread">Notas (individuales, incidencias, árbitro…) <DictadoBoton onTexto={(t) => setDebrief({ notas: `${debrief.notas ? `${debrief.notas} ` : ''}${t}` })} /></label>
                 <textarea rows={3} value={debrief.notas} onChange={(e) => setDebrief({ notas: e.target.value })} />
               </div>
+              {debriefCompleto(match.debrief) && (
+                <PreguntarAqui
+                  etiqueta="Proponer la semana"
+                  prompt={`Soy el entrenador (llevo solo el equipo). Partido del ${match.date} contra ${rival?.name || 'rival'}${match.resultText ? `, resultado ${match.resultText}` : ''}. Valoración: ${debrief.valoracion || 'sin valorar'}.\nSalió bien: ${debrief.bien.filter(Boolean).join('; ') || '—'}.\nA corregir: ${debrief.mejorar.filter(Boolean).join('; ') || '—'}.\nFoco de la semana: ${debrief.foco || '—'}.\nNotas: ${debrief.notas || '—'}.\n\nPropón cómo enfocar los entrenamientos de la semana (objetivo de cada sesión y 2-3 tareas por sesión) para trabajar lo que hay que corregir sin perder lo que salió bien.`}
+                />
+              )}
             </>
           )}
         </section>

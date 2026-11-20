@@ -3,6 +3,7 @@ import { Settings, Building2, Users, ShieldAlert, Plus, Trash2, Palette, Bot, Us
 import PageHeader from './PageHeader.jsx'
 import { updateOrganizacion, addStaffMember, updateStaffMember, removeStaffMember, ROLES, ROLES_SANITARIOS, rolLabel } from '../db.js'
 import { BRAND } from '../brand.js'
+import { IaAjustes } from './IaComponents.jsx'
 
 const PALETA = ['#3355d1', '#0f766e', '#7c3aed', '#c2410c', '#be123c', '#15803d', '#1e293b', '#b45309']
 
@@ -122,6 +123,8 @@ export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
           ))}
         </div>
       </section>
+
+      <IaAjustes />
 
       <section className="card card--warn">
         <h3 className="card-title"><ShieldAlert size={16} style={{ verticalAlign: -3 }} /> Privacidad y límites (léelo)</h3>

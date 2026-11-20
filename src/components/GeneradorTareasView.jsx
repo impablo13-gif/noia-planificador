@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Wand2, Copy, Check, Star, Trash2, FolderOpen, Plus, RotateCcw, FileText } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
+import { PreguntarAqui } from './IaComponents.jsx'
 import catalogoRfef from '../tareasCatalogoRfef.json'
 import { BIBLIOTECA_POR_DEFECTO, FASES_JUEGO } from '../bibliotecaLocal.js'
 import { buildTaskPrompt, rankCatalog, orderLibrary } from '../taskPromptBuilder.js'
@@ -192,6 +193,7 @@ export default function GeneradorTareasView({ org, onOrgChange }) {
             spellCheck={false}
           />
           <p className="section-hint">Puedes editarlo aquí antes de copiarlo. Si cambias la configuración se vuelve a generar.</p>
+          {canGenerate && <PreguntarAqui prompt={prompt} etiqueta="Generar aquí" />}
 
           <div className="ref-tasks">
             <div className="ref-tasks__title"><FileText size={14} /> Fichas de referencia incluidas ({references.length})</div>
