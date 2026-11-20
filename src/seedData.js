@@ -1,4 +1,4 @@
-import { isSeeded, markSeeded, saveOpponents, saveMatches, savePreseasonTrainings, hasOrganizacion, updateOrganizacion } from './db.js'
+import { isSeeded, markSeeded, saveOpponents, saveMatches, savePreseasonTrainings, hasOrganizacion, updateOrganizacion, getOrganizacion } from './db.js'
 
 // Datos reales extraídos de "Proyecto Temporada 26-27" (carpeta de Pablo):
 //  - DHJ G1.pdf: calendario oficial RFEF, División de Honor Juvenil Fútbol Sala Grupo 1, 2026-2027
@@ -303,6 +303,7 @@ export const ORGANIZACION_SEED = {
   equipoCorto: 'Juvenil DH',
   temporada: '2026-27',
   colorMarca: '',
+  pabellonLocal: HOME_VENUE,
   staff: [],
   herramientas: {},
 }
@@ -312,6 +313,9 @@ export function seedIfNeeded() {
   // los mismos datos que mostraba la cabecera, para que nada cambie al
   // actualizar.
   if (isSeeded() && !hasOrganizacion()) updateOrganizacion(ORGANIZACION_SEED)
+  // Fichas creadas antes de que existiera el pabellón local: se completa con
+  // el que ya usaba la app.
+  if (isSeeded() && hasOrganizacion() && !getOrganizacion().pabellonLocal?.nombre) updateOrganizacion({ pabellonLocal: HOME_VENUE })
   if (isSeeded()) return
   updateOrganizacion(ORGANIZACION_SEED)
   saveOpponents(buildOpponentsSeed())

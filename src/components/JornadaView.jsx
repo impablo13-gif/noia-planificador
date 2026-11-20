@@ -1,0 +1,287 @@
+import { useMemo, useState } from 'react'
+import { Trophy, Copy, Check, Printer, Star, Wand2, AlertTriangle, ClipboardPen, Users, FileText, House, Plane } from 'lucide-react'
+import PageHeader from './PageHeader.jsx'
+import { EstadoPill } from './DisponibilidadPanel.jsx'
+import { getMatches, getOpponents, getPlayers, getPartidosNpa, getInjuries, updateMatch, disponibilidadDe } from '../db.js'
+import { computePlayerStats } from '../statsEngine.js'
+import { situacionTarjetas, repartoMinutos, mensajeConvocatoria, fechaLarga, DEBRIEF_VACIO, debriefCompleto } from '../matchday.js'
+import { toISODate } from '../dateUtils.js'
+
+async function copiar(texto) {
+  try {
+    await navigator.clipboard.writeText(texto)
+  } catch {
+    const ta = document.createElement('textarea')
+    ta.value = texto
+    document.body.appendChild(ta)
+    ta.select()
+    document.execCommand('copy')
+    ta.remove()
+  }
+}
+
+const SCOUTING = [['sistemaJuego', 'Sistema'], ['jugadoresClave', 'Jugadores clave'], ['puntosFuertes', 'Puntos fuertes'], ['puntosDebiles', 'Puntos débiles'], ['abp', 'ABP']]
+
+// Jornada de partido: todo lo que un entrenador sin ayudantes tiene que hacer
+// alrededor de un partido, en una sola pantalla y en este orden: convocar
+// (con disponibilidad, tarjetas y minutos a la vista), avisar al grupo,
+// llevar la hoja a pista y, después, el post-partido que alimenta la semana.
+export default function JornadaView({ org }) {
+  const hoy = toISODate(new Date())
+  const opponents = useMemo(() => getOpponents(), [])
+  const [matches, setMatches] = useState(() => getMatches().slice().sort((a, b) => a.date.localeCompare(b.date)))
+  const proximos = matches.filter((m) => m.date >= hoy)
+  const pasados = matches.filter((m) => m.date < hoy).slice(-4).reverse()
+  const [matchId, setMatchId] = useState(() => proximos[0]?.id || pasados[0]?.id || null)
+  const match = matches.find((m) => m.id === matchId)
+  const [tab, setTab] = useState(() => (match && match.date < hoy ? 'post' : 'convocatoria'))
+  const [copied, setCopied] = useState(false)
+  const rival = match ? opponents.find((o) => o.id === match.opponentId) : null
+
+  const players = useMemo(() => getPlayers(), [])
+  const filas = useMemo(() => {
+    const injuries = getInjuries()
+    const npa = getPartidosNpa().filter((m) => /juvenil/i.test(m.equipo || ''))
+    const base = players.map((p) => {
+      const agg = computePlayerStats(npa, p.nombre).agg
+      const yellow = agg.partidos > 0 ? agg.yellow : p.stats?.amarillas || 0
+      const red = agg.partidos > 0 ? agg.red : p.stats?.rojas || 0
+      return { id: p.id, player: p, minutos: Math.round(agg.seconds / 60), partidos: agg.partidos, disp: disponibilidadDe(p.id, injuries), tarjetas: situacionTarjetas(yellow, red, Number(org.cicloAmarillas ?? 5)) }
+    })
+    return repartoMinutos(base)
+  }, [players, org.cicloAmarillas])
+
+  if (!match) {
+    return (
+      <div>
+        <PageHeader icon={Trophy} title="Jornada de partido" />
+        <p className="ops-empty">No hay partidos en el calendario.</p>
+      </div>
+    )
+  }
+
+  const conv = match.convocatoria || { jugadores: [], inicial: [], equipacion: '', notas: '' }
+  const max = Number(org.maxConvocados) || 12
+  const convocados = conv.jugadores.map((id) => players.find((p) => p.id === id)).filter(Boolean)
+  const sede = match.isHome === true ? org.pabellonLocal : match.isHome === false ? { nombre: rival?.pabellon, direccion: rival?.direccion } : null
+  const mensaje = mensajeConvocatoria({ match, rival: rival?.name, convocados, sede, equipacion: conv.equipacion ?? org.equipacion, notas: conv.notas, equipo: org.equipoCorto })
+  const debrief = { ...DEBRIEF_VACIO, ...(match.debrief || {}) }
+
+  function guardar(patch) {
+    updateMatch(match.id, patch)
+    setMatches(getMatches().slice().sort((a, b) => a.date.localeCompare(b.date)))
+  }
+
+  function setConv(patch) {
+    guardar({ convocatoria: { ...conv, ...patch } })
+  }
+
+  function toggleConvocado(id) {
+    const esta = conv.jugadores.includes(id)
+    setConv({ jugadores: esta ? conv.jugadores.filter((x) => x !== id) : [...conv.jugadores, id], inicial: esta ? conv.inicial.filter((x) => x !== id) : conv.inicial })
+  }
+
+  function toggleInicial(id) {
+    if (!conv.jugadores.includes(id)) return
+    const esta = conv.inicial.includes(id)
+    if (!esta && conv.inicial.length >= 5) return
+    setConv({ inicial: esta ? conv.inicial.filter((x) => x !== id) : [...conv.inicial, id] })
+  }
+
+  // Propuesta: los que pueden jugar (no "no disponible"), porteros primero y
+  // después por minutos de la temporada, hasta el máximo. Es un punto de
+  // partida que el entrenador ajusta, no una decisión.
+  function sugerir() {
+    const pueden = filas.filas.filter((f) => f.disp.estado !== 'no_disponible')
+    const porteros = pueden.filter((f) => f.player.posicion === 'Portero').slice(0, 2)
+    const resto = pueden.filter((f) => f.player.posicion !== 'Portero')
+    setConv({ jugadores: [...porteros, ...resto].slice(0, max).map((f) => f.id), inicial: [] })
+  }
+
+  function setDebrief(patch) {
+    guardar({ debrief: { ...debrief, ...patch } })
+  }
+
+  const enRiesgo = filas.filas.filter((f) => f.tarjetas.aUnaDeSancion || f.tarjetas.cicloCumplido || f.tarjetas.rojas > 0)
+
+  return (
+    <div className="jornada">
+      <PageHeader icon={Trophy} title="Jornada de partido" hint="Convocatoria, aviso al grupo, hoja para la pista y post-partido, en una sola pantalla.">
+        <select value={matchId} onChange={(e) => { setMatchId(e.target.value); const m = matches.find((x) => x.id === e.target.value); setTab(m && m.date < hoy ? 'post' : 'convocatoria') }} aria-label="Partido" style={{ width: 'auto' }}>
+          {proximos.length > 0 && <optgroup label="Próximos">{proximos.slice(0, 6).map((m) => <option key={m.id} value={m.id}>{m.date} · {opponents.find((o) => o.id === m.opponentId)?.name || 'Rival'}</option>)}</optgroup>}
+          {pasados.length > 0 && <optgroup label="Jugados">{pasados.map((m) => <option key={m.id} value={m.id}>{m.date} · {opponents.find((o) => o.id === m.opponentId)?.name || 'Rival'}</option>)}</optgroup>}
+        </select>
+      </PageHeader>
+
+      <div className="jornada-hero no-print">
+        <div>
+          <div className="jornada-hero__comp">{[match.competition, match.jornada ? `Jornada ${match.jornada}` : ''].filter(Boolean).join(' · ')}</div>
+          <div className="jornada-hero__rival">{rival?.name || 'Rival por confirmar'}</div>
+          <div className="jornada-hero__meta">
+            {match.isHome === true ? <><House size={13} /> En casa</> : match.isHome === false ? <><Plane size={13} /> Fuera</> : 'Sede por confirmar'} · {fechaLarga(match.date)}{match.time ? ` · ${match.time}` : ''}
+          </div>
+        </div>
+        <div className="segmented">
+          <button type="button" className={tab === 'convocatoria' ? 'is-active' : ''} onClick={() => setTab('convocatoria')}><Users size={13} /> Convocatoria</button>
+          <button type="button" className={tab === 'hoja' ? 'is-active' : ''} onClick={() => setTab('hoja')}><FileText size={13} /> Hoja de partido</button>
+          <button type="button" className={tab === 'post' ? 'is-active' : ''} onClick={() => setTab('post')}><ClipboardPen size={13} /> Post-partido{debriefCompleto(match.debrief) ? ' ✓' : ''}</button>
+        </div>
+      </div>
+
+      {tab === 'convocatoria' && (
+        <div className="jornada-grid">
+          <section className="card">
+            <div className="row spread" style={{ flexWrap: 'wrap', gap: 8 }}>
+              <h3 className="card-title" style={{ margin: 0 }}>Convocados {conv.jugadores.length}/{max} · Cinco inicial {conv.inicial.length}/5</h3>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={sugerir}><Wand2 size={14} /> Sugerir convocatoria</button>
+            </div>
+            {conv.jugadores.length > max && <p className="aviso aviso--media" style={{ marginTop: 8 }}><AlertTriangle size={14} /> Hay más convocados que el máximo ({max}).</p>}
+            {enRiesgo.length > 0 && (
+              <div className="aviso aviso--media" style={{ marginTop: 10 }}>
+                <AlertTriangle size={15} className="aviso__icon" />
+                <div className="aviso__body">
+                  <strong>Tarjetas a vigilar</strong>
+                  <p className="aviso__consejo">
+                    {enRiesgo.map((f) => `${f.player.nombre}: ${f.tarjetas.rojas > 0 ? `${f.tarjetas.rojas} roja · ` : ''}${f.tarjetas.aUnaDeSancion ? `a una amarilla de sanción (${f.tarjetas.enCiclo}/${f.tarjetas.ciclo})` : f.tarjetas.cicloCumplido ? `ciclo de ${f.tarjetas.ciclo} amarillas cumplido: comprueba si tiene partido de sanción` : ''}`).join(' · ')}
+                  </p>
+                </div>
+              </div>
+            )}
+            <div className="table-scroll">
+              <table className="eval-table convoc-table">
+                <thead>
+                  <tr><th>Conv.</th><th title="Cinco inicial">5</th><th>Jugador</th><th>Disponibilidad</th><th>Amarillas</th><th>Minutos temporada</th></tr>
+                </thead>
+                <tbody>
+                  {filas.filas.map((f) => {
+                    const esConv = conv.jugadores.includes(f.id)
+                    const esIni = conv.inicial.includes(f.id)
+                    return (
+                      <tr key={f.id} className={esConv ? 'is-conv' : ''}>
+                        <td><input type="checkbox" checked={esConv} onChange={() => toggleConvocado(f.id)} aria-label={`Convocar a ${f.player.nombre}`} /></td>
+                        <td>
+                          <button type="button" className={`star-btn${esIni ? ' is-on' : ''}`} disabled={!esConv} onClick={() => toggleInicial(f.id)} aria-label={`Cinco inicial: ${f.player.nombre}`} aria-pressed={esIni}>
+                            <Star size={15} />
+                          </button>
+                        </td>
+                        <td><strong>{f.player.dorsal !== '' && f.player.dorsal != null ? `${f.player.dorsal} · ` : ''}{f.player.nombre}</strong> <span className="muted">{f.player.posicion}</span></td>
+                        <td><EstadoPill estado={f.disp.estado} />{f.disp.restriccion && <span className="muted" style={{ fontSize: 12 }}> {f.disp.restriccion}</span>}</td>
+                        <td className={f.tarjetas.aUnaDeSancion ? 'warn-cell' : ''}>{f.tarjetas.amarillas}{f.tarjetas.ciclo > 0 ? <span className="muted"> ({f.tarjetas.enCiclo}/{f.tarjetas.ciclo})</span> : null}{f.tarjetas.rojas ? ` · ${f.tarjetas.rojas}R` : ''}</td>
+                        <td>
+                          <div className="min-bar"><span style={{ width: `${filas.filas[0]?.minutos ? (f.minutos / filas.filas[0].minutos) * 100 : 0}%` }} className={f.pocos ? 'is-low' : ''} /></div>
+                          <span className={f.pocos ? 'low-text' : 'muted'} style={{ fontSize: 12 }}>{f.minutos}' · {f.partidos} PJ{f.pocos ? ' · juega poco' : ''}</span>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {filas.filas.length === 0 && <p className="ops-empty">Da de alta la plantilla para convocar.</p>}
+          </section>
+
+          <section className="card">
+            <h3 className="card-title">Aviso al grupo</h3>
+            <div className="grid cols-2">
+              <div className="field">
+                <label className="field__label">Hora de citación</label>
+                <input type="time" value={match.horaCitacion || ''} onChange={(e) => guardar({ horaCitacion: e.target.value })} />
+              </div>
+              <div className="field">
+                <label className="field__label">Equipación</label>
+                <input type="text" value={conv.equipacion ?? org.equipacion ?? ''} onChange={(e) => setConv({ equipacion: e.target.value })} placeholder={rival?.kit1 ? `Rival: ${rival.kit1}` : 'Ej. blanca'} />
+              </div>
+            </div>
+            <div className="field">
+              <label className="field__label">Notas para el grupo</label>
+              <textarea rows={2} value={conv.notas || ''} onChange={(e) => setConv({ notas: e.target.value })} placeholder="Ej. traed DNI y las dos equipaciones; salida del bus a las 15:30" />
+            </div>
+            <textarea className="prompt-editor prompt-editor--sm" readOnly value={mensaje} aria-label="Mensaje de convocatoria" />
+            <div className="row" style={{ justifyContent: 'flex-end', marginTop: 8 }}>
+              <button type="button" className="btn btn-primary btn-sm" disabled={convocados.length === 0} onClick={async () => { await copiar(mensaje); setCopied(true); setTimeout(() => setCopied(false), 1600) }}>
+                {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copiado' : 'Copiar para WhatsApp'}
+              </button>
+            </div>
+            {!sede?.nombre && <p className="section-hint">Sin pabellón: {match.isHome === true ? 'añade el pabellón local en Ajustes' : 'completa el pabellón en la ficha del rival o confirma la sede del partido'}.</p>}
+          </section>
+        </div>
+      )}
+
+      {tab === 'hoja' && (
+        <section className="card match-sheet">
+          <div className="row spread no-print" style={{ marginBottom: 10 }}>
+            <span className="section-hint">Una página para llevar a pista. Imprime o guarda como PDF.</span>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => window.print()}><Printer size={14} /> Imprimir / PDF</button>
+          </div>
+          <header className="match-sheet__head">
+            <div>
+              <h2>{org.equipoCorto || org.equipo || 'Mi equipo'} vs {rival?.name || 'Rival'}</h2>
+              <p>{[match.competition, match.jornada ? `J${match.jornada}` : ''].filter(Boolean).join(' · ')} · {fechaLarga(match.date)}{match.time ? ` · ${match.time}` : ''}{match.horaCitacion ? ` · citación ${match.horaCitacion}` : ''}</p>
+              {sede?.nombre && <p>{sede.nombre}</p>}
+            </div>
+          </header>
+          <div className="match-sheet__cols">
+            <div>
+              <h4>Cinco inicial</h4>
+              {conv.inicial.length === 0 ? <p className="muted">Sin definir.</p> : (
+                <ol>{conv.inicial.map((id) => { const p = players.find((x) => x.id === id); return p && <li key={id}>{p.dorsal} {p.nombre} <span className="muted">{p.posicion}</span></li> })}</ol>
+              )}
+              <h4>Convocados ({convocados.length})</h4>
+              <ul className="sheet-list">{convocados.filter((p) => !conv.inicial.includes(p.id)).map((p) => <li key={p.id}>{p.dorsal} {p.nombre} <span className="muted">{p.posicion}</span></li>)}</ul>
+            </div>
+            <div>
+              <h4>Rival</h4>
+              {SCOUTING.map(([k, label]) => rival?.scouting?.[k]?.trim() && <p key={k}><strong>{label}:</strong> {rival.scouting[k]}</p>)}
+              {!SCOUTING.some(([k]) => rival?.scouting?.[k]?.trim()) && <p className="muted">Sin scouting guardado.</p>}
+              {(match.gruposTacticos || []).length > 0 && (<><h4>Grupos tácticos</h4><ul className="sheet-list">{match.gruposTacticos.map((g) => <li key={g.id || g.nombre}>{g.nombre}</li>)}</ul></>)}
+              {match.observaciones?.trim() && (<><h4>Notas</h4><p>{match.observaciones}</p></>)}
+            </div>
+          </div>
+          <div className="match-sheet__write">
+            <h4>Durante el partido</h4>
+            <div className="write-lines"><span>1ª parte</span><span>2ª parte</span><span>Tiempos muertos</span><span>Faltas</span></div>
+          </div>
+        </section>
+      )}
+
+      {tab === 'post' && (
+        <section className="card">
+          {match.date > hoy ? (
+            <p className="ops-empty">El post-partido se rellena después de jugar.</p>
+          ) : (
+            <>
+              <h3 className="card-title">Post-partido{match.resultText ? ` · ${match.resultText}` : ''}</h3>
+              <p className="section-hint">Diez minutos al acabar. El foco de la semana lo usa el asistente de planificación al preparar las sesiones.</p>
+              <div className="field">
+                <label className="field__label">Valoración general</label>
+                <div className="chip-group">
+                  {['Muy bien', 'Bien', 'Regular', 'Mal'].map((v) => (
+                    <button key={v} type="button" className={`chip${debrief.valoracion === v ? ' is-active' : ''}`} onClick={() => setDebrief({ valoracion: v })}>{v}</button>
+                  ))}
+                </div>
+              </div>
+              <div className="grid cols-2">
+                <div className="field">
+                  <label className="field__label">3 cosas que salieron bien</label>
+                  {debrief.bien.map((v, i) => <input key={i} type="text" value={v} onChange={(e) => { const b = [...debrief.bien]; b[i] = e.target.value; setDebrief({ bien: b }) }} style={{ marginBottom: 6 }} aria-label={`Bien ${i + 1}`} />)}
+                </div>
+                <div className="field">
+                  <label className="field__label">3 cosas a corregir</label>
+                  {debrief.mejorar.map((v, i) => <input key={i} type="text" value={v} onChange={(e) => { const b = [...debrief.mejorar]; b[i] = e.target.value; setDebrief({ mejorar: b }) }} style={{ marginBottom: 6 }} aria-label={`Corregir ${i + 1}`} />)}
+                </div>
+              </div>
+              <div className="field">
+                <label className="field__label">Foco de la próxima semana</label>
+                <input type="text" value={debrief.foco} onChange={(e) => setDebrief({ foco: e.target.value })} placeholder="Ej. balance defensivo tras pérdida en zona 2" />
+              </div>
+              <div className="field">
+                <label className="field__label">Notas (individuales, incidencias, árbitro…)</label>
+                <textarea rows={3} value={debrief.notas} onChange={(e) => setDebrief({ notas: e.target.value })} />
+              </div>
+            </>
+          )}
+        </section>
+      )}
+    </div>
+  )
+}

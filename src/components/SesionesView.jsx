@@ -1,0 +1,217 @@
+import { useMemo, useState } from 'react'
+import { NotebookPen, Plus, Copy, Trash2, Save, X, Search, CalendarPlus, Flame, ChevronDown, ChevronUp } from 'lucide-react'
+import PageHeader from './PageHeader.jsx'
+import { getSesiones, saveSesion, removeSesion, getTareas, uid } from '../db.js'
+import { FASES_CARGA, CONTENIDOS_BASE, minutosSesion, filtrarSesiones } from '../sesionesEngine.js'
+import { getEventsInRange } from '../eventsEngine.js'
+import { rpeForDate } from '../bienestarStats.js'
+import { toISODate, addDays } from '../dateUtils.js'
+import { fechaLarga } from '../matchday.js'
+
+const VACIA = { fecha: '', titulo: '', objetivo: '', faseCarga: '', duracion: '', contenidos: [], etiquetas: [], bloques: [], observaciones: '', valoracion: '' }
+
+function etiquetaContenido(id) {
+  return CONTENIDOS_BASE.find((c) => c.id === id)?.label || id
+}
+
+function Editor({ inicial, tareas, onCancel, onSave }) {
+  const [s, setS] = useState({ ...VACIA, ...inicial, bloques: inicial.bloques?.length ? inicial.bloques : [{ id: uid(), nombre: '', minutos: '', contenido: '', tareaId: '' }] })
+  const set = (patch) => setS((x) => ({ ...x, ...patch }))
+  const setBloque = (id, patch) => set({ bloques: s.bloques.map((b) => (b.id === id ? { ...b, ...patch } : b)) })
+  const toggleCont = (id) => set({ contenidos: s.contenidos.includes(id) ? s.contenidos.filter((c) => c !== id) : [...s.contenidos, id] })
+  const total = s.bloques.reduce((a, b) => a + (Number(b.minutos) || 0), 0)
+
+  function elegirTarea(bloqueId, nombre) {
+    const t = tareas.find((x) => x.nombre === nombre)
+    setBloque(bloqueId, { nombre, tareaId: t?.id || '' })
+  }
+
+  function guardar() {
+    const bloques = s.bloques.filter((b) => b.nombre.trim() || Number(b.minutos))
+    onSave({ ...s, bloques, duracion: s.duracion === '' ? '' : Number(s.duracion) })
+  }
+
+  return (
+    <section className="card sesion-editor">
+      <div className="grid cols-3">
+        <div className="field"><label className="field__label">Fecha</label><input type="date" value={s.fecha} onChange={(e) => set({ fecha: e.target.value })} /></div>
+        <div className="field" style={{ gridColumn: 'span 2' }}><label className="field__label">Título</label><input type="text" value={s.titulo} onChange={(e) => set({ titulo: e.target.value })} placeholder="Ej. Estimulación · ataque contra 2-2" /></div>
+      </div>
+      <div className="field"><label className="field__label">Objetivo de la sesión</label><input type="text" value={s.objetivo} onChange={(e) => set({ objetivo: e.target.value })} placeholder="Qué querías conseguir" /></div>
+      <div className="grid cols-2">
+        <div className="field">
+          <label className="field__label">Fase de carga</label>
+          <div className="chip-group">
+            {FASES_CARGA.map((f) => <button key={f.id} type="button" className={`chip${s.faseCarga === f.id ? ' is-active' : ''}`} onClick={() => set({ faseCarga: s.faseCarga === f.id ? '' : f.id })}>{f.label}</button>)}
+          </div>
+        </div>
+        <div className="field">
+          <label className="field__label">Duración total (min)</label>
+          <input type="number" min={0} value={s.duracion} onChange={(e) => set({ duracion: e.target.value })} placeholder={total ? `${total} (suma de bloques)` : 'Ej. 90'} />
+        </div>
+      </div>
+      <div className="field">
+        <label className="field__label">Contenidos trabajados</label>
+        <div className="chip-group">
+          {CONTENIDOS_BASE.map((c) => <button key={c.id} type="button" className={`chip${s.contenidos.includes(c.id) ? ' is-active' : ''}`} onClick={() => toggleCont(c.id)}>{c.label}</button>)}
+        </div>
+        <input
+          type="text"
+          style={{ marginTop: 8 }}
+          value={s.etiquetas.join(', ')}
+          onChange={(e) => set({ etiquetas: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })}
+          placeholder="Principios propios, separados por comas (ej. fijación y cruce, salida de presión 3-1)"
+        />
+      </div>
+
+      <div className="field">
+        <label className="field__label">Bloques / tareas</label>
+        <datalist id="tareas-lista">{tareas.map((t) => <option key={t.id} value={t.nombre} />)}</datalist>
+        <div className="bloques">
+          {s.bloques.map((b, i) => (
+            <div key={b.id} className="bloque-row">
+              <span className="bloque-row__n">{i + 1}</span>
+              <input type="text" list="tareas-lista" value={b.nombre} onChange={(e) => elegirTarea(b.id, e.target.value)} placeholder="Tarea (elige de la biblioteca o escribe)" aria-label={`Bloque ${i + 1}`} />
+              <select value={b.contenido} onChange={(e) => setBloque(b.id, { contenido: e.target.value })} aria-label="Contenido del bloque">
+                <option value="">Contenido…</option>
+                {CONTENIDOS_BASE.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+              </select>
+              <input type="number" min={0} value={b.minutos} onChange={(e) => setBloque(b.id, { minutos: e.target.value })} placeholder="min" aria-label="Minutos" style={{ width: 70 }} />
+              <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label="Quitar bloque" onClick={() => set({ bloques: s.bloques.filter((x) => x.id !== b.id) })}><X size={13} /></button>
+            </div>
+          ))}
+        </div>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => set({ bloques: [...s.bloques, { id: uid(), nombre: '', minutos: '', contenido: '', tareaId: '' }] })}><Plus size={13} /> Añadir bloque</button>
+      </div>
+
+      <div className="grid cols-2">
+        <div className="field">
+          <label className="field__label">¿Cómo fue?</label>
+          <div className="chip-group">
+            {['Muy bien', 'Bien', 'Regular', 'Mal'].map((v) => <button key={v} type="button" className={`chip${s.valoracion === v ? ' is-active' : ''}`} onClick={() => set({ valoracion: s.valoracion === v ? '' : v })}>{v}</button>)}
+          </div>
+        </div>
+        <div className="field"><label className="field__label">Observaciones</label><textarea rows={2} value={s.observaciones} onChange={(e) => set({ observaciones: e.target.value })} placeholder="Qué funcionó, qué cambiarías, incidencias" /></div>
+      </div>
+      <div className="row" style={{ gap: 8, justifyContent: 'flex-end' }}>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>Cancelar</button>
+        <button type="button" className="btn btn-primary btn-sm" onClick={guardar} disabled={!s.fecha}><Save size={14} /> Guardar sesión</button>
+      </div>
+    </section>
+  )
+}
+
+// Biblioteca de sesiones: registro de lo que realmente se ha entrenado,
+// reutilizable y conectado con el calendario y con el RPE de los jugadores.
+export default function SesionesView() {
+  const [sesiones, setSesiones] = useState(getSesiones)
+  const [editando, setEditando] = useState(null)
+  const [texto, setTexto] = useState('')
+  const [contenido, setContenido] = useState('')
+  const [abierta, setAbierta] = useState(null)
+  const tareas = useMemo(() => getTareas(), [])
+
+  // Entrenos del calendario de las últimas 3 semanas que aún no tienen sesión registrada.
+  const pendientes = useMemo(() => {
+    const hoy = new Date()
+    hoy.setHours(0, 0, 0, 0)
+    const ev = getEventsInRange(addDays(hoy, -21), hoy)
+    const hechas = new Set(sesiones.map((s) => s.fecha))
+    return Object.entries(ev)
+      .flatMap(([iso, d]) => d.trainings.filter((t) => !t.cancelled).map((t) => ({ ...t, iso })))
+      .filter((t) => !hechas.has(t.iso))
+      .sort((a, b) => (a.iso < b.iso ? 1 : -1))
+  }, [sesiones])
+
+  const lista = filtrarSesiones(sesiones, texto, contenido)
+
+  function guardar(s) {
+    setSesiones(saveSesion(s))
+    setEditando(null)
+  }
+
+  return (
+    <div>
+      <PageHeader icon={NotebookPen} title="Sesiones" hint="Lo que realmente se ha entrenado: objetivo, fase de carga, tareas y contenidos. La carga se calcula con el RPE de los jugadores (RPE × minutos).">
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => setEditando({ ...VACIA, fecha: toISODate(new Date()) })}><Plus size={14} /> Nueva sesión</button>
+      </PageHeader>
+
+      {editando && <Editor inicial={editando} tareas={tareas} onCancel={() => setEditando(null)} onSave={guardar} />}
+
+      {!editando && pendientes.length > 0 && (
+        <section className="card">
+          <h3 className="card-title"><CalendarPlus size={15} style={{ verticalAlign: -2 }} /> Entrenos sin registrar ({pendientes.length})</h3>
+          <div className="chip-group">
+            {pendientes.slice(0, 8).map((t) => (
+              <button
+                key={t.iso}
+                type="button"
+                className="chip"
+                onClick={() => setEditando({ ...VACIA, fecha: t.iso, titulo: t.label && t.label !== 'Entreno' ? t.label : '', objetivo: t.sessionGoals || '', observaciones: t.sessionText || '' })}
+              >
+                {fechaLarga(t.iso)} {t.time ? `· ${t.time}` : ''}
+              </button>
+            ))}
+          </div>
+          <p className="section-hint" style={{ marginTop: 8 }}>Al registrar se trae lo que escribiste en el entreno del calendario.</p>
+        </section>
+      )}
+
+      <section className="card">
+        <div className="row spread" style={{ gap: 10, flexWrap: 'wrap' }}>
+          <h3 className="card-title" style={{ margin: 0 }}>Registradas ({sesiones.length})</h3>
+          <div className="row" style={{ gap: 8 }}>
+            <div className="input-icon"><Search size={14} /><input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar" aria-label="Buscar sesiones" /></div>
+            <select value={contenido} onChange={(e) => setContenido(e.target.value)} aria-label="Filtrar por contenido" style={{ width: 'auto' }}>
+              <option value="">Todos los contenidos</option>
+              {CONTENIDOS_BASE.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+            </select>
+          </div>
+        </div>
+        {sesiones.length === 0 && <p className="ops-empty" style={{ marginTop: 10 }}>Registra tus sesiones para tener el control de lo que trabajas y reutilizarlas.</p>}
+        <ul className="sesion-list">
+          {lista.map((s) => {
+            const rpe = rpeForDate(s.fecha).avg
+            const min = minutosSesion(s)
+            const open = abierta === s.id
+            return (
+              <li key={s.id} className="sesion-item">
+                <button type="button" className="sesion-item__head" onClick={() => setAbierta(open ? null : s.id)} aria-expanded={open}>
+                  <span className="sesion-item__date">{fechaLarga(s.fecha)}</span>
+                  <span className="sesion-item__title">{s.titulo || s.objetivo || 'Sesión'}</span>
+                  <span className="sesion-item__tags">
+                    {s.faseCarga && <span className="pf-area">{FASES_CARGA.find((f) => f.id === s.faseCarga)?.label}</span>}
+                    {(s.contenidos || []).slice(0, 4).map((c) => <span key={c} className="tag-soft">{etiquetaContenido(c)}</span>)}
+                  </span>
+                  <span className="muted sesion-item__nums">
+                    {min ? `${min}'` : ''}{rpe != null ? <> · <Flame size={12} /> {rpe.toFixed(1)} · {Math.round(rpe * min)} UA</> : ''}
+                  </span>
+                  {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+                {open && (
+                  <div className="sesion-item__body">
+                    {s.objetivo && <p><strong>Objetivo:</strong> {s.objetivo}</p>}
+                    {(s.bloques || []).length > 0 && (
+                      <ol>{s.bloques.map((b) => <li key={b.id}>{b.nombre || 'Bloque'}{b.contenido ? <span className="tag-soft">{etiquetaContenido(b.contenido)}</span> : null}{b.minutos ? <span className="muted"> · {b.minutos}'</span> : null}</li>)}</ol>
+                    )}
+                    {(s.etiquetas || []).length > 0 && <p className="muted">Principios: {s.etiquetas.join(', ')}</p>}
+                    {s.valoracion && <p><strong>Cómo fue:</strong> {s.valoracion}</p>}
+                    {s.observaciones && <p style={{ whiteSpace: 'pre-wrap' }}>{s.observaciones}</p>}
+                    {rpe == null && <p className="muted" style={{ fontSize: 12.5 }}>Sin RPE registrado ese día: la carga no se puede calcular.</p>}
+                    <div className="row" style={{ gap: 6 }}>
+                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditando(s)}>Editar</button>
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditando({ ...s, id: undefined, fecha: toISODate(new Date()), observaciones: '', valoracion: '', bloques: (s.bloques || []).map((b) => ({ ...b, id: uid() })) })}>
+                        <Copy size={13} /> Reutilizar
+                      </button>
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => window.confirm('¿Borrar esta sesión del registro?') && setSesiones(removeSesion(s.id))}><Trash2 size={13} /> Borrar</button>
+                    </div>
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+    </div>
+  )
+}

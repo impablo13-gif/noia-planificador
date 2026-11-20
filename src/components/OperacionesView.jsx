@@ -140,7 +140,7 @@ export default function OperacionesView({ perfil, org, onNavigate, onGoToRival }
       </header>
 
       <section className="kpi-row" aria-label="Indicadores">
-        <button type="button" className="kpi kpi--accent" onClick={() => (rival ? onGoToRival(rival.id) : onNavigate('calendario'))}>
+        <button type="button" className="kpi kpi--accent" onClick={() => onNavigate(nextMatch ? 'jornada' : 'calendario')}>
           <span className="kpi__label"><Trophy size={14} /> Próximo partido</span>
           {nextMatch ? (
             <>

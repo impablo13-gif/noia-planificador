@@ -1,18 +1,18 @@
 import {
   CalendarDays, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
-  FolderKanban, Dumbbell, UserSearch, PenTool, Gauge, Wrench, Search, Settings, Wand2, Presentation, Timer, Bot,
+  FolderKanban, Dumbbell, UserSearch, Gauge, Wrench, Settings, Wand2, Presentation, Timer, Bot, Trophy, NotebookPen, PieChart,
 } from 'lucide-react'
 
-// Navegación agrupada por áreas de trabajo del cuerpo técnico, en vez de una
-// lista plana de 14 pestañas: cada profesional encuentra "lo suyo" sin
-// recorrer todo el menú.
+// Menú lateral corto, agrupado por áreas. Las funciones de apoyo no ocupan
+// una entrada propia: viven como pestañas dentro de su sección principal
+// (SUBSECCIONES), para que el menú no crezca cada vez que se añade algo.
 export const NAV_GROUPS = [
   {
     label: 'Operaciones',
     items: [
       { id: 'hoy', label: 'Centro de operaciones', icon: Gauge },
-      { id: 'asistentes', label: 'Cuerpo técnico virtual', icon: Bot },
       { id: 'calendario', label: 'Calendario', icon: CalendarDays },
+      { id: 'herramientas', label: 'Herramientas', icon: Wrench },
     ],
   },
   {
@@ -27,7 +27,6 @@ export const NAV_GROUPS = [
     label: 'Rendimiento y salud',
     items: [
       { id: 'bienestar', label: 'Bienestar y carga', icon: HeartPulse },
-      { id: 'evaluaciones', label: 'Evaluaciones físicas', icon: Timer },
       { id: 'lesiones', label: 'Lesiones', icon: Bandage },
     ],
   },
@@ -48,15 +47,37 @@ export const NAV_GROUPS = [
       { id: 'mesociclos', label: 'Mesociclos', icon: LayoutGrid },
     ],
   },
-  {
-    label: 'Herramientas',
-    items: [
-      { id: 'herramientas', label: 'Todas las herramientas', icon: Wrench },
-      { id: 'pizarra', label: 'Pizarra táctica', icon: Presentation },
-      { id: 'generador', label: 'Generador de tareas', icon: Wand2 },
-      { id: 'asistente', label: 'Asistente general', icon: Sparkles },
-    ],
-  },
 ]
 
-export const ALL_SECTIONS = [...NAV_GROUPS.flatMap((g) => g.items), { id: 'ajustes', label: 'Ajustes', icon: Settings }]
+// Pestañas dentro de una sección principal. La primera es la propia sección.
+export const SUBSECCIONES = {
+  hoy: [
+    { id: 'hoy', label: 'Hoy', icon: Gauge },
+    { id: 'jornada', label: 'Jornada de partido', icon: Trophy },
+    { id: 'asistentes', label: 'Cuerpo técnico virtual', icon: Bot },
+  ],
+  bienestar: [
+    { id: 'bienestar', label: 'Bienestar y carga', icon: HeartPulse },
+    { id: 'evaluaciones', label: 'Evaluaciones físicas', icon: Timer },
+  ],
+  tareas: [
+    { id: 'tareas', label: 'Biblioteca de tareas', icon: Dumbbell },
+    { id: 'sesiones', label: 'Sesiones', icon: NotebookPen },
+    { id: 'contenidos', label: 'Control de contenidos', icon: PieChart },
+  ],
+  herramientas: [
+    { id: 'herramientas', label: 'Todas', icon: Wrench },
+    { id: 'pizarra', label: 'Pizarra táctica', icon: Presentation },
+    { id: 'generador', label: 'Generador de tareas', icon: Wand2 },
+    { id: 'asistente', label: 'Asistente general', icon: Sparkles },
+  ],
+}
+
+// Sección principal a la que pertenece cada pestaña (para marcar el menú).
+export const PADRE = Object.fromEntries(
+  Object.entries(SUBSECCIONES).flatMap(([padre, hijos]) => hijos.map((h) => [h.id, padre])),
+)
+
+const principales = NAV_GROUPS.flatMap((g) => g.items)
+const hijas = Object.values(SUBSECCIONES).flat().filter((h) => !principales.some((p) => p.id === h.id))
+export const ALL_SECTIONS = [...principales, ...hijas, { id: 'ajustes', label: 'Ajustes', icon: Settings }]

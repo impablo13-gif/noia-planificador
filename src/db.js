@@ -38,6 +38,7 @@ const KEYS = {
   generadorFavoritos: 'noia-plan:generadorFavoritos',
   evaluacionTests: 'noia-plan:evaluacionTests',
   evaluacionSesiones: 'noia-plan:evaluacionSesiones',
+  sesiones: 'noia-plan:sesiones',
 }
 
 function readJSON(key, fallback) {
@@ -1002,6 +1003,10 @@ const DEFAULT_ORG = {
   temporada: '',
   colorMarca: '',
   modoTrabajo: 'solo',
+  pabellonLocal: { nombre: '', direccion: '' },
+  equipacion: '',
+  cicloAmarillas: 5,
+  maxConvocados: 12,
   staff: [],
   herramientas: {},
   asistentes: {},
@@ -1118,7 +1123,7 @@ const AREA_POR_CLAVE = {
   organizacion: 'Organización', disponibilidad: 'Disponibilidad', pizarraAcciones: 'Pizarra táctica',
   trainingOverrides: 'Entrenamientos', preseasonTrainings: 'Entrenamientos', trainingRule: 'Entrenamientos',
   agendaClub: 'Agenda del club', agendaPersonal: 'Recordatorios', generadorFavoritos: 'Generador de tareas',
-  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas',
+  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones',
 }
 
 function registrarActividad(storageKey) {
@@ -1258,5 +1263,27 @@ export function saveEvaluacionSesion(sesion) {
 export function removeEvaluacionSesion(id) {
   const next = getEvaluacionSesiones().filter((s) => s.id !== id)
   writeJSON(KEYS.evaluacionSesiones, next)
+  return next
+}
+
+// ---------- Biblioteca de sesiones ----------
+
+export function getSesiones() {
+  return readJSON(KEYS.sesiones, [])
+}
+
+export function saveSesion(sesion) {
+  const list = getSesiones()
+  const now = new Date().toISOString()
+  const next = sesion.id && list.some((x) => x.id === sesion.id)
+    ? list.map((x) => (x.id === sesion.id ? { ...x, ...sesion, updatedAt: now } : x))
+    : [{ ...sesion, id: uid(), createdAt: now, updatedAt: now }, ...list]
+  writeJSON(KEYS.sesiones, next)
+  return next
+}
+
+export function removeSesion(id) {
+  const next = getSesiones().filter((x) => x.id !== id)
+  writeJSON(KEYS.sesiones, next)
   return next
 }

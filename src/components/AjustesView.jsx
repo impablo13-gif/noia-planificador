@@ -41,6 +41,24 @@ export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
           {field('equipo', 'Equipo', 'Ej. Primer equipo, Juvenil División de Honor')}
           {field('equipoCorto', 'Equipo (abreviado)', 'Ej. Juvenil DH')}
           {field('temporada', 'Temporada', 'Ej. 2026-27')}
+          {field('equipacion', 'Equipación habitual', 'Ej. Camiseta roja, pantalón negro')}
+          <div className="field">
+            <label className="field__label">Pabellón local</label>
+            <input type="text" value={draft.pabellonLocal?.nombre || ''} onChange={(e) => patch({ pabellonLocal: { ...draft.pabellonLocal, nombre: e.target.value } })} placeholder="Nombre del pabellón" />
+          </div>
+          <div className="field">
+            <label className="field__label">Dirección del pabellón</label>
+            <input type="text" value={draft.pabellonLocal?.direccion || ''} onChange={(e) => patch({ pabellonLocal: { ...draft.pabellonLocal, direccion: e.target.value } })} placeholder="Calle, número, localidad" />
+          </div>
+          <div className="field">
+            <label className="field__label">Ciclo de amarillas para sanción</label>
+            <input type="number" min={0} value={draft.cicloAmarillas ?? 5} onChange={(e) => patch({ cicloAmarillas: Number(e.target.value) })} />
+            <span className="section-hint">Compruébalo en el reglamento de tu competición. 0 = no avisar.</span>
+          </div>
+          <div className="field">
+            <label className="field__label">Máximo de convocados</label>
+            <input type="number" min={5} value={draft.maxConvocados ?? 12} onChange={(e) => patch({ maxConvocados: Number(e.target.value) })} />
+          </div>
         </div>
         <div className="field">
           <label className="field__label"><Palette size={13} style={{ verticalAlign: -2 }} /> Color de la interfaz</label>

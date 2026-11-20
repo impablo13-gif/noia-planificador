@@ -30,7 +30,10 @@ import BackupControls from './components/BackupControls.jsx'
 import { seedIfNeeded } from './seedData.js'
 import { getOrganizacion, getPerfilActivo, setPerfilActivo, ROLES_SANITARIOS } from './db.js'
 import { BRAND } from './brand.js'
-import { NAV_GROUPS, ALL_SECTIONS } from './navigation.js'
+import { NAV_GROUPS, ALL_SECTIONS, SUBSECCIONES, PADRE } from './navigation.js'
+import JornadaView from './components/JornadaView.jsx'
+import SesionesView from './components/SesionesView.jsx'
+import ContenidosView from './components/ContenidosView.jsx'
 
 const SECTION_IDS = new Set(ALL_SECTIONS.map((s) => s.id))
 
@@ -137,8 +140,8 @@ export default function App() {
               {g.items.map(({ id, label, icon: Icon }) => (
                 <button
                   key={id}
-                  className={`sidebar-nav__item${tab === id ? ' is-active' : ''}`}
-                  aria-current={tab === id ? 'page' : undefined}
+                  className={`sidebar-nav__item${tab === id || PADRE[tab] === id ? ' is-active' : ''}`}
+                  aria-current={tab === id || PADRE[tab] === id ? 'page' : undefined}
                   onClick={() => setTab(id)}
                 >
                   <Icon size={16} />
@@ -178,8 +181,19 @@ export default function App() {
 
       <div className="app-content">
         <main className="app-main">
+          {PADRE[tab] && (
+            <nav className="section-tabs" aria-label="Opciones de la sección">
+              {SUBSECCIONES[PADRE[tab]].map(({ id, label, icon: Icon }) => (
+                <button key={id} type="button" className={`section-tab${tab === id ? ' is-active' : ''}`} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+                  <Icon size={14} />
+                  {label}
+                </button>
+              ))}
+            </nav>
+          )}
           {tab === 'hoy' && <OperacionesView perfil={perfil} org={org} onNavigate={setTab} onGoToRival={goToOpponent} />}
           {tab === 'asistentes' && <AsistentesView org={org} onNavigate={setTab} onOrgChange={setOrg} />}
+          {tab === 'jornada' && <JornadaView org={org} />}
           {tab === 'calendario' && <CalendarView onGoToRival={goToOpponent} />}
           {tab === 'plantilla' && <RosterView />}
           {tab === 'asistencia' && <AsistenciaView />}
@@ -200,6 +214,8 @@ export default function App() {
           {tab === 'modelo' && <ModeloJuegoView />}
           {tab === 'playbook' && <PlaybookView />}
           {tab === 'tareas' && <TareasView />}
+          {tab === 'sesiones' && <SesionesView />}
+          {tab === 'contenidos' && <ContenidosView onNavigate={setTab} />}
           {tab === 'mercado' && <MercadoView />}
           {tab === 'mesociclos' && <MesocicloView />}
           {tab === 'asistente' && <AssistantView />}
