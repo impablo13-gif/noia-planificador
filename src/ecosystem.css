@@ -728,3 +728,14 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .checklist li { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--gray-100); font-size: 14px; }
 .checklist label { display: flex; gap: 10px; align-items: center; cursor: pointer; }
 .checklist label.is-done { color: var(--ink-500); text-decoration: line-through; }
+
+/* ---------- Bienvenida (primer arranque) ---------- */
+.welcome { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 32px 16px; background: radial-gradient(900px 500px at 15% 0%, color-mix(in srgb, var(--brand) 18%, transparent), transparent 60%), radial-gradient(700px 500px at 100% 100%, rgba(120, 140, 180, 0.18), transparent 60%), var(--gray-50); }
+.welcome__card { width: min(860px, 100%); background: var(--white); border: 1px solid var(--hairline); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); padding: 32px; }
+.welcome__brand { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+.welcome__brand h1 { font-size: 28px; margin: 0; letter-spacing: -0.03em; }
+.welcome__brand p { margin: 2px 0 0; color: var(--ink-500); }
+.welcome__logo { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: #fff; background: linear-gradient(145deg, var(--accent-500), var(--accent-800)); box-shadow: 0 10px 24px color-mix(in srgb, var(--brand) 35%, transparent); }
+.welcome__lead { color: var(--ink-700); margin: 0 0 14px; }
+.welcome__options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 760px) { .welcome__options { grid-template-columns: 1fr; } .welcome__card { padding: 22px; } }

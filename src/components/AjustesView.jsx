@@ -1,12 +1,45 @@
 import { useState } from 'react'
 import { Settings, Building2, Users, ShieldAlert, Plus, Trash2, Palette, Bot, UsersRound } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
-import { updateOrganizacion, addStaffMember, updateStaffMember, removeStaffMember, ROLES, ROLES_SANITARIOS, rolLabel } from '../db.js'
+import { updateOrganizacion, addStaffMember, updateStaffMember, removeStaffMember, ROLES, ROLES_SANITARIOS, rolLabel, getTrainingRule, saveTrainingRule } from '../db.js'
 import { BRAND } from '../brand.js'
 import { EQUIPOS_CLUB_POR_DEFECTO } from '../movimientos.js'
 import { IaAjustes } from './IaComponents.jsx'
 
 const PALETA = ['#3355d1', '#0f766e', '#7c3aed', '#c2410c', '#be123c', '#15803d', '#1e293b', '#b45309']
+
+const DIAS_SEMANA = [[1, 'L'], [2, 'M'], [3, 'X'], [4, 'J'], [5, 'V'], [6, 'S'], [7, 'D']]
+
+// Regla de entrenos recurrentes (antes fija en el código: L-M-J desde el
+// 14/09). Los cambios puntuales de un día se siguen haciendo en el calendario.
+function EntrenosHabituales() {
+  const [rule, setRule] = useState(getTrainingRule)
+  function patch(p) {
+    const next = { ...rule, ...p }
+    setRule(next)
+    saveTrainingRule(next)
+  }
+  const dias = rule.daysOfWeek || []
+  return (
+    <section className="card">
+      <h3 className="card-title">Entrenamientos habituales</h3>
+      <div className="row" style={{ gap: 16, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+        <div className="field" style={{ margin: 0 }}>
+          <label className="field__label">Días</label>
+          <div className="chip-group">
+            {DIAS_SEMANA.map(([n, l]) => (
+              <button key={n} type="button" className={`chip${dias.includes(n) ? ' is-active' : ''}`} onClick={() => patch({ daysOfWeek: dias.includes(n) ? dias.filter((d) => d !== n) : [...dias, n].sort() })} aria-pressed={dias.includes(n)}>{l}</button>
+            ))}
+          </div>
+        </div>
+        <div className="field" style={{ margin: 0 }}><label className="field__label">Hora</label><input type="time" value={rule.time || ''} onChange={(e) => patch({ time: e.target.value })} /></div>
+        <div className="field" style={{ margin: 0 }}><label className="field__label">Desde</label><input type="date" value={rule.fromDate || ''} onChange={(e) => patch({ fromDate: e.target.value })} /></div>
+        <div className="field" style={{ margin: 0 }}><label className="field__label">Hasta (fin de temporada)</label><input type="date" value={rule.toDate || ''} onChange={(e) => patch({ toDate: e.target.value })} /></div>
+      </div>
+      <p className="section-hint">Genera los entrenos del calendario. Para cancelar, mover o añadir un día concreto, hazlo desde el propio calendario.</p>
+    </section>
+  )
+}
 
 // Ficha de la organización que usa la app (marca blanca): nada del club está
 // escrito en el código; un club nuevo solo rellena esta pantalla.
@@ -84,6 +117,8 @@ export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
           <p className="section-hint">El escudo se cambia pulsando sobre él en la barra lateral.</p>
         </div>
       </section>
+
+      <EntrenosHabituales />
 
       <section className="card">
         <h3 className="card-title">¿Cómo es tu cuerpo técnico?</h3>

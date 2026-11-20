@@ -28,7 +28,8 @@ import QuickWhiteboardModal from './components/QuickWhiteboardModal.jsx'
 import ClubCrest from './components/ClubCrest.jsx'
 import BackupControls from './components/BackupControls.jsx'
 import { seedIfNeeded } from './seedData.js'
-import { getOrganizacion, getPerfilActivo, setPerfilActivo, ROLES_SANITARIOS } from './db.js'
+import { getOrganizacion, getPerfilActivo, setPerfilActivo, ROLES_SANITARIOS, isSeeded } from './db.js'
+import BienvenidaView from './components/BienvenidaView.jsx'
 import { BRAND } from './brand.js'
 import { NAV_GROUPS, ALL_SECTIONS, SUBSECCIONES, PADRE } from './navigation.js'
 import JornadaView from './components/JornadaView.jsx'
@@ -55,7 +56,11 @@ export default function App() {
   // Lazy initializer: corre de forma síncrona en el primer render, antes de
   // montar la primera vista, para que su primera lectura de datos ya
   // encuentre la semilla escrita (evita la carrera con useEffect).
-  useState(() => {
+  // En un navegador sin datos se muestra la bienvenida (empezar de cero,
+  // restaurar copia o cargar el calendario incluido); con datos solo se
+  // aplican las migraciones pendientes.
+  const [listo, setListo] = useState(() => {
+    if (!isSeeded()) return false
     seedIfNeeded()
     return true
   })
@@ -113,10 +118,19 @@ export default function App() {
     setTab('analisis')
   }
 
-  const subtitle = useMemo(
-    () => [org.clubCorto || org.clubNombre, org.equipoCorto || org.equipo, org.temporada].filter(Boolean).join(' · '),
-    [org],
-  )
+  if (!listo) {
+    return (
+      <BienvenidaView
+        onListo={() => {
+          setOrg(getOrganizacion())
+          setListo(true)
+          window.location.hash = '/hoy'
+        }}
+      />
+    )
+  }
+
+  const subtitle = [org.clubCorto || org.clubNombre, org.equipoCorto || org.equipo, org.temporada].filter(Boolean).join(' · ')
 
   return (
     <div className="app-shell">
