@@ -720,3 +720,11 @@
 input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1px 4px !important; font-size: 12px; display: inline-block; vertical-align: middle; box-shadow: none; }
 .ops-card__meta input.depth-min { width: 64px !important; margin-left: 6px; }
 .depth-col > span { display: inline-flex; align-items: center; white-space: nowrap; }
+
+/* ---------- Logística ---------- */
+.check-progress { height: 6px; background: var(--gray-100); border-radius: 999px; overflow: hidden; margin: 10px 0; }
+.check-progress span { display: block; height: 100%; background: var(--success-600); transition: width 0.2s ease; }
+.checklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.checklist li { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--gray-100); font-size: 14px; }
+.checklist label { display: flex; gap: 10px; align-items: center; cursor: pointer; }
+.checklist label.is-done { color: var(--ink-500); text-decoration: line-through; }

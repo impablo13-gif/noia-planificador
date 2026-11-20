@@ -43,7 +43,7 @@ export function puedeVer(obs, perfil, rolesSanitarios) {
   return true
 }
 
-export const AREAS_SEGUIMIENTO = ['Técnica', 'Táctica', 'Física', 'Psicológica / conducta', 'Salud', 'Portero', 'Académica / personal', 'General']
+export const AREAS_SEGUIMIENTO = ['Entrevista individual', 'Técnica', 'Táctica', 'Física', 'Psicológica / conducta', 'Salud', 'Portero', 'Académica / personal', 'General']
 
 export const ESTADOS_OBJETIVO = [
   { id: 'en_curso', label: 'En curso' },

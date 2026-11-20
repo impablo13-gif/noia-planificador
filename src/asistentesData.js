@@ -7,9 +7,10 @@ import {
   getWeeklyGoals, getModeloJuego, getTareas, disponibilidadDe, DISPONIBILIDAD_ESTADOS,
 } from './db.js'
 import { getEventsInRange } from './eventsEngine.js'
-import { teamRiskPlayers, playerBienestarHistory, latestBienestarByPlayer } from './bienestarStats.js'
+import { teamRiskPlayers, playerBienestarHistory, latestBienestarByPlayer, wellnessScore } from './bienestarStats.js'
 import { toISODate, parseISODate, addDays, startOfWeek } from './dateUtils.js'
-import { summarize } from './statsEngine.js'
+import { summarize, computePlayerStats } from './statsEngine.js'
+import { resumenAsistencia } from './playerProfile.js'
 import { tablaEquipo } from './evaluaciones.js'
 import { cuando } from './asistentesEngine.js'
 import { listaMovimientos, cargaSemanalJugadores } from './movimientos.js'
@@ -76,6 +77,29 @@ export function buildSnapshot() {
     .filter((c) => c.alerta && (c.sesionesFuera + c.partidosFuera) > 0)
     .map((c) => ({ ...c, nombre: players.find((p) => p.id === c.playerId)?.nombre || '?' }))
 
+  // Señales de desconexión: presencia de las últimas 4 semanas, minutos de
+  // temporada y última entrevista individual de cada jugador.
+  const hace28 = toISODate(addDays(today, -28))
+  const asis28 = Object.fromEntries(Object.entries(asistencia).filter(([f]) => f >= hace28 && f <= hoy))
+  const npaJuv = getPartidosNpa().filter((m) => /juvenil/i.test(m.equipo || ''))
+  const minutos = players.map((p) => Math.round(computePlayerStats(npaJuv, p.nombre).agg.seconds / 60))
+  const mediaMin = minutos.filter((m) => m > 0).reduce((a, b, _, arr) => a + b / arr.length, 0)
+  const jugadoresSeguimiento = players.map((p, i) => {
+    const r = resumenAsistencia(asis28, p.id)
+    const entrevistas = (p.observaciones || []).filter((o) => o.area === 'Entrevista individual').map((o) => o.fecha.slice(0, 10)).sort()
+    const ultimoBienestar = latest[p.id]
+    return {
+      id: p.id,
+      nombre: p.nombre,
+      presencia4s: r.porcentaje,
+      registradas4s: r.registradas - r.otroEquipo,
+      minutos: minutos[i],
+      pocosMinutos: mediaMin > 0 && minutos[i] < mediaMin / 2,
+      bienestarBajo: (wellnessScore(ultimoBienestar) ?? 5) <= 2.5,
+      ultimaEntrevista: entrevistas[entrevistas.length - 1] || null,
+    }
+  })
+
   const wk = getWeeklyGoals()[toISODate(startOfWeek(today))]
   const modelo = getModeloJuego() || {}
 
@@ -100,6 +124,7 @@ export function buildSnapshot() {
     modeloJuegoDefinido: !!['identidad', 'conceptos', 'sistemaOfensivo', 'sistemaDefensivo'].some((k) => modelo[k]?.trim()),
     numTareas: getTareas().length,
     cargaOtros,
+    jugadoresSeguimiento,
   }
 }
 

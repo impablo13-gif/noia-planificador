@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Trophy, Copy, Check, Printer, Star, Wand2, AlertTriangle, ClipboardPen, Users, FileText, House, Plane } from 'lucide-react'
+import { Trophy, Copy, Check, Printer, Star, Wand2, AlertTriangle, ClipboardPen, Users, FileText, House, Plane, Luggage } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
 import { PreguntarAqui, DictadoBoton } from './IaComponents.jsx'
+import LogisticaPanel from './LogisticaPanel.jsx'
 import { EstadoPill } from './DisponibilidadPanel.jsx'
 import { getMatches, getOpponents, getPlayers, getPartidosNpa, getInjuries, updateMatch, disponibilidadDe, getJugadoresExternos } from '../db.js'
 import { EQUIPOS_CLUB_POR_DEFECTO } from '../movimientos.js'
@@ -28,7 +29,7 @@ const SCOUTING = [['sistemaJuego', 'Sistema'], ['jugadoresClave', 'Jugadores cla
 // alrededor de un partido, en una sola pantalla y en este orden: convocar
 // (con disponibilidad, tarjetas y minutos a la vista), avisar al grupo,
 // llevar la hoja a pista y, después, el post-partido que alimenta la semana.
-export default function JornadaView({ org }) {
+export default function JornadaView({ org, onOrgChange }) {
   const hoy = toISODate(new Date())
   const opponents = useMemo(() => getOpponents(), [])
   const [matches, setMatches] = useState(() => getMatches().slice().sort((a, b) => a.date.localeCompare(b.date)))
@@ -133,6 +134,7 @@ export default function JornadaView({ org }) {
         </div>
         <div className="segmented">
           <button type="button" className={tab === 'convocatoria' ? 'is-active' : ''} onClick={() => setTab('convocatoria')}><Users size={13} /> Convocatoria</button>
+          <button type="button" className={tab === 'logistica' ? 'is-active' : ''} onClick={() => setTab('logistica')}><Luggage size={13} /> Logística</button>
           <button type="button" className={tab === 'hoja' ? 'is-active' : ''} onClick={() => setTab('hoja')}><FileText size={13} /> Hoja de partido</button>
           <button type="button" className={tab === 'post' ? 'is-active' : ''} onClick={() => setTab('post')}><ClipboardPen size={13} /> Post-partido{debriefCompleto(match.debrief) ? ' ✓' : ''}</button>
         </div>
@@ -230,6 +232,8 @@ export default function JornadaView({ org }) {
           </section>
         </div>
       )}
+
+      {tab === 'logistica' && <LogisticaPanel match={match} org={org} onOrgChange={onOrgChange} onMatchPatch={guardar} />}
 
       {tab === 'hoja' && (
         <section className="card match-sheet">

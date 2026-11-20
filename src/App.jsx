@@ -195,7 +195,7 @@ export default function App() {
           )}
           {tab === 'hoy' && <OperacionesView perfil={perfil} org={org} onNavigate={setTab} onGoToRival={goToOpponent} />}
           {tab === 'asistentes' && <AsistentesView org={org} onNavigate={setTab} onOrgChange={setOrg} />}
-          {tab === 'jornada' && <JornadaView org={org} />}
+          {tab === 'jornada' && <JornadaView org={org} onOrgChange={setOrg} />}
           {tab === 'calendario' && <CalendarView onGoToRival={goToOpponent} />}
           {tab === 'plantilla' && <RosterView />}
           {tab === 'movimientos' && <MovimientosView org={org} />}

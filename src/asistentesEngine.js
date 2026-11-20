@@ -55,7 +55,11 @@ export const ASISTENTES = [
     nombre: 'Metodología y desarrollo',
     rol: 'responsable de metodología',
     descripcion: 'Modelo de juego, objetivos individuales y biblioteca de tareas.',
-    umbrales: [{ key: 'pctSinObjetivos', label: 'Avisar si más de (%) de la plantilla no tiene objetivos', def: 50 }],
+    umbrales: [
+      { key: 'pctSinObjetivos', label: 'Avisar si más de (%) de la plantilla no tiene objetivos', def: 50 },
+      { key: 'diasEntrevista', label: 'Entrevista individual con cada jugador cada (días)', def: 45 },
+      { key: 'presenciaMin', label: 'Riesgo de desconexión con presencia por debajo de (%)', def: 70 },
+    ],
   },
 ]
 
@@ -112,7 +116,7 @@ function reglasFisico(s, u) {
   if (fatigados.length > 0) {
     out.push({
       nivel: fatigados.length >= 3 ? 'alta' : 'media',
-      titulo: `${plural(fatigados.length, 'jugador')} con fatiga, estrés o bienestar bajo`,
+      titulo: `${plural(fatigados.length, 'jugador', 'jugadores')} con fatiga, estrés o bienestar bajo`,
       detalle: fatigados.slice(0, 5).map((r) => r.player.nombre).join(', '),
       consejo: fatigados.length >= 3
         ? 'Varios a la vez: baja el volumen del próximo entreno y prioriza calidad sobre cantidad.'
@@ -225,6 +229,32 @@ function reglasMetodologia(s, u) {
     const pct = Math.round((sin.length / s.players.length) * 100)
     if (pct > u.pctSinObjetivos) {
       out.push({ nivel: 'info', titulo: `${pct}% de la plantilla sin objetivos individuales`, detalle: '', consejo: 'Empieza por los que más minutos juegan o los que más margen tienen: un objetivo por jugador y revisión mensual.', accion: { section: 'plantilla', label: 'Plantilla' } })
+    }
+  }
+  const seg = s.jugadoresSeguimiento || []
+  // Desconexión: baja presencia reciente que coincide con pocos minutos o
+  // bienestar bajo. Ninguna señal sola basta; juntas merecen una charla.
+  const riesgo = seg.filter((j) => j.registradas4s >= 4 && j.presencia4s != null && j.presencia4s < u.presenciaMin && (j.pocosMinutos || j.bienestarBajo))
+  if (riesgo.length > 0) {
+    out.push({
+      nivel: 'media',
+      titulo: `Riesgo de desconexión: ${riesgo.map((j) => j.nombre).join(', ')}`,
+      detalle: riesgo.map((j) => `${j.nombre}: ${j.presencia4s}% de presencia en 4 semanas${j.pocosMinutos ? ', pocos minutos' : ''}${j.bienestarBajo ? ', bienestar bajo' : ''}`).join(' · '),
+      consejo: 'Habla con ellos esta semana, en privado y antes de que el problema llegue al vestuario. Anota la charla como «Entrevista individual» en su ficha.',
+      accion: { section: 'plantilla', label: 'Plantilla' },
+    })
+  }
+  if (seg.length > 0 && u.diasEntrevista > 0) {
+    const pendientes = seg.filter((j) => !j.ultimaEntrevista || diasEntre(j.ultimaEntrevista, s.hoy) > u.diasEntrevista)
+    if (pendientes.length > 0) {
+      const nunca = pendientes.filter((j) => !j.ultimaEntrevista).length
+      out.push({
+        nivel: 'info',
+        titulo: `${plural(pendientes.length, 'jugador', 'jugadores')} sin entrevista individual en ${u.diasEntrevista} días`,
+        detalle: nunca ? `${nunca} nunca.` : '',
+        consejo: `Dos o tres charlas de 10 minutos por semana cubren a toda la plantilla en un mes. Empieza por: ${pendientes.slice(0, 3).map((j) => j.nombre).join(', ')}.`,
+        accion: { section: 'plantilla', label: 'Ficha del jugador' },
+      })
     }
   }
   if (s.numTareas === 0) {

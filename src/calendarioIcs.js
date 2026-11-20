@@ -7,14 +7,25 @@ function esc(texto) {
 }
 
 // Líneas de más de 75 octetos se pliegan (RFC 5545 §3.1).
+const enc = new TextEncoder()
 function plegar(linea) {
+  // Se cuenta en bytes UTF-8 (las tildes ocupan 2) y se corta entre
+  // caracteres completos.
   const out = []
-  let resto = linea
-  while (resto.length > 74) {
-    out.push(resto.slice(0, 74))
-    resto = ` ${resto.slice(74)}`
+  let actual = ''
+  let bytes = 0
+  for (const ch of linea) {
+    const b = enc.encode(ch).length
+    if (bytes + b > 74) {
+      out.push(actual)
+      actual = ` ${ch}`
+      bytes = 1 + b
+    } else {
+      actual += ch
+      bytes += b
+    }
   }
-  out.push(resto)
+  out.push(actual)
   return out.join('\r\n')
 }
 
