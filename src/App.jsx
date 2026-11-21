@@ -39,6 +39,7 @@ import ContenidosView from './components/ContenidosView.jsx'
 import CronometroView from './components/CronometroView.jsx'
 import MovimientosView from './components/MovimientosView.jsx'
 import InformeView from './components/InformeView.jsx'
+import PlantillaCentroView from './components/PlantillaCentroView.jsx'
 import InformesConstructorView from './components/InformesConstructorView.jsx'
 import DocumentosView from './components/DocumentosView.jsx'
 import PorterosView from './components/PorterosView.jsx'
@@ -301,7 +302,8 @@ export default function App() {
           {tab === 'proyectos' && <ProyectosView />}
           {tab === 'jornada' && <JornadaView org={org} onOrgChange={setOrg} />}
           {tab === 'calendario' && <CalendarView onGoToRival={goToOpponent} />}
-          {tab === 'plantilla' && <RosterView />}
+          {tab === 'plantilla' && <PlantillaCentroView />}
+          {tab === 'plantilla-gestion' && <RosterView />}
           {tab === 'movimientos' && <MovimientosView org={org} />}
           {tab === 'pista' && <PistaView onNavigate={setTab} />}
           {tab === 'porteros' && <PorterosView onNavigate={setTab} />}

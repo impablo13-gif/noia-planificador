@@ -1,5 +1,5 @@
 import {
-  CalendarDays, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
+  CalendarDays, Settings2, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
   FolderKanban, Dumbbell, UserSearch, Gauge, Wrench, Settings, Wand2, Presentation, Timer, Bot, Trophy, NotebookPen, PieChart, ArrowLeftRight, FileBarChart, FolderOpen, Hand, Tablet, Inbox, Zap,
 } from 'lucide-react'
 
@@ -71,6 +71,7 @@ export const SUBSECCIONES = {
   ],
   plantilla: [
     { id: 'plantilla', label: 'Plantilla', icon: Users },
+    { id: 'plantilla-gestion', label: 'Gestión y datos', icon: Settings2 },
     { id: 'movimientos', label: 'Movimientos entre equipos', icon: ArrowLeftRight },
     { id: 'porteros', label: 'Porteros', icon: Hand },
   ],
