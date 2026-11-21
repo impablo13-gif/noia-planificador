@@ -61,3 +61,58 @@ test('orden, mínimo de minutos, catálogo dinámico y CSV', () => {
   assert.match(tablaACsv(r, 'Minutos'), /"Hugo";"50"/)
   assert.equal(formatear(71.4, 'pct'), '71%')
 })
+
+// ---------- Tramos de partido ----------
+import { listaTramos, statsJugadorTramos, filtroTiempo } from '../src/informesEngine.js'
+
+const partidoTramos = {
+  id: 'pt', date: '2026-11-20', rivalName: 'Rival T', teamGoals: 2, rivalScore: 1, halfLength: 20,
+  players: [{ name: 'Ana', seconds: 1500 }, { name: 'Bea', seconds: 600 }],
+  rotations: [
+    { half: 1, playerName: 'Ana', startRemaining: 1200, endRemaining: 600 }, // 0'-10'
+    { half: 2, playerName: 'Ana', startRemaining: 1200, endRemaining: 900 }, // 0'-5'
+    { half: 1, playerName: 'Bea', startRemaining: 600, endRemaining: 0 }, // 10'-20'
+  ],
+  goalEvents: [
+    { half: 1, remaining: 1000, type: 'for', authorName: 'Ana', assistName: '', onCourt: [{ name: 'Ana' }] }, // 3'20"
+    { half: 1, remaining: 100, type: 'against', onCourt: [{ name: 'Bea' }] }, // 18'20"
+    { half: 2, remaining: 1100, type: 'for', authorName: 'Ana', assistName: 'Bea', onCourt: [{ name: 'Ana' }] }, // 1'40"
+  ],
+}
+
+test('tramos: lista, filtro y minutos/goles por jugador', () => {
+  const t5 = listaTramos(5, 20)
+  assert.equal(t5.length, 9)
+  assert.equal(t5[0].label, "1ª 0-5'")
+  const f = filtroTiempo([], { ids: ['1:0'], tamano: 5 })
+  assert.equal(f(1, 299), true)
+  assert.equal(f(1, 300), false)
+  assert.equal(f(2, 10), false)
+  const ana = statsJugadorTramos(partidoTramos, 'Ana', [], { ids: ['1:0', '2:0'], tamano: 5 })
+  assert.equal(ana.seconds, 600)
+  assert.equal(ana.goals, 2)
+  assert.equal(ana.gfPista, 2)
+  const bea = statsJugadorTramos(partidoTramos, 'Bea', [], { ids: ['1:3'], tamano: 5 })
+  assert.equal(bea.seconds, 300)
+  assert.equal(bea.gcPista, 1)
+  assert.equal(statsJugadorTramos(partidoTramos, 'Nadie', [], { ids: ['1:0'], tamano: 5 }), null)
+})
+
+test('tramos: agrupar por tramo cuenta cada gol una vez y avisa de métricas sin minuto', () => {
+  const players = [{ id: 'a', nombre: 'Ana' }, { id: 'b', nombre: 'Bea' }]
+  const t = construirTabla({ partidos: [partidoTramos], analisis: [], players }, { agrupar: 'tramo', tramoMin: 10, metricas: ['minutos', 'goals', 'gfPista', 'gcPista', 'recoveries'] })
+  assert.deepEqual(t.filas.map((f) => f.label), ["1ª 0-10'", "1ª 10-20'", "2ª 0-10'", "2ª 10-20'"])
+  assert.deepEqual(t.filas.map((f) => f.valores.minutos), [10, 10, 5, 0])
+  assert.deepEqual(t.filas.map((f) => f.valores.gfPista), [1, 0, 1, 0])
+  assert.deepEqual(t.filas.map((f) => f.valores.gcPista), [0, 1, 0, 0])
+  assert.equal(t.filas[0].valores.recoveries, null)
+  assert.ok(t.notas.some((n) => /Recuperaciones/.test(n)))
+  const j = construirTabla({ partidos: [partidoTramos], analisis: [], players }, { agrupar: 'jugador', tramos: ['1:0'], tramoMin: 5, metricas: ['minutos', 'goals'] })
+  assert.deepEqual(j.filas.map((f) => [f.label, f.valores.minutos, f.valores.goals]), [['Ana', 5, 1], ['Bea', 0, 0]])
+})
+
+test('tramos: jugadas de Atalaya por minuto de la parte', () => {
+  const analisis = [{ id: 'x', conPartes: true, eventos: [{ l: 'Robo', h: 1, o: 30, p: ['a'] }, { l: 'Robo', h: 1, o: 400, p: ['a'] }, { l: 'Robo', h: 2, o: 30, p: ['a'] }] }]
+  const t = construirTabla({ partidos: [partidoTramos], analisis, players: [{ id: 'a', nombre: 'Ana' }] }, { agrupar: 'jugador', tramos: ['1:0', '2:0'], tramoMin: 5, metricas: ['at:Robo'] })
+  assert.equal(t.filas[0].valores['at:Robo'], 2)
+})

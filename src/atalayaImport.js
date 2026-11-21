@@ -69,6 +69,8 @@ export function resumirAnalisis(json, plantilla) {
     l: ev.label || 'Sin etiqueta',
     t: Math.round(ev.time),
     h: conPartes ? (ev.time >= s2 ? 2 : ev.time >= s1 ? 1 : null) : null,
+    // segundos desde el inicio de su parte (para los tramos de partido)
+    o: conPartes ? (ev.time >= s2 ? Math.round(ev.time - s2) : ev.time >= s1 ? Math.round(ev.time - s1) : null) : null,
     e: ev.team || null,
     p: eventPlayerIds(ev).map((pid) => idNexo[pid]).filter(Boolean),
   }))

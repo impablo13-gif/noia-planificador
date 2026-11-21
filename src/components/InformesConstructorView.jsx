@@ -4,9 +4,9 @@ import PageHeader from './PageHeader.jsx'
 import { PreguntarAqui } from './IaComponents.jsx'
 import { getPartidosNpa, getAnalisisAtalaya, getPlayers, getAsistencia, getBienestar, getInformesGuardados, saveInformeGuardado, updateAnalisisAtalaya, removeInformeGuardado, getOrganizacion } from '../db.js'
 import { wellnessScore } from '../bienestarStats.js'
-import { construirTabla, catalogoMetricas, formatear, tablaACsv, PARTES, seleccionarPartidos } from '../informesEngine.js'
+import { construirTabla, catalogoMetricas, formatear, tablaACsv, PARTES, seleccionarPartidos, listaTramos, TAMANOS_TRAMO, METRICAS_CON_TRAMO } from '../informesEngine.js'
 
-const VACIO = { titulo: 'Nuevo informe', partidos: [], desde: '', hasta: '', rival: '', competicion: '', partes: [], jugadores: [], metricas: ['pj', 'minutos', 'goals', 'assists'], agrupar: 'jugador', por40: false, minMinutos: 0, metricaMatriz: 'minutos', orden: { id: 'minutos', dir: 'desc' }, analisis: [], conclusiones: '' }
+const VACIO = { titulo: 'Nuevo informe', partidos: [], desde: '', hasta: '', rival: '', competicion: '', partes: [], tramos: [], tramoMin: 5, jugadores: [], metricas: ['pj', 'minutos', 'goals', 'assists'], agrupar: 'jugador', por40: false, minMinutos: 0, metricaMatriz: 'minutos', orden: { id: 'minutos', dir: 'desc' }, analisis: [], conclusiones: '' }
 
 const PLANTILLAS = [
   { titulo: 'Participación y minutos', metricas: ['pj', 'minutos', 'minPorPartido', 'asis:pct'], agrupar: 'jugador', orden: { id: 'minutos', dir: 'desc' } },
@@ -15,6 +15,9 @@ const PLANTILLAS = [
   { titulo: 'Defensa y transición', metricas: ['minutos', 'recoveries', 'turnovers', 'balanceRec', 'gcPista', 'masMenos'], agrupar: 'jugador', orden: { id: 'masMenos', dir: 'desc' } },
   { titulo: 'Impacto en pista (+/−)', metricas: ['minutos', 'gfPista', 'gcPista', 'masMenos'], agrupar: 'jugador', orden: { id: 'masMenos', dir: 'desc' } },
   { titulo: 'Rendimiento por partes', metricas: ['goals', 'tiros', 'recoveries', 'turnovers', 'gfPista', 'gcPista'], agrupar: 'parte' },
+  { titulo: 'Goles por tramo (5\')', metricas: ['minutos', 'goals', 'gfPista', 'gcPista', 'masMenos'], agrupar: 'tramo', tramoMin: 5 },
+  { titulo: 'Arranques y cierres de parte', metricas: ['minutos', 'goals', 'gfPista', 'gcPista', 'masMenos'], agrupar: 'jugador', tramoMin: 5, tramos: ['1:0', '1:3', '2:0', '2:3'], orden: { id: 'masMenos', dir: 'desc' } },
+  { titulo: 'Últimos 5\' por jugador', metricas: ['minutos', 'gfPista', 'gcPista', 'masMenos'], agrupar: 'jugador', tramoMin: 5, tramos: ['1:3', '2:3'], orden: { id: 'minutos', dir: 'desc' } },
   { titulo: 'Partido a partido (equipo)', metricas: ['goals', 'tiros', 'pctPuerta', 'recoveries', 'turnovers', 'fouls'], agrupar: 'partido' },
   { titulo: 'Evolución de minutos', agrupar: 'matriz', metricaMatriz: 'minutos', metricas: [] },
   { titulo: 'Porteros', metricas: ['pj', 'minutos', 'saves', 'gkOneVsOne', 'gkInterceptions', 'pctDistribucion', 'gcPista'], agrupar: 'jugador', soloPorteros: true },
@@ -57,6 +60,9 @@ export default function InformesConstructorView() {
   const [copied, setCopied] = useState(false)
   const set = (patch) => setCfg((c) => ({ ...c, ...patch }))
   const catalogo = useMemo(() => catalogoMetricas(datos.analisis), [datos])
+  const duracionParte = Math.max(20, ...datos.partidos.map((p) => Number(p.halfLength) || 20))
+  const tramosDisponibles = listaTramos(cfg.tramoMin, duracionParte)
+  const tiempoActivo = cfg.tramos.length > 0 || cfg.agrupar === 'tramo'
   const tabla = useMemo(() => construirTabla(datos, cfg), [datos, cfg])
   const rivales = [...new Set(datos.partidos.map((p) => p.rivalName).filter(Boolean))].sort()
   const competiciones = [...new Set(datos.partidos.map((p) => p.competition).filter(Boolean))].sort()
@@ -68,7 +74,7 @@ export default function InformesConstructorView() {
   function aplicarPlantilla(p) {
     const jugadores = p.soloPorteros ? datos.players.filter((x) => x.posicion === 'Portero').map((x) => x.id) : []
     const metricas = p.conVideo ? [...p.metricas, ...catalogo.filter((m) => m.fuente === 'atalaya').slice(0, 6).map((m) => m.id)] : p.metricas
-    setCfg({ ...VACIO, ...p, metricas, jugadores })
+    setCfg({ ...VACIO, ...p, metricas, jugadores, orden: p.orden || ((p.agrupar || 'jugador') === 'jugador' ? VACIO.orden : {}) })
   }
 
   function guardar() {
@@ -181,6 +187,26 @@ export default function InformesConstructorView() {
             <span className="muted" style={{ fontSize: 12 }}>Ninguna = partido completo.</span>
           </Seccion>
 
+          <Seccion titulo="Tramos de partido" icon={SlidersHorizontal} abierta={false} extra={<span className="muted" style={{ fontSize: 11.5 }}>{cfg.tramos.length ? `${cfg.tramos.length} de ${cfg.tramoMin}'` : 'todo'}</span>}>
+            <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+              <span className="muted" style={{ fontSize: 12 }}>Tramos de</span>
+              <div className="segmented">
+                {TAMANOS_TRAMO.map((t) => <button key={t} type="button" className={cfg.tramoMin === t ? 'is-active' : ''} onClick={() => set({ tramoMin: t, tramos: [] })}>{t}'</button>)}
+              </div>
+            </div>
+            {[1, 2, 3].map((h) => (
+              <div key={h} className="chip-group">
+                {tramosDisponibles.filter((t) => t.parte === h).map((t) => <button key={t.id} type="button" className={`chip chip--xs${cfg.tramos.includes(t.id) ? ' is-active' : ''}`} onClick={() => set({ tramos: toggle(cfg.tramos, t.id) })}>{t.label}</button>)}
+              </div>
+            ))}
+            <div className="chip-group">
+              <button type="button" className="mini-chip" onClick={() => set({ tramos: tramosDisponibles.filter((t) => t.parte < 3 && (t.desde === 0)).map((t) => t.id) })}>Arranques de parte</button>
+              <button type="button" className="mini-chip" onClick={() => set({ tramos: tramosDisponibles.filter((t) => t.parte < 3 && t.hasta === duracionParte).map((t) => t.id) })}>Finales de parte</button>
+              <button type="button" className="mini-chip" onClick={() => set({ tramos: [] })}>Todo el partido</button>
+            </div>
+            <span className="muted" style={{ fontSize: 12 }}>Con tramos, los datos salen del minuto de cada rotación y de cada gol de Quinteto (minutos, goles, asistencias, goles en pista, +/−) y del minuto de cada jugada de Atalaya. Usa «Por tramo» en Vista para ver una fila por tramo.</span>
+          </Seccion>
+
           <Seccion titulo="Jugadores" icon={Users} extra={<span className="muted" style={{ fontSize: 11.5 }}>{cfg.jugadores.length || 'todos'}</span>}>
             <div className="chip-group">
               {['Portero', 'Cierre', 'Ala', 'Pívot'].map((pos) => (
@@ -209,7 +235,7 @@ export default function InformesConstructorView() {
                   {lista.map((m) => (
                     <label key={m.id} className="ib-check">
                       <input type="checkbox" checked={cfg.metricas.includes(m.id)} onChange={() => set({ metricas: toggle(cfg.metricas, m.id) })} />
-                      <span>{m.label}</span>
+                      <span className={tiempoActivo && m.fuente === 'quinteto' && !METRICAS_CON_TRAMO.has(m.id) ? 'muted' : ''}>{m.label}{tiempoActivo && m.fuente === 'quinteto' && !METRICAS_CON_TRAMO.has(m.id) ? ' (sin dato por tramo)' : ''}</span>
                     </label>
                   ))}
                 </div>
@@ -219,7 +245,7 @@ export default function InformesConstructorView() {
 
           <Seccion titulo="Vista" icon={LayoutTemplate}>
             <div className="segmented" style={{ flexWrap: 'wrap' }}>
-              {[['jugador', 'Por jugador'], ['partido', 'Por partido'], ['parte', 'Por parte'], ['matriz', 'Jugador × partido']].map(([v, l]) => <button key={v} type="button" className={cfg.agrupar === v ? 'is-active' : ''} onClick={() => set({ agrupar: v })}>{l}</button>)}
+              {[['jugador', 'Por jugador'], ['partido', 'Por partido'], ['parte', 'Por parte'], ['tramo', 'Por tramo'], ['matriz', 'Jugador × partido']].map(([v, l]) => <button key={v} type="button" className={cfg.agrupar === v ? 'is-active' : ''} onClick={() => set({ agrupar: v, orden: v === 'jugador' ? cfg.orden : {} })}>{l}</button>)}
             </div>
             {cfg.agrupar === 'matriz' && (
               <select value={cfg.metricaMatriz} onChange={(e) => set({ metricaMatriz: e.target.value })} aria-label="Métrica de la matriz">
@@ -234,7 +260,7 @@ export default function InformesConstructorView() {
           <div className="card informe" style={{ marginTop: 0 }}>
             <input className="ib-titulo" value={cfg.titulo} onChange={(e) => set({ titulo: e.target.value })} aria-label="Título del informe" />
             <p className="muted" style={{ margin: '0 0 10px' }}>
-              {[org.clubNombre, org.equipo].filter(Boolean).join(' · ')} · {tabla.partidos} partido{tabla.partidos === 1 ? '' : 's'}{tabla.analisis ? ` · ${tabla.analisis} análisis de vídeo` : ''}{cfg.partes.length ? ` · ${cfg.partes.map((p) => PARTES.find((x) => x.id === p).label).join(' + ')}` : ''}{cfg.por40 ? ' · valores por 40 minutos' : ''}
+              {[org.clubNombre, org.equipo].filter(Boolean).join(' · ')} · {tabla.partidos} partido{tabla.partidos === 1 ? '' : 's'}{tabla.analisis ? ` · ${tabla.analisis} análisis de vídeo` : ''}{cfg.partes.length ? ` · ${cfg.partes.map((p) => PARTES.find((x) => x.id === p).label).join(' + ')}` : ''}{cfg.tramos.length ? ` · tramos: ${tramosDisponibles.filter((t) => cfg.tramos.includes(t.id)).map((t) => t.label).join(', ')}` : cfg.agrupar === 'tramo' ? ` · tramos de ${cfg.tramoMin}'` : ''}{cfg.por40 ? ' · valores por 40 minutos' : ''}
             </p>
             {tabla.notas.map((n, i) => <p key={i} className="aviso aviso--media" style={{ margin: '0 0 8px' }}>{n}</p>)}
             {tabla.filas.length === 0 || tabla.columnas.length === 0 ? (
@@ -244,7 +270,7 @@ export default function InformesConstructorView() {
                 <table className="eval-table ib-tabla">
                   <thead>
                     <tr>
-                      <th><button type="button" className="ib-th" onClick={() => ordenarPor('_label')}>{cfg.agrupar === 'partido' ? 'Partido' : cfg.agrupar === 'parte' ? 'Parte' : 'Jugador'}</button></th>
+                      <th><button type="button" className="ib-th" onClick={() => ordenarPor('_label')}>{cfg.agrupar === 'partido' ? 'Partido' : cfg.agrupar === 'parte' ? 'Parte' : cfg.agrupar === 'tramo' ? 'Tramo' : 'Jugador'}</button></th>
                       {tabla.columnas.map((c) => (
                         <th key={c.id}><button type="button" className={`ib-th${cfg.orden?.id === c.id ? ' is-sorted' : ''}`} onClick={() => ordenarPor(c.id)}>{c.label}{cfg.orden?.id === c.id ? (cfg.orden.dir === 'desc' ? ' ↓' : ' ↑') : ''}</button></th>
                       ))}

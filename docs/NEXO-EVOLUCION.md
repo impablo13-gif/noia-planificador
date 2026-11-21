@@ -360,3 +360,17 @@ en Playbook y Modelo de juego)**
 - Limitaciones: .ppt/.doc antiguos se guardan como documento pero sin
   extraer texto; los vídeos grandes pueden llenar el almacenamiento del
   navegador (el aviso lo indica antes de importar).
+
+**Tramos de partido (ampliación de Informes)**
+- Nueva sección «Tramos de partido» (tramos de 2', 4', 5' o 10' por parte,
+  más prórroga; atajos «Arranques de parte» y «Finales de parte») y vista
+  «Por tramo» (una fila por tramo). Los tramos también filtran las vistas
+  por jugador, por partido y la matriz.
+- Datos por tramo: minutos (rotaciones de Quinteto), goles, asistencias,
+  goles a favor/en contra en pista y +/− (minuto de cada gol), y jugadas de
+  Atalaya (minuto dentro de la parte). Tiros, recuperaciones, faltas, etc.
+  no tienen minuto en Quinteto: salen vacías y el informe lo avisa.
+- Corregido: en las filas de equipo (por partido/parte/tramo) cada gol en
+  pista cuenta una vez, no una por cada jugador en pista.
+- Necesita partidos reimportados (rotaciones) y análisis de Atalaya
+  reimportados con los inicios de parte marcados.
