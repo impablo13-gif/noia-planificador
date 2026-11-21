@@ -25,7 +25,7 @@ El menú es corto; lo secundario va en pestañas dentro de cada sección.
 
 | Sección | Pestañas | Qué hace |
 |---|---|---|
-| **Centro de operaciones** | Hoy · Jornada de partido · Modo pista · Cuerpo técnico virtual · Informes | Portada por perfil (próximo partido y entreno, 7 días, disponibilidad, avisos, pendientes, actividad); convocatoria, mensaje de WhatsApp, logística, hoja de partido y post-partido; lista y RPE en tablet; asistentes virtuales; informes de semana, mes y temporada |
+| **Centro de operaciones** | Hoy · Jornada de partido (convocatoria, logística, hoja, marcas, post-partido) · Modo pista · Cuerpo técnico virtual · Informes | Portada por perfil (próximo partido y entreno, 7 días, disponibilidad, avisos, pendientes, actividad); convocatoria, mensaje de WhatsApp, logística, hoja de partido y post-partido; lista y RPE en tablet; asistentes virtuales; informes de semana, mes y temporada |
 | **Calendario** | — | Sin cambios funcionales (sede «sin confirmar», sin desbordes a 1280-1536 px) |
 | **Herramientas** | Todas · Pizarra · Generador de tareas · Cronómetro · Documentos · Asistente general | Atalaya V2 y Quinteto (enlaces comprobados), pizarra 2D/3D con vídeo, generador de prompts con tu biblioteca de E:, cronómetro de intervalos, archivo documental |
 | **Plantilla** | Plantilla · Movimientos entre equipos · Porteros | Tablero de gestión (profundidad por puestos, documentación, próxima temporada por edad), ficha integral del jugador (Resumen y Seguimiento), salidas y entradas con otros equipos del club con carga semanal sumada, espacio de porteros |
@@ -63,7 +63,7 @@ asistente o desactivado, con umbrales e indicaciones propias.
 configurable) y minutos; propuesta automática; cinco inicial; jugadores de
 otros equipos; mensaje para WhatsApp; logística (lista del partido, mensajes
 rápidos, calendario .ics para familias); hoja de partido imprimible;
-post-partido guiado cuyo foco alimenta la planificación.
+post-partido guiado cuyo foco alimenta la planificación; plan B de convocatoria; marcas rápidas con reloj por partes y exportación CSV para buscar las jugadas en el vídeo.
 
 **Plantilla.** Profundidad por puestos con huecos, caducidad de licencia y
 reconocimiento, autorizaciones de menores, próxima temporada por año de
@@ -100,7 +100,7 @@ textos, confirmaciones de borrado nuevas.
 
 ## 4. Pruebas
 
-- `npm test` (`node --test`, sin dependencias): **50/50**, sobre toda la
+- `npm test` (`node --test`, sin dependencias): **52/52**, sobre toda la
   lógica pura (pizarra, prompt del generador, búsqueda, ficha, evaluaciones,
   asistentes, jornada, sesiones, movimientos, plantilla, logística, .ics,
   informes, porteros, documentos, cronómetro).
@@ -127,8 +127,6 @@ textos, confirmaciones de borrado nuevas.
 
 ## 6. Pendiente
 
-- Plan B de convocatoria (suplentes ordenados para bajas de última hora).
-- Marcas rápidas durante el partido para cortarlas después en Atalaya.
 - Metodología de cantera (etapas y objetivos por categoría).
 - Backend opcional para cuentas y sincronización (requiere decisión por
   privacidad: datos de menores, RGPD art. 9).
