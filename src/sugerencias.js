@@ -8,6 +8,7 @@ export const MODULOS_SUGERENCIAS = [
   { id: 'planReal', label: 'Planificado frente a hecho' },
   { id: 'relaciones', label: 'Trabajo y resultados' },
   { id: 'convocatoria', label: 'Avisos de convocatoria' },
+  { id: 'objetivos', label: 'Ideas de objetivos individuales' },
   { id: 'copias', label: 'Recordatorio de copia de seguridad' },
 ]
 

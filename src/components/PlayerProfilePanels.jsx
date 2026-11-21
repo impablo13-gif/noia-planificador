@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react'
-import { Activity, ClipboardCheck, Trophy, HeartPulse, Target, MessageSquare, Lock, Trash2, Plus, Bandage } from 'lucide-react'
+import { Activity, ClipboardCheck, Trophy, HeartPulse, Target, MessageSquare, Lock, Trash2, Plus, Bandage, Printer } from 'lucide-react'
+import SugerenciasPanel from './SugerenciasPanel.jsx'
+import { construirTabla } from '../informesEngine.js'
+import { objetivosSugeridos } from '../analisisEquipo.js'
 import {
-  getPartidosNpa, getAsistencia, getInjuries, getAnalisisAtalaya, getOrganizacion, getPerfilActivo, disponibilidadDe, ROLES_SANITARIOS, rolLabel,
+  getPartidosNpa, getAsistencia, getInjuries, getAnalisisAtalaya, getOrganizacion, getPerfilActivo, getPlayers, disponibilidadDe, ROLES_SANITARIOS, rolLabel,
   ASISTENCIA_ESTADOS, esSanitario, addPlayerObjetivo, updatePlayerObjetivo, removePlayerObjetivo, addPlayerObservacion, removePlayerObservacion,
 } from '../db.js'
 import { computePlayerStats } from '../statsEngine.js'
@@ -214,10 +217,52 @@ export function PlayerSeguimientoPanel({ player, onPlayerChange }) {
     if (updated) onPlayerChange(updated)
   }
 
+  // Ideas de objetivo a partir de sus datos frente a la media del equipo.
+  const datosPlan = useMemo(() => {
+    const partidos = getPartidosNpa()
+    const plantilla = getPlayers().filter((p) => !player.equipo || p.equipo === player.equipo)
+    const met = ['pj', 'minutos', 'goals', 'assists', 'tiros', 'pctPuerta', 'recoveries', 'turnovers', 'masMenos']
+    const porJug = construirTabla({ partidos, analisis: [], players: plantilla }, { metricas: met, agrupar: 'jugador', por40: true })
+    const totales = construirTabla({ partidos, analisis: [], players: plantilla }, { metricas: met, agrupar: 'jugador' })
+    const conMin = porJug.filas.filter((f) => f.minutos >= 40)
+    const media = (k) => {
+      const v = conMin.map((f) => f.valores[k]).filter((x) => typeof x === 'number')
+      return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null
+    }
+    const f40 = porJug.filas.find((f) => f.id === player.id)
+    const ft = totales.filas.find((f) => f.id === player.id)
+    return { f40, ft, equipo: { turnovers: media('turnovers'), recoveries: media('recoveries'), pctPuerta: media('pctPuerta') } }
+  }, [player.id, player.equipo])
+  const asis = resumenAsistencia(getAsistencia(), player.id)
+  const sugeridos = datosPlan.f40 ? objetivosSugeridos({
+    jugador: { id: player.id, minutos: datosPlan.f40.minutos, turnovers: datosPlan.f40.valores.turnovers, recoveries: datosPlan.f40.valores.recoveries, tiros: datosPlan.ft?.valores.tiros, pctPuerta: datosPlan.f40.valores.pctPuerta, masMenos: datosPlan.ft?.valores.masMenos },
+    equipo: datosPlan.equipo, asistenciaPct: asis.porcentaje, existentes: objetivos,
+  }).map((s) => ({ ...s, accion: { label: 'Añadir', fn: () => apply(addPlayerObjetivo(player.id, { texto: s.texto, area: s.area, fechaLimite: '' })) } })) : []
+
+  // Informe para la reunión con el jugador o su familia (sin observaciones
+  // privadas ni sanitarias): una página imprimible.
+  function informeReunion() {
+    const ft = datosPlan.ft?.valores || {}
+    const esc = (t) => String(t ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
+    const abiertos = objetivos.filter((o) => o.estado !== 'conseguido')
+    const conseguidos = objetivos.filter((o) => o.estado === 'conseguido')
+    const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Plan individual · ${esc(player.nombre)}</title>
+<style>body{font-family:system-ui,sans-serif;margin:32px;color:#1d2433}h1{margin:0}h2{font-size:15px;margin:22px 0 6px;border-bottom:2px solid #3355d1;padding-bottom:3px}.k{display:flex;gap:18px;margin:12px 0}.k div{text-align:center}.k strong{display:block;font-size:22px}li{margin:4px 0}.m{color:#667}</style></head><body>
+<h1>${esc(player.nombre)}</h1><p class="m">${esc([player.posicion, player.dorsal !== '' && player.dorsal != null ? `dorsal ${player.dorsal}` : '', org.equipo, org.temporada ? `temporada ${org.temporada}` : ''].filter(Boolean).join(' · '))}</p>
+<div class="k"><div><strong>${ft.pj ?? 0}</strong>partidos</div><div><strong>${ft.minutos ?? 0}</strong>minutos</div><div><strong>${ft.goals ?? 0}</strong>goles</div><div><strong>${ft.assists ?? 0}</strong>asistencias</div><div><strong>${asis.porcentaje != null ? `${asis.porcentaje}%` : '—'}</strong>asistencia</div></div>
+<h2>Objetivos en curso</h2>${abiertos.length ? `<ul>${abiertos.map((o) => `<li><strong>${esc(o.area)}:</strong> ${esc(o.texto)}${o.fechaLimite ? ` <span class="m">(revisar ${esc(o.fechaLimite)})</span>` : ''}</li>`).join('')}</ul>` : '<p class="m">Sin objetivos abiertos.</p>'}
+${conseguidos.length ? `<h2>Conseguidos</h2><ul>${conseguidos.map((o) => `<li>${esc(o.texto)}</li>`).join('')}</ul>` : ''}
+<h2>Notas de la reunión</h2><div style="height:160px;border:1px solid #ccd;border-radius:8px"></div>
+<script>window.onload=()=>window.print()</script></body></html>`
+    const w = window.open('', '_blank')
+    if (w) { w.document.write(html); w.document.close() }
+  }
+
   return (
     <div className="pf">
       <section className="pf-block">
-        <div className="pf-block__title"><Target size={15} /> Plan individual · objetivos</div>
+        <div className="pf-block__title row spread"><span className="row" style={{ gap: 7 }}><Target size={15} /> Plan individual · objetivos</span><button type="button" className="btn btn-ghost btn-sm" onClick={informeReunion}><Printer size={13} /> Hoja para la reunión</button></div>
+        <SugerenciasPanel modulo="objetivos" titulo="Ideas de objetivo según sus datos" items={sugeridos} max={2} />
         <div className="pf-form">
           <input type="text" value={obj.texto} onChange={(e) => setObj({ ...obj, texto: e.target.value })} placeholder="Ej. Perfilarse para recibir orientado hacia portería contraria" aria-label="Objetivo" />
           <select value={obj.area} onChange={(e) => setObj({ ...obj, area: e.target.value })} aria-label="Área">

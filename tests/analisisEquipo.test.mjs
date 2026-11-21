@@ -95,3 +95,14 @@ test('vínculos de un principio por nombre y palabras clave', () => {
   assert.equal(v.jugadas.length, 1)
   assert.deepEqual(v.etiquetas, ['Fijación'])
 })
+
+import { objetivosSugeridos } from '../src/analisisEquipo.js'
+test('objetivos sugeridos solo con diferencia clara y sin repetir', () => {
+  const equipo = { turnovers: 4, recoveries: 5, pctPuerta: 50 }
+  const jugador = { id: 'a', minutos: 120, turnovers: 6, recoveries: 2, tiros: 10, pctPuerta: 30, masMenos: -4 }
+  const s = objetivosSugeridos({ jugador, equipo, asistenciaPct: 60 })
+  assert.equal(s.length, 5)
+  const s2 = objetivosSugeridos({ jugador, equipo, existentes: [{ texto: 'Reducir pérdidas de balón en zonas de riesgo' }] })
+  assert.equal(s2.some((x) => x.clave.endsWith('perd')), false)
+  assert.equal(objetivosSugeridos({ jugador: { ...jugador, minutos: 20, tiros: 2, masMenos: 0 }, equipo }).length, 0)
+})

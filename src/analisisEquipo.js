@@ -275,3 +275,22 @@ export function vinculosPrincipio(principio, { sesiones = [], tareas = [], jugad
     etiquetas: etiquetas.filter((e) => toca(e)),
   }
 }
+
+// ---------- 5. Objetivos individuales sugeridos ----------
+
+// Compara al jugador con la media del equipo (por 40') y propone objetivos
+// solo cuando la diferencia es clara y hay minutos suficientes. Son ideas
+// para el plan individual: se añaden con un clic o se descartan.
+export function objetivosSugeridos({ jugador, equipo, asistenciaPct = null, existentes = [] }) {
+  const out = []
+  if (!jugador) return out
+  const min = jugador.minutos || 0
+  const ya = (txt) => existentes.some((o) => norm(o.texto).includes(norm(txt).slice(0, 18)))
+  const add = (clave, texto, area, motivo) => { if (!ya(texto)) out.push({ clave: `obj-${jugador.id}-${clave}`, texto, area, detalle: motivo }) }
+  if (min >= 60 && equipo.turnovers > 0 && jugador.turnovers > equipo.turnovers * 1.3) add('perd', 'Reducir pérdidas de balón en zonas de riesgo', 'Táctica', `${r1(jugador.turnovers)} pérdidas/40' frente a ${r1(equipo.turnovers)} del equipo.`)
+  if (min >= 60 && equipo.recoveries > 0 && jugador.recoveries < equipo.recoveries * 0.6) add('rec', 'Más intensidad y anticipación sin balón', 'Táctica', `${r1(jugador.recoveries)} recuperaciones/40' frente a ${r1(equipo.recoveries)} del equipo.`)
+  if ((jugador.tiros || 0) >= 8 && equipo.pctPuerta != null && jugador.pctPuerta != null && jugador.pctPuerta < equipo.pctPuerta - 15) add('tiro', 'Mejorar la precisión en el tiro', 'Técnica', `${Math.round(jugador.pctPuerta)}% a puerta frente a ${Math.round(equipo.pctPuerta)}% del equipo.`)
+  if (min >= 100 && (jugador.masMenos ?? 0) <= -3) add('mm', 'Revisar comportamiento defensivo en pista (balance de goles)', 'Táctica', `+/− de ${jugador.masMenos} en ${min}'.`)
+  if (asistenciaPct != null && asistenciaPct < 75) add('asis', 'Mejorar la asistencia a los entrenamientos', 'Psicológica / conducta', `Asistencia del ${Math.round(asistenciaPct)}%.`)
+  return out
+}
