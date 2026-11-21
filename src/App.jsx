@@ -40,6 +40,7 @@ import MovimientosView from './components/MovimientosView.jsx'
 import InformeView from './components/InformeView.jsx'
 import DocumentosView from './components/DocumentosView.jsx'
 import PorterosView from './components/PorterosView.jsx'
+import PistaView from './components/PistaView.jsx'
 
 const SECTION_IDS = new Set(ALL_SECTIONS.map((s) => s.id))
 
@@ -217,6 +218,7 @@ export default function App() {
           {tab === 'calendario' && <CalendarView onGoToRival={goToOpponent} />}
           {tab === 'plantilla' && <RosterView />}
           {tab === 'movimientos' && <MovimientosView org={org} />}
+          {tab === 'pista' && <PistaView onNavigate={setTab} />}
           {tab === 'porteros' && <PorterosView onNavigate={setTab} />}
           {tab === 'asistencia' && <AsistenciaView />}
           {tab === 'bienestar' && <BienestarView />}

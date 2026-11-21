@@ -775,3 +775,24 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .gk-section { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; color: var(--ink-700); }
 .gk-section svg { flex-shrink: 0; margin-top: 2px; color: var(--accent-600); }
 .gk-tasks { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 4px 16px; font-size: 13px; }
+
+/* ---------- Modo pista (tablet) ---------- */
+.pista-top { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; margin-bottom: 16px; }
+.pista-dia, .pista-count { background: var(--white); border: 1px solid var(--hairline); border-radius: var(--radius-lg); padding: 16px 18px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 8px; }
+.pista-dia ol { margin: 0; padding-left: 20px; font-size: 15px; display: grid; gap: 4px; }
+.pista-texto { white-space: pre-wrap; font-size: 14px; margin: 0; max-height: 160px; overflow-y: auto; }
+.pista-count { align-items: center; justify-content: center; text-align: center; }
+.pista-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 12px; }
+.pista-player { background: var(--white); border: 1px solid var(--hairline); border-left: 5px solid var(--gray-200); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-sm); }
+.pista-player.is-presente { border-left-color: var(--success-600); }
+.pista-player.is-falta { border-left-color: var(--ink-500); }
+.pista-player.is-lesion_presente { border-left-color: var(--warn-600); }
+.pista-player.is-lesion_ausente { border-left-color: var(--danger-600); }
+.pista-player__head { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+.pista-estados { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.pista-btn { min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--gray-200); background: var(--gray-50); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--ink-700); }
+.pista-otro { width: auto; min-height: 44px; border-radius: 12px; }
+.pista-rpe { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.rpe-btn { width: 38px; height: 40px; border-radius: 10px; border: 1px solid var(--gray-200); background: var(--white); font: inherit; font-weight: 700; cursor: pointer; color: var(--ink-700); }
+.rpe-btn.is-on { background: hsl(var(--h), 70%, 45%); border-color: transparent; color: #fff; }
+@media (max-width: 900px) { .pista-top { grid-template-columns: 1fr; } .pista-grid { grid-template-columns: 1fr; } }
