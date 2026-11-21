@@ -315,3 +315,48 @@ natural con la IA, espacios por equipo (multi-equipo) y servidor con cuentas.
 pantalla, no protegen datos); la IA del navegador está sin verificar en un
 Chrome visible; las automatizaciones solo corren con la app abierta; los
 avisos del sistema dependen del permiso del navegador.
+
+## 8. Informes, Plantilla e importación de documentación (21/11/2026)
+
+**Informes (Análisis → Informes)**
+- *Constructor*: mezcla partidos de Quinteto, análisis de vídeo de Atalaya,
+  asistencia y bienestar. Se eligen partidos (fechas, rival, competición o
+  uno a uno), partes (1ª, 2ª, prórroga), jugadores (por puesto o uno a uno,
+  mínimo de minutos), métricas (26 de Quinteto, cada etiqueta de Atalaya
+  como métrica, asistencia, RPE, bienestar) y la vista: por jugador, por
+  partido, por parte o matriz jugador × partido. Normalización por 40'.
+- 12 plantillas de partida, «Mis informes» guardados, gráfico de barras,
+  conclusiones (con borrador de la IA si está activa), CSV, Excel y PDF.
+- Cada análisis de Atalaya se puede vincular a su partido (para filtrarlo y
+  verlo en las vistas por partido).
+- *Resumen de periodo*: el informe anterior, como segunda pestaña.
+- **Importante**: el desglose por partes solo existe en partidos importados
+  desde esta versión. Hay que volver a importar los partidos desde Quinteto
+  una vez. Los análisis de Atalaya marcan la parte de cada jugada si en
+  Atalaya están sincronizados los inicios de las dos partes.
+
+**Plantilla**
+- Nueva pantalla principal: KPIs (disponibles, bajas, con otro equipo en los
+  últimos 7 días, edad media), barra de reparto de minutos y tres vistas:
+  *Pizarra* por puestos (marca en rojo el puesto por debajo del mínimo),
+  *Tarjetas* y *Tabla* con columnas configurables (incluidos campos
+  personalizados). Clic → ficha rápida lateral (estado, PJ/min/goles/asist/
+  +/−, minutos de los últimos 8 partidos, asistencia, movimientos con otros
+  equipos); doble clic → ficha completa.
+- La pantalla anterior (importar, pegar bienestar, profundidad, documentos,
+  próxima temporada) sigue entera en la pestaña *Gestión y datos*.
+
+**Importar documentación (Herramientas → Importar documentación, y botones
+en Playbook y Modelo de juego)**
+- Acepta archivos sueltos, una carpeta completa o el .zip que da Drive al
+  descargar una carpeta (se lee sin dependencias).
+- Propone destino por tipo y ruta: vídeo → jugada del Playbook (nombre de la
+  acción sacado del nombre del archivo, carpeta de la ruta, sin duplicar
+  jugadas ya existentes); .pptx/.docx → Modelo de juego (apartado sugerido
+  por palabras clave y su texto añadido al apartado); PDF con nombre de un
+  rival → scouting de ese rival; resto → Documentos con carpeta sugerida.
+- Todo se revisa en una tabla editable antes de importar. Muestra el espacio
+  que ocupará en el navegador: los vídeos se guardan localmente, no se suben.
+- Limitaciones: .ppt/.doc antiguos se guardan como documento pero sin
+  extraer texto; los vídeos grandes pueden llenar el almacenamiento del
+  navegador (el aviso lo indica antes de importar).
