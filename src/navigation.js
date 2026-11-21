@@ -1,5 +1,5 @@
 import {
-  CalendarDays, Settings2, UploadCloud, GitCompareArrows, Network, BookOpenCheck, Scale, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
+  CalendarDays, Settings2, UploadCloud, BookHeart, Clapperboard, MessagesSquare, ArrowUpRight, ScanSearch, GitCompareArrows, Network, BookOpenCheck, Scale, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
   FolderKanban, Dumbbell, UserSearch, Gauge, Wrench, Settings, Wand2, Presentation, Timer, Bot, Trophy, NotebookPen, PieChart, ArrowLeftRight, FileBarChart, FolderOpen, Hand, Tablet, Inbox, Zap,
 } from 'lucide-react'
 
@@ -60,10 +60,22 @@ export const SUBSECCIONES = {
     { id: 'pista', label: 'Modo pista', icon: Tablet },
     { id: 'asistentes', label: 'Cuerpo técnico virtual', icon: Bot },
     { id: 'automatizaciones', label: 'Automatizaciones', icon: Zap },
+
+    { id: 'diario', label: 'Diario', icon: BookHeart },
+  ],
+  analisis: [
+    { id: 'analisis', label: 'Vídeo', icon: Video },
+    { id: 'clips', label: 'Clips para la charla', icon: Clapperboard },
+  ],
+  rivales: [
+    { id: 'rivales', label: 'Rivales', icon: ShieldHalf },
+    { id: 'rival-ficha', label: 'Ficha automática', icon: ScanSearch },
   ],
   bienestar: [
     { id: 'bienestar', label: 'Bienestar y carga', icon: HeartPulse },
     { id: 'evaluaciones', label: 'Evaluaciones físicas', icon: Timer },
+
+    { id: 'carga', label: 'Semáforo de carga', icon: Gauge },
   ],
   informes: [
     { id: 'informes', label: 'Constructor', icon: FileBarChart },
@@ -75,6 +87,7 @@ export const SUBSECCIONES = {
     { id: 'plantilla', label: 'Plantilla', icon: Users },
     { id: 'plantilla-gestion', label: 'Gestión y datos', icon: Settings2 },
     { id: 'comparar', label: 'Comparar', icon: Scale },
+    { id: 'cesiones', label: '¿Ceder o subir?', icon: ArrowUpRight },
     { id: 'movimientos', label: 'Movimientos entre equipos', icon: ArrowLeftRight },
     { id: 'porteros', label: 'Porteros', icon: Hand },
   ],
@@ -91,6 +104,7 @@ export const SUBSECCIONES = {
     { id: 'cronometro', label: 'Cronómetro', icon: Timer },
     { id: 'documentos', label: 'Documentos', icon: FolderOpen },
     { id: 'importar-docs', label: 'Importar documentación', icon: UploadCloud },
+    { id: 'mensajes', label: 'Mensajes al grupo', icon: MessagesSquare },
     { id: 'asistente', label: 'Asistente general', icon: Sparkles },
   ],
 }

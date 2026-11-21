@@ -412,3 +412,40 @@ Nuevo, siempre como pestaña secundaria o bloque plegable:
 10. **Copia diaria en carpeta** (opcional, Chrome/Edge): una copia al día en
     la carpeta elegida (p. ej. Google Drive para escritorio), guarda las 7
     últimas; recordatorio descartable en Mi Nexo si no hay copia en 7 días.
+
+## 10. Cuerpo técnico virtual, biblioteca propia y hojas en Word (21/11/2026)
+
+**Biblioteca propia de Pablo** (datos personales, fuera de git en `datos-pablo/`):
+- `biblioteca-juvenil-metodologia.nexo.json`: 200 tareas de E:\METODOLOGÍA\TAREAS
+  (194 con campograma; título, estrategia, objetivo, espacio, tiempo, situación,
+  intención táctica y pautas) + 33 sesiones tipo con 249 bloques.
+- `sesiones-primer-equipo-dropbox.nexo.json`: 81 sesiones del primer equipo
+  (Dropbox NOIA 26-27), 318 bloques; formato variable, revisar.
+- Conversor reutilizable: `datos-pablo/parse_biblioteca.py` (poppler + Pillow).
+- Se importa en Herramientas → Importar documentación → «Biblioteca propia».
+  No duplica (nombre de tarea / origen de sesión).
+- Pendiente: campogramas del USB (Pablo avisará).
+
+**Hojas en Word editable** (generador .docx propio, sin dependencias):
+- Hoja de sesión (Sesiones → «Hoja (Word)»): cabecera con equipo, nº de
+  sesión, fecha, hora, lugar, duración, fase de carga, entrenador, objetivos,
+  contenidos, disponibles, ausencias, gestión de cargas y material; bloques
+  Calentamiento / Parte principal / Vuelta a la calma; cada tarea con
+  campograma, tiempo, espacio, equipos, objetivo, pautas y observaciones.
+- Plan de partido (Jornada → «Plan de partido»): nosotros (sistemas, claves,
+  ABP), rival (scouting), momentos (inicio, finales, 5x4/4x5), convocatoria,
+  precedentes y descanso. Prellenado; todo opcional.
+- Editor de sesión: ficha por bloque (parte, espacio, equipos, objetivo,
+  pautas con dictado, observaciones); al elegir una tarea se copia su ficha.
+  Plantillas sin fecha. Ficha de tarea ampliada (opcional).
+
+**Los 13 del cuerpo técnico virtual** (todo opcional y descartable):
+1. «Hoy» en Mi Nexo. 2. Sesión en un minuto (Sesiones). 3. Ajustes con los
+presentes (Modo pista y propuestas). 4. Semáforo de carga con otros equipos
+(Bienestar → Semáforo de carga). 5. Vuelta progresiva tras el alta y
+6. patrones de salud (Lesiones). 7. Clips para la charla (Vídeo). 8. Ficha
+automática del rival (Rivales). 9. Radar del grupo (Plantilla). 10. Mensajes
+al grupo (Herramientas). 11. ¿Ceder o subir? (Plantilla). 12. Informe mensual
+(Informes → Memoria → Este mes / Mes anterior). 13. Diario del entrenador
+(Mi Nexo → Diario): dictado por voz, la IA lo desarrolla en una página; sin IA,
+texto preparado para copiar; vista por temas y resumen de temporada.

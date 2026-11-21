@@ -15,6 +15,7 @@ export default function MemoriaView() {
   const [desde, setDesde] = useState(inicioTemporada() || fechas[0] || '')
   const [hasta, setHasta] = useState('')
   const [notas, setNotas] = useState('')
+  const [tipo, setTipo] = useState('temporada')
   const [copiado, setCopiado] = useState(false)
   const m = useMemo(() => {
     const asistencia = getAsistencia()
@@ -23,7 +24,7 @@ export default function MemoriaView() {
       movs: listaMovimientos({ asistencia, manuales: getMovimientosManuales(), matches: partidos }), desde, hasta,
     })
   }, [partidos, desde, hasta])
-  const titulo = `Memoria ${org.temporada ? `temporada ${org.temporada}` : ''}`.trim()
+  const titulo = tipo === 'mensual' ? `Informe mensual · ${new Date(`${desde}T12:00`).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}` : `Memoria ${org.temporada ? `temporada ${org.temporada}` : ''}`.trim()
   const texto = memoriaATexto(m, { equipo: [org.clubNombre, org.equipo].filter(Boolean).join(' · '), titulo })
   const maxT = Math.max(1, ...m.tramos.map((t) => Math.max(t.gf, t.gc)))
   const maxC = Math.max(1, ...m.contenidos.map((c) => c.min))
@@ -36,6 +37,11 @@ export default function MemoriaView() {
         <button type="button" className="btn btn-primary btn-sm" onClick={() => window.print()}><Printer size={14} /> PDF</button>
       </PageHeader>
       <div className="row no-print" style={{ gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
+        <div className="segmented">
+          <button type="button" onClick={() => { const d = new Date(); setDesde(new Date(Date.UTC(d.getFullYear(), d.getMonth(), 1)).toISOString().slice(0, 10)); setHasta(''); setTipo('mensual') }}>Este mes</button>
+          <button type="button" onClick={() => { const d = new Date(); setDesde(new Date(Date.UTC(d.getFullYear(), d.getMonth() - 1, 1)).toISOString().slice(0, 10)); setHasta(new Date(Date.UTC(d.getFullYear(), d.getMonth(), 0)).toISOString().slice(0, 10)); setTipo('mensual') }}>Mes anterior</button>
+          <button type="button" onClick={() => { setDesde(inicioTemporada()); setHasta(''); setTipo('temporada') }}>Temporada</button>
+        </div>
         <label className="range-label">Desde <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} /></label>
         <label className="range-label">Hasta <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} /></label>
       </div>

@@ -5,6 +5,9 @@ import PlayerAvatar from './PlayerAvatar.jsx'
 import PlayerModal from './PlayerModal.jsx'
 import WellnessBadge from './WellnessBadge.jsx'
 import { definicionesDe } from './CamposPersonalizados.jsx'
+import SugerenciasPanel from './SugerenciasPanel.jsx'
+import { radarOlvidados } from '../staffVirtual.js'
+import { getBienestar } from '../db.js'
 import { getPlayers, getInjuries, disponibilidadDe, DISPONIBILIDAD_ESTADOS, getPartidosNpa, getAsistencia, getMovimientosManuales, getOrganizacion } from '../db.js'
 import { construirTabla, formatear } from '../informesEngine.js'
 import { resumenAsistencia } from '../playerProfile.js'
@@ -256,6 +259,8 @@ export default function PlantillaCentroView() {
               ))}
             </div>
           )}
+
+          <SugerenciasPanel modulo="olvidados" titulo="Radar del grupo" items={radarOlvidados({ players: filas.map((f) => f.p), partidos: getPartidosNpa(), bienestar: getBienestar(), hoy })} max={2} />
 
           <div className="pc-toolbar">
             <div className="segmented">

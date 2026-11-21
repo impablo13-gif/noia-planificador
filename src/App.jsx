@@ -45,6 +45,12 @@ import PlanRealView from './components/PlanRealView.jsx'
 import RelacionesView from './components/RelacionesView.jsx'
 import MemoriaView from './components/MemoriaView.jsx'
 import ComparadorView from './components/ComparadorView.jsx'
+import SemaforoCargaView from './components/SemaforoCargaView.jsx'
+import ClipsView from './components/ClipsView.jsx'
+import FichaRivalView from './components/FichaRivalView.jsx'
+import MensajesView from './components/MensajesView.jsx'
+import CesionesView from './components/CesionesView.jsx'
+import DiarioView from './components/DiarioView.jsx'
 import InformesConstructorView from './components/InformesConstructorView.jsx'
 import DocumentosView from './components/DocumentosView.jsx'
 import ImportarDocumentacionView from './components/ImportarDocumentacionView.jsx'
@@ -309,6 +315,12 @@ export default function App() {
           {tab === 'relaciones' && <RelacionesView />}
           {tab === 'memoria' && <MemoriaView />}
           {tab === 'comparar' && <ComparadorView />}
+          {tab === 'carga' && <SemaforoCargaView />}
+          {tab === 'clips' && <ClipsView />}
+          {tab === 'rival-ficha' && <FichaRivalView onNavigate={setTab} />}
+          {tab === 'mensajes' && <MensajesView />}
+          {tab === 'cesiones' && <CesionesView />}
+          {tab === 'diario' && <DiarioView />}
           {tab === 'plan-real' && <PlanRealView onNavigate={setTab} />}
           {tab === 'automatizaciones' && <AutomatizacionesView />}
           {tab === 'proyectos' && <ProyectosView />}

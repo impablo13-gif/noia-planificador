@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
-import { NotebookPen, Plus, Copy, Trash2, Save, X, Search, CalendarPlus, Flame, ChevronDown, ChevronUp, CalendarRange, FileDown, ListChecks, UploadCloud } from 'lucide-react'
+import { NotebookPen, Plus, Copy, Trash2, Save, X, Search, CalendarPlus, Flame, ChevronDown, ChevronUp, CalendarRange, FileDown, ListChecks, UploadCloud, Zap } from 'lucide-react'
 import { descargarHojaSesion } from './HojaSesion.js'
+import SesionMinuto from './SesionMinuto.jsx'
 import PageHeader from './PageHeader.jsx'
 import { DictadoBoton } from './IaComponents.jsx'
 import { CamposForm } from './CamposPersonalizados.jsx'
@@ -166,6 +167,7 @@ export default function SesionesView({ onNavigate }) {
   const [texto, setTexto] = useState('')
   const [contenido, setContenido] = useState('')
   const [abierta, setAbierta] = useState(null)
+  const [minuto, setMinuto] = useState(false)
   const tareas = useMemo(() => getTareas(), [])
 
   // Entrenos del calendario de las últimas 3 semanas que aún no tienen sesión registrada.
@@ -211,6 +213,7 @@ export default function SesionesView({ onNavigate }) {
     <div>
       <PageHeader icon={NotebookPen} title="Sesiones" hint="Lo que realmente se ha entrenado: objetivo, fase de carga, tareas y contenidos. La carga se calcula con el RPE de los jugadores (RPE × minutos).">
         {onNavigate && <button type="button" className="btn btn-ghost btn-sm" onClick={() => onNavigate('importar-docs')}><UploadCloud size={14} /> Importar biblioteca</button>}
+        <button type="button" className="btn btn-secondary btn-sm" onClick={() => setMinuto(true)}><Zap size={14} /> Sesión en un minuto</button>
         <button type="button" className="btn btn-secondary btn-sm" onClick={prepararSemana}><CalendarRange size={14} /> Planificar la semana</button>
         <button type="button" className="btn btn-primary btn-sm" onClick={() => setEditando({ ...VACIA, fecha: toISODate(new Date()) })}><Plus size={14} /> Nueva sesión</button>
       </PageHeader>
@@ -243,6 +246,7 @@ export default function SesionesView({ onNavigate }) {
         </section>
       )}
 
+      {minuto && !editando && <SesionMinuto onCerrar={() => setMinuto(false)} onAceptar={(s) => { setMinuto(false); setEditando(s) }} />}
       {editando && <Editor inicial={editando} tareas={tareas} onCancel={() => setEditando(null)} onSave={guardar} />}
 
       {!editando && pendientes.length > 0 && (

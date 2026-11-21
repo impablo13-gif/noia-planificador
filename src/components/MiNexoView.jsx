@@ -10,6 +10,7 @@ import {
   agruparPorVencimiento, interpretarFecha, limpiarTitulo, prioridadDeTexto, buscarNotas, claveAviso, PRIORIDADES, TIPOS_NOTA, TIPOS_RELACION,
 } from '../pendientes.js'
 import SugerenciasPanel from './SugerenciasPanel.jsx'
+import ResumenHoyCard from './ResumenHoyCard.jsx'
 import { getLastBackupAt, estadoCopiaAuto } from '../backup.js'
 import { calcularAvisos, ASISTENTES, fechaCorta, cuando } from '../asistentesEngine.js'
 import { buildSnapshot } from '../asistentesData.js'
@@ -188,6 +189,7 @@ export default function MiNexoView({ onNavigate }) {
           )}
         </div>
       </header>
+      <ResumenHoyCard onNavigate={onNavigate} />
       <SugerenciasPanel modulo="copias" titulo="Copia de seguridad" items={sugCopia} />
 
       <form className="captura" onSubmit={capturar}>

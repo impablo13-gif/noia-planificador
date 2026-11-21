@@ -1170,3 +1170,34 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .bloque-row > select { width: auto; max-width: 190px; }
 .bloque-detalle { flex: 1 1 100%; background: var(--gray-50); border: 1px solid var(--hairline); border-radius: 10px; padding: 10px; margin: 2px 0 6px 30px; }
 .tarea-ficha { background: var(--gray-50); border-radius: 10px; padding: 10px; }
+
+/* ---------- Cuerpo técnico virtual ---------- */
+.hoy-card { background: linear-gradient(135deg, color-mix(in srgb, var(--accent-500) 10%, var(--surface)), var(--surface)); border: 1px solid color-mix(in srgb, var(--accent-500) 25%, var(--hairline)); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; }
+.hoy-card h3 { margin: 0 0 6px; font-size: 14px; display: flex; gap: 6px; align-items: center; }
+.hoy-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.hoy-card__item button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; border: none; background: var(--surface); border-left: 3px solid var(--accent-500); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; color: var(--ink-900); }
+.hoy-card__item--aviso button { border-left-color: var(--warn-600); }
+.hoy-card__item--ok button { border-left-color: var(--success-600); }
+.hoy-card__item button:hover { background: var(--gray-50); }
+.sem-lista { display: flex; flex-direction: column; gap: 6px; }
+.sem-fila { display: grid; grid-template-columns: 160px minmax(0, 1fr) 130px 220px; gap: 10px; align-items: center; font-size: 13px; }
+.sem-nombre { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sem-barra { position: relative; height: 10px; background: var(--gray-100); border-radius: 999px; }
+.sem-zona { position: absolute; top: 0; height: 100%; background: color-mix(in srgb, var(--success-600) 25%, transparent); border-radius: 999px; }
+.sem-punto { position: absolute; top: -3px; width: 16px; height: 16px; border-radius: 50%; transform: translateX(-50%); border: 2px solid var(--surface); box-shadow: var(--shadow-sm); }
+.vuelta { margin-bottom: 8px; font-size: 13px; }
+.vuelta__semanas { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
+.vuelta__semanas li.is-actual { font-weight: 600; color: var(--accent-700); }
+.vuelta__semanas li.is-pasada { color: var(--ink-500); text-decoration: line-through; }
+.clips { margin: 10px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+.ces-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+.minuto-lista { margin: 8px 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+.minuto-ajuste { display: block; font-size: 12px; color: var(--warn-600); }
+.diario-dictado { position: relative; display: flex; gap: 6px; align-items: flex-start; margin: 8px 0; }
+.diario-dictado textarea { flex: 1; }
+.diario-lista { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.diario-entrada { background: var(--surface); border: 1px solid var(--hairline); border-radius: 12px; }
+.diario-entrada__head { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; border: none; background: transparent; font: inherit; padding: 9px 12px; text-align: left; cursor: pointer; color: var(--ink-900); }
+.diario-entrada__resumen { flex-basis: 100%; font-size: 13px; color: var(--ink-500); }
+.diario-entrada__cuerpo { padding: 0 12px 12px; }
+@media (max-width: 900px) { .sem-fila { grid-template-columns: 1fr 1fr; } }

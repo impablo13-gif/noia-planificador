@@ -9,6 +9,7 @@ import { toISODate, parseISODate, addDays } from '../dateUtils.js'
 import { fechaLarga } from '../matchday.js'
 import { abrirJugada } from './SesionesView.jsx'
 import BanquilloPanel from './BanquilloPanel.jsx'
+import { AdaptarHoy } from './SesionMinuto.jsx'
 
 const RAPIDOS = ['presente', 'falta', 'lesion_presente', 'lesion_ausente']
 
@@ -72,6 +73,7 @@ export default function PistaView({ onNavigate }) {
           {sesion ? (
             <>
               <strong>{sesion.titulo || sesion.objetivo || 'Sesión'}</strong>
+              {presentes > 0 && <AdaptarHoy sesion={sesion} presentes={presentes} porteros={players.filter((p) => p.posicion === 'Portero' && ['presente', 'lesion_presente'].includes(actual[p.id])).length} />}
               {(sesion.bloques || []).length > 0 && <ol>{sesion.bloques.map((b) => <li key={b.id}>{b.nombre}{b.minutos ? ` · ${b.minutos}'` : ''}{b.accionId && <button type="button" className="tag-soft tag-link" style={{ marginLeft: 6 }} onClick={() => abrirJugada(b.accionId, onNavigate)}>▶ ver jugada</button>}</li>)}</ol>}
             </>
           ) : entreno?.sessionText ? (

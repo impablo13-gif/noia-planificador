@@ -51,6 +51,7 @@ const KEYS = {
   analisisAtalaya: 'noia-plan:analisisAtalaya',
   proyectos: 'noia-plan:proyectos',
   informesGuardados: 'noia-plan:informesGuardados',
+  diario: 'noia-plan:diario',
 }
 
 function readJSON(key, fallback) {
@@ -1255,7 +1256,7 @@ const AREA_POR_CLAVE = {
   organizacion: 'Organización', disponibilidad: 'Disponibilidad', pizarraAcciones: 'Pizarra táctica',
   trainingOverrides: 'Entrenamientos', preseasonTrainings: 'Entrenamientos', trainingRule: 'Entrenamientos',
   agendaClub: 'Agenda del club', agendaPersonal: 'Recordatorios', generadorFavoritos: 'Generador de tareas',
-  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente', automatizaciones: 'Automatizaciones', analisisAtalaya: 'Análisis de Atalaya', proyectos: 'Proyectos', informesGuardados: 'Informes',
+  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente', automatizaciones: 'Automatizaciones', analisisAtalaya: 'Análisis de Atalaya', proyectos: 'Proyectos', informesGuardados: 'Informes', diario: 'Diario del entrenador',
 }
 
 function registrarActividad(storageKey) {
@@ -1665,4 +1666,27 @@ export function guardarBibliotecaImportada({ tareas = [], sesiones = [] }) {
   writeJSON(KEYS.tareas, [...getTareas(), ...tareas.map((t) => ({ videoUrl: '', createdAt: Date.now(), ...t }))])
   writeJSON(KEYS.sesiones, [...sesiones.map((s) => ({ ...s, id: uid(), createdAt: ahora, updatedAt: ahora })), ...getSesiones()])
   return { tareas: tareas.length, sesiones: sesiones.length }
+}
+
+// ---------- Diario del entrenador ----------
+
+export function getDiario() {
+  return readJSON(KEYS.diario, [])
+}
+
+export function saveEntradaDiario(e) {
+  const list = getDiario()
+  const ahora = new Date().toISOString()
+  const next = e.id && list.some((x) => x.id === e.id)
+    ? list.map((x) => (x.id === e.id ? { ...x, ...e, actualizado: ahora } : x))
+    : [{ ...e, id: uid(), creado: ahora }, ...list]
+  next.sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0))
+  writeJSON(KEYS.diario, next)
+  return next
+}
+
+export function removeEntradaDiario(id) {
+  const next = getDiario().filter((x) => x.id !== id)
+  writeJSON(KEYS.diario, next)
+  return next
 }

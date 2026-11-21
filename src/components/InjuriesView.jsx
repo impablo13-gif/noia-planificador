@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import SaludPanel from './SaludPanel.jsx'
 import { Bandage, Plus, AlertTriangle } from 'lucide-react'
 import { getInjuries, getPlayers } from '../db.js'
 import PlayerAvatar from './PlayerAvatar.jsx'
@@ -39,6 +40,7 @@ export default function InjuriesView() {
           Nueva lesión
         </button>
       </PageHeader>
+      <SaludPanel />
 
       {activas.length > 0 ? (
         <div className="banner banner-danger" style={{ marginBottom: 16 }}>
