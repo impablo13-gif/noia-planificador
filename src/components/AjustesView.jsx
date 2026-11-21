@@ -6,6 +6,7 @@ import { BRAND } from '../brand.js'
 import { EQUIPOS_CLUB_POR_DEFECTO } from '../movimientos.js'
 import { IaAjustes } from './IaComponents.jsx'
 import { CamposEditor } from './CamposPersonalizados.jsx'
+import { NotificacionesAjustes } from './Notificaciones.jsx'
 import { getUiPrefs, setUiPrefs } from '../uiPrefs.js'
 import { NAV_GROUPS, ALL_SECTIONS } from '../navigation.js'
 
@@ -190,6 +191,8 @@ export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
       </section>
 
       <AparienciaYMenu />
+
+      <NotificacionesAjustes />
 
       <EntrenosHabituales />
 

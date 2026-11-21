@@ -46,6 +46,7 @@ import MiNexoView from './components/MiNexoView.jsx'
 import AsistenteCentral from './components/AsistenteCentral.jsx'
 import AutomatizacionesView from './components/AutomatizacionesView.jsx'
 import { ejecutarAutomatizaciones } from './automatizacionesRunner.js'
+import { CampanaNotificaciones, avisarNavegador } from './components/Notificaciones.jsx'
 
 const SECTION_IDS = new Set(ALL_SECTIONS.map((s) => s.id))
 
@@ -90,6 +91,7 @@ export default function App() {
   const [showWhiteboard, setShowWhiteboard] = useState(false)
   const [showSearch, setShowSearch] = useState(false)
   const [showCentral, setShowCentral] = useState(false)
+  const [notifVersion, setNotifVersion] = useState(0)
   const [ui, setUi] = useState(getUiPrefs)
 
   // Preferencias de interfaz del dispositivo: se aplican al arrancar, cuando
@@ -113,10 +115,13 @@ export default function App() {
     const correr = () => {
       try {
         ejecutarAutomatizaciones()
+        avisarNavegador()
+        setNotifVersion((v) => v + 1)
       } catch {
         // Silencioso: se reintenta en la siguiente pasada.
       }
     }
+    correr()
     const id = setInterval(correr, 30 * 60 * 1000)
     const onVis = () => document.visibilityState === 'visible' && correr()
     document.addEventListener('visibilitychange', onVis)
@@ -258,6 +263,7 @@ export default function App() {
               <PenTool size={14} />
               Pizarra rápida
             </button>
+            <CampanaNotificaciones onNavigate={setTab} version={`${notifVersion}-${tab}`} />
             <button
               type="button"
               className={`btn btn-secondary btn-sm btn-icon${tab === 'ajustes' ? ' is-active' : ''}`}
