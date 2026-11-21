@@ -1,136 +1,175 @@
 # Nexo — centro de operaciones del cuerpo técnico de fútbol sala
 
 Evolución de «Segundo Cerebro» (repo `noia-planificador`) hacia un producto
-independiente. Trabajo en la rama `ecosistema-banquillo` (worktree
-`Documents/banquillo-wt`). **No está publicado**: la versión de GitHub Pages
-sigue siendo Segundo Cerebro hasta que se fusione la rama y se despliegue.
+independiente, pensado para usarse sobre todo en **ordenador** (tablet en
+entrenos y banquillo; móvil, poco) y para el caso más común: **un entrenador
+que lleva solo el equipo**, con el resto de departamentos como asistentes
+virtuales. Rama `ecosistema-banquillo` (worktree `Documents/banquillo-wt`).
+**No está publicado**: GitHub Pages sigue sirviendo Segundo Cerebro hasta que
+se fusione la rama y se despliegue.
 
-## 1. Qué existía (auditoría de partida)
+## 1. Punto de partida
 
-App React 18 + Vite 5 sin servidor: datos en `localStorage` (26 claves
-`noia-plan:*`) y archivos en IndexedDB, copia de seguridad en JSON. 14
-pestañas planas: Calendario, Plantilla, Asistencia, Bienestar, Lesiones,
-Estadísticas, Análisis de vídeo, Rivales, Modelo de juego, Playbook, Tareas,
-Mercado, Mesociclos, Asistente. Identidad del Noia escrita en el código
-(cabecera, colores rojo/azul del club). Sin pruebas, sin roles, sin búsqueda,
-sin URL por sección. La auditoría completa (31 hallazgos) está en
+React 18 + Vite 5 sin servidor: `localStorage` (claves `noia-plan:*`) e
+IndexedDB para archivos, copia de seguridad en JSON. 14 pestañas planas, la
+identidad del club escrita en el código, sin pruebas, sin roles, sin
+búsqueda y sin URL por sección. Auditoría completa (31 hallazgos) en
 `Documents/Auditoria noia-planificador/`.
 
-## 2. Qué se ha conservado
+Se conservan todos los módulos y todos los datos: las claves no cambian y la
+copia de seguridad incluye sola los almacenes nuevos.
 
-Todos los módulos y todos los datos. Las claves de almacenamiento no cambian
-(`noia-plan:*`), así que al actualizar no se pierde nada; la copia de
-seguridad incluye automáticamente los almacenes nuevos.
+## 2. Mapa de la aplicación
 
-## 3. Qué se ha añadido o cambiado
+El menú es corto; lo secundario va en pestañas dentro de cada sección.
 
-| Área | Cambio | Dónde |
+| Sección | Pestañas | Qué hace |
 |---|---|---|
-| Identidad | Nombre **Nexo**, marca en un solo archivo, paleta neutra con acento configurable (`--brand` + `color-mix`), tipografía Inter, barra lateral grafito | `src/brand.js`, `src/index.css`, `src/ecosystem.css` |
-| Marca blanca | Ficha de **Organización** (club, siglas, equipo, temporada, color, cuerpo técnico). Nada del club en el código; la instalación existente se migra con los mismos datos | Ajustes · `db.js` (`getOrganizacion`) · `seedData.js` |
-| Navegación | Menú agrupado por áreas, **búsqueda global Ctrl+K** (jugadores, rivales, partidos, tareas, jugadas, acciones, mercado, pantallas), sección en la URL `#/seccion` | `navigation.js`, `GlobalSearch.jsx`, `searchIndex.js` |
-| Perfiles | Selector de perfil (8 roles o integrante del cuerpo técnico). Adapta la portada, firma la actividad y filtra la información sanitaria | `ProfileSwitcher.jsx`, `db.js` (`ROLES`) |
-| Centro de operaciones | Portada por perfil: próximo partido/entreno, 7 días, disponibilidad, avisos de bienestar, pendientes compartidos, actividad reciente, accesos rápidos; panel de plantilla y mercado para dirección deportiva | `OperacionesView.jsx` |
-| Disponibilidad | 5 estados (Disponible, Con restricciones, En seguimiento, Readaptación, No disponible) + restricción funcional. Se deduce de Lesiones si nadie la marca a mano | `DisponibilidadPanel.jsx`, `db.js` (`disponibilidadDe`) |
-| Privacidad | Lesiones y detalle clínico solo para fisio, preparador físico y entrenador principal; el resto ve estado y restricción | `RestrictedView.jsx`, `ROLES_SANITARIOS` |
-| Actividad | Registro automático de cada cambio (área, perfil, hora), agrupando ráfagas | `db.js` (`registrarActividad`) |
-| Ficha del jugador | Pestañas **Resumen** (disponibilidad, competición, asistencia, bienestar, lesiones, objetivos) y **Seguimiento** (plan individual y observaciones firmadas con visibilidad) | `PlayerProfilePanels.jsx`, `playerProfile.js` |
-| Herramientas | Atalaya V2 (local, `http://localhost:5186/`, con indicador de si está en marcha) y Quinteto (`https://impablo13-gif.github.io/quinteto/`), ambas comprobadas; enlaces propios | `HerramientasView.jsx` |
-| Generador de tareas | Formulario de 16 parámetros → prompt que cita las rutas reales del disco E: (comprobadas el 20/11/2026) y las fichas del catálogo RFEF más parecidas, con las 9 instrucciones de trabajo y formato de entrega. Editable, copiable, favoritos; biblioteca de carpetas editable | `GeneradorTareasView.jsx`, `taskPromptBuilder.js`, `bibliotecaLocal.js` |
-| Pizarra táctica | Acciones por fases; flechas de desplazamiento, pase, conducción, tiro, bloqueo y línea; texto; **«Siguiente fase desde las flechas»**; reproducción animada (play/pausa, fase a fase, línea de tiempo, velocidad); vista en perspectiva 3D; biblioteca con categorías, etiquetas y vínculo a tarea/partido; PNG y JSON | `PizarraView.jsx`, `pizarraEngine.js` |
-| Entrenador único | Modo **«lo llevo yo solo»** (por defecto): sin perfiles que elegir, ve todo. Modo «somos varias personas» para staffs completos | Ajustes · `db.js` (`modoTrabajo`) |
-| Cuerpo técnico virtual | 6 asistentes (preparación física, salud, planificación, análisis, porteros, metodología) con avisos basados en reglas sobre datos reales, consejo y acceso directo; rutina del día según el microciclo; consulta preparada para la IA con los datos del departamento. Cada departamento: persona real, asistente o desactivado; umbrales e indicaciones propias del equipo | `AsistentesView.jsx`, `asistentesEngine.js`, `asistentesData.js` |
-| Evaluaciones físicas | Tests editables (medido / estimado / subjetivo), mediciones por fecha, tabla con cambio, mejor marca y evolución | `EvaluacionesView.jsx`, `evaluaciones.js` |
-| Auditoría | AUD-001 (calendario a 1280-1536 px), AUD-003, AUD-013, AUD-024 (sede «sin confirmar»), AUD-029 (fecha local en Excel), contraste de textos secundarios, confirmación al borrar jugador | varios |
+| **Centro de operaciones** | Hoy · Jornada de partido · Modo pista · Cuerpo técnico virtual · Informes | Portada por perfil (próximo partido y entreno, 7 días, disponibilidad, avisos, pendientes, actividad); convocatoria, mensaje de WhatsApp, logística, hoja de partido y post-partido; lista y RPE en tablet; asistentes virtuales; informes de semana, mes y temporada |
+| **Calendario** | — | Sin cambios funcionales (sede «sin confirmar», sin desbordes a 1280-1536 px) |
+| **Herramientas** | Todas · Pizarra · Generador de tareas · Cronómetro · Documentos · Asistente general | Atalaya V2 y Quinteto (enlaces comprobados), pizarra 2D/3D con vídeo, generador de prompts con tu biblioteca de E:, cronómetro de intervalos, archivo documental |
+| **Plantilla** | Plantilla · Movimientos entre equipos · Porteros | Tablero de gestión (profundidad por puestos, documentación, próxima temporada por edad), ficha integral del jugador (Resumen y Seguimiento), salidas y entradas con otros equipos del club con carga semanal sumada, espacio de porteros |
+| **Asistencia**, **Mercado** | — | Como antes |
+| **Bienestar y carga** | Bienestar · Evaluaciones físicas | Tests físicos con evolución (medido / estimado / subjetivo) |
+| **Lesiones** | — | Solo para perfiles sanitarios cuando hay varias personas |
+| **Estadísticas**, **Vídeo**, **Rivales** | — | Como antes |
+| **Modelo de juego**, **Playbook**, **Mesociclos** | — | Como antes |
+| **Tareas** | Biblioteca de tareas · Sesiones · Control de contenidos | Registro de sesiones reutilizables con carga sRPE, plan de la semana en un clic, reparto de contenidos y lo que lleva semanas sin tocarse |
+| **Ajustes** | — | Organización (marca blanca), modo de trabajo, equipos del club, entrenamientos habituales, IA integrada, privacidad |
 
-## 4. Pruebas ejecutadas
+## 3. Funciones nuevas, con su porqué
 
-- `npm test` (`node --test`, sin dependencias nuevas): **20/20**. Cubren la
-  herencia e interpolación de la pizarra, la fase desde flechas, el balón
-  elevado, el ranking de fichas sobre el catálogo real, el contenido del
-  prompt, el orden de biblioteca para porteros, la búsqueda sin acentos, la
-  asistencia y la visibilidad de observaciones.
+**Identidad y marca blanca.** Nombre en `src/brand.js`. Lo del cliente
+(club, siglas, equipo, temporada, color, pabellón, equipación, cuerpo
+técnico, equipos del club) es un dato editable. Primer arranque sin datos:
+bienvenida para empezar con tu club, restaurar una copia o cargar el
+calendario incluido (antes se cargaba siempre el del club original).
+
+**Entrenador único.** Modo por defecto: sin perfiles que elegir y viéndolo
+todo. Modo «varias personas»: perfiles por rol, portada adaptada y datos
+sanitarios restringidos.
+
+**Cuerpo técnico virtual.** Seis asistentes (preparación física, salud,
+planificación, análisis, porteros, metodología) con avisos basados en reglas
+sobre datos reales: cuestionario sin responder, fatiga, test físico antiguo,
+bajas sin fecha de alta, restricciones olvidadas, dolor repetido, sesiones
+sin preparar, asistencia sin pasar, scouting pendiente, partidos sin datos,
+porteros insuficientes, modelo vacío, carga sumada con otro equipo, riesgo de
+desconexión, entrevistas individuales pendientes. Cada aviso trae consejo y
+acceso directo. «Hoy toca» según el microciclo. Cada departamento: persona,
+asistente o desactivado, con umbrales e indicaciones propias.
+
+**Jornada de partido.** Convocatoria con disponibilidad, tarjetas (ciclo
+configurable) y minutos; propuesta automática; cinco inicial; jugadores de
+otros equipos; mensaje para WhatsApp; logística (lista del partido, mensajes
+rápidos, calendario .ics para familias); hoja de partido imprimible;
+post-partido guiado cuyo foco alimenta la planificación.
+
+**Plantilla.** Profundidad por puestos con huecos, caducidad de licencia y
+reconocimiento, autorizaciones de menores, próxima temporada por año de
+nacimiento. Ficha integral: disponibilidad, competición, asistencia (sin
+penalizar días con otro equipo), bienestar, lesiones (área sanitaria),
+objetivos y observaciones firmadas con visibilidad. Movimientos entre
+equipos (no traspasos): salidas desde Asistencia sin apuntar dos veces,
+entradas de jugadores de otros equipos, carga semanal de ambos equipos y aviso
+de dos partidos el mismo fin de semana.
+
+**Entrenamiento.** Sesiones con objetivo, fase de carga, contenidos,
+principios propios, bloques con tareas de la biblioteca y valoración; carga
+sRPE (Foster et al., 2001) con el RPE real; plan de la semana con fases
+sugeridas; control de contenidos semana a semana.
+
+**Herramientas.** Pizarra por fases (flechas de desplazamiento, pase,
+conducción, tiro, bloqueo; «siguiente fase desde las flechas»; reproducción;
+vista 3D en perspectiva; biblioteca; PNG, JSON y **vídeo WebM**). Generador
+de tareas que cita rutas reales del disco E: y las fichas del catálogo RFEF
+más parecidas. Cronómetro de intervalos con pitidos y pantalla encendida.
+Documentos con carpetas, etiquetas, caducidad e índice de adjuntos de toda la
+app.
+
+**IA opcional (0 €).** Un solo `preguntar()` con cuatro motores: en el
+navegador (WebLLM, el modelo se descarga una vez y corre con la gráfica del
+usuario), IA integrada de Chrome si existe, Ollama/LM Studio en el PC, o
+clave propia (Groq, Gemini, OpenRouter, Anthropic) con aviso porque los
+datos salen del equipo. «Preguntar aquí» en asistentes, generador,
+post-partido e informes. Sin IA configurada, todo sigue con «Copiar».
+Dictado por voz en observaciones, sesiones y post-partido.
+
+**Auditoría resuelta.** AUD-001, 003, 013, 019, 024, 029, 030, contraste de
+textos, confirmaciones de borrado nuevas.
+
+## 4. Pruebas
+
+- `npm test` (`node --test`, sin dependencias): **50/50**, sobre toda la
+  lógica pura (pizarra, prompt del generador, búsqueda, ficha, evaluaciones,
+  asistentes, jornada, sesiones, movimientos, plantilla, logística, .ics,
+  informes, porteros, documentos, cronómetro).
 - `vite build` correcto en cada commit.
-- En navegador (origen aislado, datos sintéticos, nunca los reales):
-  portada por perfil, privacidad (entrenador vs analista), búsqueda y
-  navegación por URL, dibujo de flechas con el ratón, fase generada desde
-  flechas, reproducción (posiciones muestreadas cada 200 ms con aceleración
-  y frenada), vista 3D, herramientas (Atalaya detectada en marcha),
-  generador con objetivo real, ficha del jugador (presencia 50 % con el día
-  de primer equipo excluido; observación sanitaria oculta al analista),
-  calendario sin scroll horizontal a 1024/1280/1366/1536/1920 px.
+- Navegador (origen aislado, datos sintéticos, nunca los reales): cada
+  pantalla nueva recorrida; anchos 1024 a 1920 px; tablet 768×1024 en modo
+  pista; vídeo de la pizarra generado (3 s, ~255 KB); primer arranque en
+  vacío.
+- IA en el navegador: el modelo (Llama 3.2 1B) se descargó y cargó en la
+  gráfica AMD del equipo, pero la generación falló en el panel de pruebas
+  oculto por pérdida del dispositivo gráfico. **Sin verificar en un Chrome
+  visible.**
 
-## 5. Limitaciones (honestas)
+## 5. Limitaciones
 
-1. **Sin servidor no hay cuentas ni permisos reales.** Los perfiles ordenan y
-   filtran la pantalla, pero cualquiera con acceso al navegador ve los datos.
-   Lo dice la pantalla de Ajustes.
-2. **Colaboración en tiempo real**: no existe; el cuerpo técnico comparte vía
-   copia de seguridad. La actividad y las observaciones firmadas dejan rastro,
-   pero en un solo dispositivo.
-3. **3D**: es una vista en perspectiva (CSS 3D) de la misma secuencia, no un
-   motor 3D; se edita en 2D.
-4. **Generador**: prepara el prompt; no ejecuta ninguna IA. La IA que lo
-   reciba necesita acceso al disco para leer las rutas.
-5. **Atalaya** solo abre en el ordenador donde está instalada.
-6. Instalación nueva: sigue cargando la semilla del calendario del cliente
-   actual (AUD-030); para otro club hay que vaciarla.
+1. Sin servidor no hay cuentas ni permisos reales; los perfiles filtran la
+   pantalla, no protegen datos. Colaboración entre dispositivos: copia de
+   seguridad.
+2. 3D: perspectiva CSS de la misma secuencia, no un motor 3D.
+3. El generador y los asistentes preparan prompts; la IA integrada es
+   opcional y, en equipos modestos, lenta y menos capaz que Claude.
+4. Atalaya solo abre en el ordenador donde está instalada.
+5. Los avisos son reglas: útiles y verificables, no un criterio experto.
 
-## 6. Pendiente (orden recomendado)
+## 6. Pendiente
 
-1. Más espacios por departamento (porteros: intervenciones; metodología:
-   etapas y objetivos por categoría). Física ya tiene Evaluaciones.
-2. Sistema documental (carpetas, etiquetas, relaciones) sobre IndexedDB.
-3. Instalación vacía para un club nuevo + asistente de primera
-   configuración.
-4. Exportar la pizarra a vídeo (MediaRecorder sobre canvas).
-5. Backend opcional gratuito (p. ej. Supabase free tier o similar) para
-   cuentas, permisos reales y sincronización — requiere decisión del usuario
-   por privacidad (datos de menores, RGPD art. 9).
-6. Resto de la auditoría: AUD-002 (xG), AUD-007/008 (persistencia y copia),
-   AUD-019 (regla de entrenos), AUD-006 (huérfanos).
+- Plan B de convocatoria (suplentes ordenados para bajas de última hora).
+- Marcas rápidas durante el partido para cortarlas después en Atalaya.
+- Metodología de cantera (etapas y objetivos por categoría).
+- Backend opcional para cuentas y sincronización (requiere decisión por
+  privacidad: datos de menores, RGPD art. 9).
+- Resto de la auditoría: AUD-002 (xG), AUD-006, AUD-007/008.
 
 ---
 
 # Manual de uso
 
-**Primer arranque.** Ajustes (engranaje en la barra lateral): nombre del
-club, equipo, temporada y color. Añade al cuerpo técnico con su rol y pulsa
-«Usar este perfil» en el tuyo. El escudo se cambia pulsando sobre él.
+**Primer arranque.** Elige «Empezar con mi club», rellena club, equipo,
+temporada y pabellón, y si lo llevas tú solo. Después: Ajustes →
+Entrenamientos habituales (días y hora), Plantilla (jugadores) y Calendario
+(partidos).
 
-**Si llevas tú solo el equipo.** Es el modo por defecto. Entra en «Cuerpo
-técnico virtual»: cada asistente te dice qué falta y por qué, con un botón
-para resolverlo. «Preparar consulta» genera el texto para tu IA con los
-datos reales del departamento; «Personalizar» define quién cubre el
-departamento, cuándo avisar y cómo trabajáis (se añade a cada consulta).
+**Cada día.** Centro de operaciones → Hoy: lo urgente arriba. «Tu cuerpo
+técnico virtual» dice qué falta y lleva a resolverlo.
 
-**Cada día.** El Centro de operaciones muestra lo que toca hoy según tu
-perfil. Marca la disponibilidad con «Cambiar» (el estado lo ve todo el
-cuerpo técnico; el detalle médico solo el área sanitaria). Los pendientes
-son compartidos.
+**En el entreno (tablet).** Centro de operaciones → Modo pista: «Resto
+presentes», corrige ausencias, toca el RPE de cada uno. Herramientas →
+Cronómetro para los tiempos.
 
-**Buscar.** Ctrl+K desde cualquier pantalla. Flechas para moverte, Intro
-para abrir.
+**Semana de partido.** Tareas → Sesiones → Planificar la semana. Jornada →
+Convocatoria → Sugerir → ajusta → cinco inicial → Copiar para WhatsApp.
+Logística: marca la lista. Hoja de partido → PDF. Al acabar: Post-partido.
 
-**Ficha del jugador.** Plantilla → jugador. «Resumen» junta todo lo que se
-sabe de él. «Seguimiento»: objetivos con área y fecha de revisión, y
-observaciones; elige quién puede leer cada una.
+**Jugadores de otros equipos.** Plantilla → Movimientos: «Viene uno de
+fuera» y crea su ficha ligera; luego se pueden convocar. Las salidas de los
+tuyos se cuentan solas desde Asistencia.
 
-**Pizarra.** Mueve las fichas con «Mover». Elige un tipo de flecha y
-arrastra desde el jugador o el balón. Pulsa «Siguiente fase desde las
-flechas»: cada pieza con flecha aparece en su punta en la nueva fase.
-Reproduce con el botón o la barra espaciadora; Ctrl+Z deshace. Cambia a 3D
-para verla en perspectiva (botones de cámara: lateral, cenital, desde
-portería). Guarda con nombre y categoría; exporta PNG o JSON.
+**Pizarra.** Mueve fichas, dibuja flechas, «Siguiente fase desde las
+flechas», reproduce, guarda; exporta PNG, JSON o vídeo.
 
-**Generador de tareas.** Rellena al menos el objetivo y la fase. Revisa las
-fichas de referencia, edita el prompt si quieres y pulsa Copiar. Pégalo en
-una IA con acceso a tus archivos. Guarda configuraciones como favoritas.
+**Generador de tareas.** Objetivo y fase, revisa las fichas de referencia,
+Copiar (o «Generar aquí» con IA integrada).
 
-**Herramientas.** Abre Atalaya (si dice «No responde», lánzala con
-`Iniciar Atalaya.vbs`) o Quinteto. «Dirección» cambia el enlace; «Añadir
-herramienta» guarda tus webs.
+**Informes.** Centro de operaciones → Informes: semana, mes o temporada →
+PDF o texto.
 
-**Desarrollo.** `npm run dev` · `npm test` · `npm run build`. En este equipo
+**IA integrada (opcional).** Ajustes → Inteligencia artificial: elige motor.
+«En este navegador» descarga el modelo la primera vez.
+
+**Desarrollo.** `npm run dev` · `npm test` · `npm run build`. En este equipo,
 la configuración «banquillo» de `.claude/launch.json` arranca la rama en el
 puerto 5195.
