@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { UploadCloud, FolderUp, FileUp, Film, Presentation, FileText, Image as ImageIcon, FileSpreadsheet, File, CheckCircle2, AlertTriangle, Loader2, Trash2 } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
+import ImportarBiblioteca from './ImportarBiblioteca.jsx'
 import {
   saveFile, getPlaybookCarpetas, addPlaybookCarpeta, getPlaybookJugadas, addPlaybookJugada, getModeloJuego, updateModeloJuego, addModeloJuegoVideo,
   getOpponents, updateOpponent, saveDocumento,
@@ -181,6 +182,8 @@ export default function ImportarDocumentacionView({ onNavigate }) {
         <input ref={carpetaRef} type="file" webkitdirectory="" directory="" multiple hidden onChange={desdeInput} />
         <input ref={archivosRef} type="file" multiple hidden onChange={desdeInput} />
       </div>
+
+      <ImportarBiblioteca onNavigate={onNavigate} />
 
       {leyendo && <p className="muted row" style={{ gap: 6 }}><Loader2 size={14} className="spin" /> Leyendo archivos…</p>}
 

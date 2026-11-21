@@ -1164,3 +1164,9 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .princ__head .muted { flex: 1; font-size: 12px; }
 .princ__cuerpo { padding: 0 10px 10px; font-size: 12.5px; display: flex; flex-direction: column; gap: 4px; }
 .princ__cuerpo p { margin: 0; }
+/* bloques de sesión con ficha desplegable */
+.bloque-row { display: flex !important; flex-wrap: wrap; }
+.bloque-row > input[list] { flex: 1 1 220px; }
+.bloque-row > select { width: auto; max-width: 190px; }
+.bloque-detalle { flex: 1 1 100%; background: var(--gray-50); border: 1px solid var(--hairline); border-radius: 10px; padding: 10px; margin: 2px 0 6px 30px; }
+.tarea-ficha { background: var(--gray-50); border-radius: 10px; padding: 10px; }

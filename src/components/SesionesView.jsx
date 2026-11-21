@@ -1,16 +1,19 @@
 import { useMemo, useState } from 'react'
-import { NotebookPen, Plus, Copy, Trash2, Save, X, Search, CalendarPlus, Flame, ChevronDown, ChevronUp, CalendarRange } from 'lucide-react'
+import { NotebookPen, Plus, Copy, Trash2, Save, X, Search, CalendarPlus, Flame, ChevronDown, ChevronUp, CalendarRange, FileDown, ListChecks, UploadCloud } from 'lucide-react'
+import { descargarHojaSesion } from './HojaSesion.js'
 import PageHeader from './PageHeader.jsx'
 import { DictadoBoton } from './IaComponents.jsx'
 import { CamposForm } from './CamposPersonalizados.jsx'
-import { getSesiones, saveSesion, removeSesion, getTareas, uid, getMatches, getPizarraAcciones } from '../db.js'
+import { getSesiones, saveSesion, removeSesion, getTareas, uid, getMatches, getPizarraAcciones, TAREA_MOMENTOS } from '../db.js'
 import { FASES_CARGA, CONTENIDOS_BASE, minutosSesion, filtrarSesiones, planSemana } from '../sesionesEngine.js'
 import { getEventsInRange } from '../eventsEngine.js'
 import { rpeForDate } from '../bienestarStats.js'
 import { toISODate, addDays } from '../dateUtils.js'
 import { fechaLarga } from '../matchday.js'
 
-const VACIA = { fecha: '', titulo: '', objetivo: '', faseCarga: '', duracion: '', contenidos: [], etiquetas: [], bloques: [], observaciones: '', valoracion: '' }
+const VACIA = { fecha: '', titulo: '', objetivo: '', faseCarga: '', duracion: '', contenidos: [], etiquetas: [], bloques: [], observaciones: '', valoracion: '', hora: '', lugar: '', material: '', ausencias: '', gestionCargas: '' }
+const bloqueVacio = () => ({ id: uid(), nombre: '', minutos: '', contenido: '', tareaId: '', momento: 'Principal', objetivo: '', espacio: '', equipos: '', pautas: [], observaciones: '' })
+const textoPautas = (p) => (Array.isArray(p) ? p.join('\n') : p || '')
 
 function etiquetaContenido(id) {
   return CONTENIDOS_BASE.find((c) => c.id === id)?.label || id
@@ -18,7 +21,9 @@ function etiquetaContenido(id) {
 
 function Editor({ inicial, tareas, onCancel, onSave }) {
   const acciones = getPizarraAcciones()
-  const [s, setS] = useState({ ...VACIA, ...inicial, bloques: inicial.bloques?.length ? inicial.bloques : [{ id: uid(), nombre: '', minutos: '', contenido: '', tareaId: '' }] })
+  const [s, setS] = useState({ ...VACIA, ...inicial, bloques: inicial.bloques?.length ? inicial.bloques : [bloqueVacio()] })
+  const [detalle, setDetalle] = useState(null)
+  const [masDatos, setMasDatos] = useState(false)
   const set = (patch) => setS((x) => ({ ...x, ...patch }))
   const setBloque = (id, patch) => set({ bloques: s.bloques.map((b) => (b.id === id ? { ...b, ...patch } : b)) })
   const toggleCont = (id) => set({ contenidos: s.contenidos.includes(id) ? s.contenidos.filter((c) => c !== id) : [...s.contenidos, id] })
@@ -26,11 +31,18 @@ function Editor({ inicial, tareas, onCancel, onSave }) {
 
   function elegirTarea(bloqueId, nombre) {
     const t = tareas.find((x) => x.nombre === nombre)
-    setBloque(bloqueId, { nombre, tareaId: t?.id || '' })
+    // Al elegir una tarea de la biblioteca se copia su ficha al bloque: lo que
+    // se retoque aquí (pautas, tiempo, espacio) es solo para esta sesión.
+    const b = s.bloques.find((x) => x.id === bloqueId)
+    setBloque(bloqueId, t && t.id !== b?.tareaId ? {
+      nombre, tareaId: t.id, contenido: b?.contenido || t.contenido || '', minutos: b?.minutos || t.duracion || '',
+      momento: t.momento || b?.momento || 'Principal', objetivo: t.objetivo || '', espacio: t.espacio || '',
+      pautas: t.pautas?.length ? t.pautas : String(t.descripcion || '').split('\n').filter(Boolean),
+    } : { nombre, tareaId: t?.id || '' })
   }
 
   function guardar() {
-    const bloques = s.bloques.filter((b) => b.nombre.trim() || Number(b.minutos))
+    const bloques = s.bloques.filter((b) => b.nombre.trim() || Number(b.minutos)).map((b) => ({ ...b, pautas: Array.isArray(b.pautas) ? b.pautas.filter((x) => x.trim()) : String(b.pautas || '').split('\n').map((x) => x.trim()).filter(Boolean) }))
     const hecha = s.estado === 'planificada' && (s.valoracion || s.observaciones.trim()) ? { estado: 'hecha' } : {}
     onSave({ ...s, ...hecha, bloques, duracion: s.duracion === '' ? '' : Number(s.duracion) })
   }
@@ -42,6 +54,17 @@ function Editor({ inicial, tareas, onCancel, onSave }) {
         <div className="field" style={{ gridColumn: 'span 2' }}><label className="field__label">Título</label><input type="text" value={s.titulo} onChange={(e) => set({ titulo: e.target.value })} placeholder="Ej. Estimulación · ataque contra 2-2" /></div>
       </div>
       <div className="field"><label className="field__label">Objetivo de la sesión</label><input type="text" value={s.objetivo} onChange={(e) => set({ objetivo: e.target.value })} placeholder="Qué querías conseguir" /></div>
+      <button type="button" className="link-btn" onClick={() => setMasDatos((v) => !v)} style={{ marginBottom: 8 }}>{masDatos ? 'Ocultar' : 'Más datos para la hoja (opcional): hora, lugar, material, ausencias…'}</button>
+      {masDatos && (
+        <div className="grid cols-3" style={{ marginBottom: 8 }}>
+          <div className="field"><label className="field__label">Hora</label><input type="time" value={s.hora || ''} onChange={(e) => set({ hora: e.target.value })} /></div>
+          <div className="field"><label className="field__label">Lugar</label><input value={s.lugar || ''} onChange={(e) => set({ lugar: e.target.value })} placeholder="Pabellón" /></div>
+          <div className="field"><label className="field__label">Material</label><input value={s.material || ''} onChange={(e) => set({ material: e.target.value })} placeholder="Petos, balones, conos" /></div>
+          <div className="field" style={{ gridColumn: 'span 2' }}><label className="field__label">Ausencias / lesionados</label><input value={s.ausencias || ''} onChange={(e) => set({ ausencias: e.target.value })} placeholder="Vacío = Nexo lo rellena con la lista o la disponibilidad" /></div>
+          <div className="field"><label className="field__label">Gestión de cargas</label><input value={s.gestionCargas || ''} onChange={(e) => set({ gestionCargas: e.target.value })} placeholder="Vacío = jugadores con restricciones" /></div>
+          <label className="range-label"><input type="checkbox" checked={!!s.plantilla} onChange={(e) => set({ plantilla: e.target.checked })} /> Guardar como plantilla (sin fecha)</label>
+        </div>
+      )}
       <div className="grid cols-2">
         <div className="field">
           <label className="field__label">Fase de carga</label>
@@ -87,11 +110,25 @@ function Editor({ inicial, tareas, onCancel, onSave }) {
                   {acciones.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}
                 </select>
               )}
+              <button type="button" className={`btn btn-sm btn-icon ${detalle === b.id ? 'btn-secondary' : 'btn-ghost'}`} aria-label="Ficha del bloque: pautas, objetivo, espacio" title="Pautas, objetivo, espacio…" onClick={() => setDetalle(detalle === b.id ? null : b.id)}><ListChecks size={13} /></button>
               <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label="Quitar bloque" onClick={() => set({ bloques: s.bloques.filter((x) => x.id !== b.id) })}><X size={13} /></button>
+              {detalle === b.id && (
+                <div className="bloque-detalle">
+                  <div className="grid cols-3">
+                    <div className="field"><label className="field__label">Parte</label><select value={b.momento || 'Principal'} onChange={(e) => setBloque(b.id, { momento: e.target.value })}>{TAREA_MOMENTOS.map((m) => <option key={m}>{m}</option>)}</select></div>
+                    <div className="field"><label className="field__label">Espacio</label><input value={b.espacio || ''} onChange={(e) => setBloque(b.id, { espacio: e.target.value })} placeholder="28X20" /></div>
+                    <div className="field"><label className="field__label">Equipos</label><input value={b.equipos || ''} onChange={(e) => setBloque(b.id, { equipos: e.target.value })} placeholder="2 equipos de 5 + porteros" /></div>
+                  </div>
+                  <div className="field"><label className="field__label">Objetivo de la tarea</label><input value={b.objetivo || ''} onChange={(e) => setBloque(b.id, { objetivo: e.target.value })} /></div>
+                  <div className="field"><label className="field__label row spread">Pautas (una por línea) <DictadoBoton onTexto={(t) => setBloque(b.id, { pautas: `${textoPautas(b.pautas)}${textoPautas(b.pautas) ? '\n' : ''}${t}` })} /></label><textarea rows={4} value={textoPautas(b.pautas)} onChange={(e) => setBloque(b.id, { pautas: e.target.value })} placeholder="2 toques en campo propio&#10;Gol de primeras vale doble" /></div>
+                  <div className="field"><label className="field__label">Observaciones</label><input value={b.observaciones || ''} onChange={(e) => setBloque(b.id, { observaciones: e.target.value })} placeholder="Material, colaboradores, variantes" /></div>
+                  {b.tareaId && <p className="muted" style={{ fontSize: 12 }}>Copiado de la biblioteca: los cambios aquí no modifican la tarea original.</p>}
+                </div>
+              )}
             </div>
           ))}
         </div>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => set({ bloques: [...s.bloques, { id: uid(), nombre: '', minutos: '', contenido: '', tareaId: '' }] })}><Plus size={13} /> Añadir bloque</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => set({ bloques: [...s.bloques, bloqueVacio()] })}><Plus size={13} /> Añadir bloque</button>
       </div>
 
       <div className="grid cols-2">
@@ -106,7 +143,7 @@ function Editor({ inicial, tareas, onCancel, onSave }) {
       <CamposForm entidad="sesion" valores={s.campos} onChange={(campos) => set({ campos })} />
       <div className="row" style={{ gap: 8, justifyContent: 'flex-end' }}>
         <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>Cancelar</button>
-        <button type="button" className="btn btn-primary btn-sm" onClick={guardar} disabled={!s.fecha}><Save size={14} /> Guardar sesión</button>
+        <button type="button" className="btn btn-primary btn-sm" onClick={guardar} disabled={!s.fecha && !s.plantilla}><Save size={14} /> Guardar sesión</button>
       </div>
     </section>
   )
@@ -173,6 +210,7 @@ export default function SesionesView({ onNavigate }) {
   return (
     <div>
       <PageHeader icon={NotebookPen} title="Sesiones" hint="Lo que realmente se ha entrenado: objetivo, fase de carga, tareas y contenidos. La carga se calcula con el RPE de los jugadores (RPE × minutos).">
+        {onNavigate && <button type="button" className="btn btn-ghost btn-sm" onClick={() => onNavigate('importar-docs')}><UploadCloud size={14} /> Importar biblioteca</button>}
         <button type="button" className="btn btn-secondary btn-sm" onClick={prepararSemana}><CalendarRange size={14} /> Planificar la semana</button>
         <button type="button" className="btn btn-primary btn-sm" onClick={() => setEditando({ ...VACIA, fecha: toISODate(new Date()) })}><Plus size={14} /> Nueva sesión</button>
       </PageHeader>
@@ -246,7 +284,7 @@ export default function SesionesView({ onNavigate }) {
             return (
               <li key={s.id} className="sesion-item">
                 <button type="button" className="sesion-item__head" onClick={() => setAbierta(open ? null : s.id)} aria-expanded={open}>
-                  <span className="sesion-item__date">{fechaLarga(s.fecha)}</span>
+                  <span className="sesion-item__date">{s.fecha ? fechaLarga(s.fecha) : 'Plantilla'}{s.equipo ? <span className="muted"> · {s.equipo}</span> : null}</span>
                   <span className="sesion-item__title">{s.titulo || s.objetivo || 'Sesión'}</span>
                   <span className="sesion-item__tags">
                     {s.estado === 'planificada' && <span className="tag-plan">Planificada</span>}
@@ -267,10 +305,11 @@ export default function SesionesView({ onNavigate }) {
                     {(s.etiquetas || []).length > 0 && <p className="muted">Principios: {s.etiquetas.join(', ')}</p>}
                     {s.valoracion && <p><strong>Cómo fue:</strong> {s.valoracion}</p>}
                     {s.observaciones && <p style={{ whiteSpace: 'pre-wrap' }}>{s.observaciones}</p>}
-                    {rpe == null && <p className="muted" style={{ fontSize: 12.5 }}>Sin RPE registrado ese día: la carga no se puede calcular.</p>}
+                    {s.fecha && rpe == null && <p className="muted" style={{ fontSize: 12.5 }}>Sin RPE registrado ese día: la carga no se puede calcular.</p>}
                     <div className="row" style={{ gap: 6 }}>
                       <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditando(s)}>Editar</button>
-                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditando({ ...s, id: undefined, fecha: toISODate(new Date()), observaciones: '', valoracion: '', bloques: (s.bloques || []).map((b) => ({ ...b, id: uid() })) })}>
+                      <button type="button" className="btn btn-primary btn-sm" onClick={() => descargarHojaSesion(s)} title="Hoja de sesión en Word, con campogramas, para retocar pautas y tareas"><FileDown size={13} /> Hoja (Word)</button>
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditando({ ...s, id: undefined, plantilla: false, estado: 'planificada', origen: undefined, fecha: toISODate(new Date()), observaciones: '', valoracion: '', bloques: (s.bloques || []).map((b) => ({ ...b, id: uid() })) })}>
                         <Copy size={13} /> Reutilizar
                       </button>
                       <button type="button" className="btn btn-ghost btn-sm" onClick={() => window.confirm('¿Borrar esta sesión del registro?') && setSesiones(removeSesion(s.id))}><Trash2 size={13} /> Borrar</button>

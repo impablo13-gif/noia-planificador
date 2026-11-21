@@ -1655,3 +1655,14 @@ export function removeInformeGuardado(id) {
   writeJSON(KEYS.informesGuardados, next)
   return next
 }
+
+// ---------- Biblioteca importada (tareas + sesiones de una vez) ----------
+
+export function guardarBibliotecaImportada({ tareas = [], sesiones = [] }) {
+  const ahora = new Date().toISOString()
+  // los ids provisionales de las tareas se mantienen: los bloques de las
+  // sesiones importadas apuntan a ellos
+  writeJSON(KEYS.tareas, [...getTareas(), ...tareas.map((t) => ({ videoUrl: '', createdAt: Date.now(), ...t }))])
+  writeJSON(KEYS.sesiones, [...sesiones.map((s) => ({ ...s, id: uid(), createdAt: ahora, updatedAt: ahora })), ...getSesiones()])
+  return { tareas: tareas.length, sesiones: sesiones.length }
+}
