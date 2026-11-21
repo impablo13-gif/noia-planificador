@@ -26,6 +26,7 @@ import RestrictedView from './components/RestrictedView.jsx'
 import ProfileSwitcher from './components/ProfileSwitcher.jsx'
 import QuickWhiteboardModal from './components/QuickWhiteboardModal.jsx'
 import ClubCrest from './components/ClubCrest.jsx'
+import { copiaAutomaticaSiToca } from './backup.js'
 import BackupControls from './components/BackupControls.jsx'
 import { seedIfNeeded } from './seedData.js'
 import { getOrganizacion, getPerfilActivo, setPerfilActivo, isSeeded, esSanitario, setPerspectiva, rolLabel } from './db.js'
@@ -104,6 +105,8 @@ export default function App() {
 
   // Preferencias de interfaz del dispositivo: se aplican al arrancar, cuando
   // cambian en Ajustes y cuando el sistema cambia de claro a oscuro.
+  // Copia diaria en carpeta, solo si el entrenador la activó (en segundo plano).
+  useEffect(() => { copiaAutomaticaSiToca() }, [])
   useEffect(() => {
     aplicarUi(ui)
     const onUi = (e) => setUi(e.detail)

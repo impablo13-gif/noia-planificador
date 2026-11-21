@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Compass, Plus, Trash2, ExternalLink, Link2, UploadCloud, FileText, Film } from 'lucide-react'
 import { getModeloJuego, updateModeloJuego, addModeloJuegoVideo, removeModeloJuegoVideo, getFile, getDocumentos } from '../db.js'
 import PageHeader from './PageHeader.jsx'
+import PrincipiosModelo from './PrincipiosModelo.jsx'
 
 const SECCIONES = [
   { key: 'identidad', label: 'Identidad', placeholder: 'Cómo queremos que juegue el equipo, en una idea — el porqué de todo lo demás…' },
@@ -70,6 +71,8 @@ export default function ModeloJuegoView({ onNavigate }) {
           </div>
         </div>
       )}
+
+      <PrincipiosModelo onNavigate={onNavigate} />
 
       <div className="grid cols-2">
         {SECCIONES.map((s) => (

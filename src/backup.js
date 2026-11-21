@@ -95,3 +95,83 @@ export async function restoreBackup(data) {
 export function getLastBackupAt() {
   return localStorage.getItem(LAST_BACKUP_KEY)
 }
+
+// ---------- Copia automática en una carpeta ----------
+// Opcional. Con el permiso del navegador (Chrome/Edge) Nexo escribe una copia
+// al día en la carpeta que elijas — por ejemplo la de Google Drive para
+// escritorio u OneDrive, que la sube sola a la nube — y conserva las 7 más
+// recientes. Gratis y sin servidor.
+
+const IDB_COPIAS = 'nexo-copias'
+const AUTO_KEY = 'nexo:copia-auto'
+const MAX_COPIAS = 7
+
+export const soportaCarpeta = () => typeof window !== 'undefined' && 'showDirectoryPicker' in window
+
+function idbCopias() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(IDB_COPIAS, 1)
+    r.onupgradeneeded = () => r.result.createObjectStore('h')
+    r.onsuccess = () => res(r.result)
+    r.onerror = () => rej(r.error)
+  })
+}
+
+async function guardarHandle(h) {
+  const db = await idbCopias()
+  await new Promise((res, rej) => { const tx = db.transaction('h', 'readwrite'); h ? tx.objectStore('h').put(h, 'carpeta') : tx.objectStore('h').delete('carpeta'); tx.oncomplete = res; tx.onerror = () => rej(tx.error) })
+}
+
+export async function leerHandle() {
+  try {
+    const db = await idbCopias()
+    return await new Promise((res) => { const tx = db.transaction('h', 'readonly'); const q = tx.objectStore('h').get('carpeta'); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null) })
+  } catch { return null }
+}
+
+export function estadoCopiaAuto() {
+  try { return JSON.parse(localStorage.getItem(AUTO_KEY) || 'null') } catch { return null }
+}
+
+export async function elegirCarpetaCopias() {
+  const h = await window.showDirectoryPicker({ id: 'nexo-copias', mode: 'readwrite' })
+  await guardarHandle(h)
+  localStorage.setItem(AUTO_KEY, JSON.stringify({ carpeta: h.name, ultima: null }))
+  return copiaEnCarpeta({ pedirPermiso: true })
+}
+
+export async function quitarCarpetaCopias() {
+  await guardarHandle(null)
+  localStorage.removeItem(AUTO_KEY)
+}
+
+// Escribe la copia de hoy. Sin permiso concedido no hace nada (no molesta):
+// devuelve { ok: false, motivo }.
+export async function copiaEnCarpeta({ pedirPermiso = false } = {}) {
+  const h = await leerHandle()
+  if (!h) return { ok: false, motivo: 'sin_carpeta' }
+  let perm = await h.queryPermission?.({ mode: 'readwrite' })
+  if (perm !== 'granted' && pedirPermiso) perm = await h.requestPermission?.({ mode: 'readwrite' })
+  if (perm !== 'granted') return { ok: false, motivo: 'permiso' }
+  const backup = await buildBackup()
+  const nombre = `nexo-copia-${backup.exportedAt.slice(0, 10)}.json`
+  const f = await h.getFileHandle(nombre, { create: true })
+  const w = await f.createWritable()
+  await w.write(JSON.stringify(backup))
+  await w.close()
+  const viejas = []
+  for await (const [n] of h.entries()) if (/^nexo-copia-\d{4}-\d{2}-\d{2}\.json$/.test(n)) viejas.push(n)
+  viejas.sort().slice(0, Math.max(0, viejas.length - MAX_COPIAS)).forEach((n) => h.removeEntry(n).catch(() => {}))
+  localStorage.setItem(AUTO_KEY, JSON.stringify({ carpeta: h.name, ultima: backup.exportedAt }))
+  localStorage.setItem(LAST_BACKUP_KEY, backup.exportedAt)
+  return { ok: true, nombre }
+}
+
+// Al abrir la app: si hay carpeta con permiso y la última copia tiene más de
+// 20 horas, hace la de hoy en segundo plano.
+export async function copiaAutomaticaSiToca() {
+  const e = estadoCopiaAuto()
+  if (!e || !soportaCarpeta()) return null
+  if (e.ultima && Date.now() - new Date(e.ultima).getTime() < 20 * 3600 * 1000) return null
+  try { return await copiaEnCarpeta() } catch { return null }
+}

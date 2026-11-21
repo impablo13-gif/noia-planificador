@@ -374,3 +374,41 @@ en Playbook y Modelo de juego)**
   pista cuenta una vez, no una por cada jugador en pista.
 - Necesita partidos reimportados (rotaciones) y análisis de Atalaya
   reimportados con los inicios de parte marcados.
+
+## 9. Sugerencias, no obligaciones (21/11/2026)
+
+Principio de producto fijado por Pablo: todo lo que Nexo propone es una
+sugerencia opcional. Nada pide datos nuevos; todo sale de lo que ya se
+registra. Cada sugerencia se puede descartar y cada bloque de sugerencias se
+puede apagar («Apagar» en su cabecera; «Encender» lo recupera).
+
+Nuevo, siempre como pestaña secundaria o bloque plegable:
+1. **Plan vs hecho** (Tareas): sesiones previstas/hechas/sin confirmar (se
+   deduce de la asistencia), minutos por contenido previstos frente a
+   hechos, RPE real frente al esperado por fase de carga, entrenos con lista
+   pero sin sesión. «Marcar hecha» con un clic.
+2. **Trabajo y resultados** (Informes): minutos de cada contenido en los 7
+   días previos frente a goles de la fase relacionada (fases de gol de
+   Quinteto). Mínimo 6 partidos; se presenta como indicio, no como prueba.
+3. **Avisos de convocatoria** (Jornada): partidos/entrenos con otro equipo
+   en los últimos 3 días, minutos recientes, restricciones, porteros y
+   puestos sin cubrir, mejores +/− en los últimos 5' de cada parte.
+4. **Comparar** (Plantilla): hasta 3 jugadores lado a lado, por 40' y solo
+   finales de parte; el mejor de cada fila, resaltado.
+5. **Plan individual**: ideas de objetivo según sus datos frente al equipo
+   (se añaden con un clic) y hoja imprimible para la reunión (sin
+   observaciones privadas ni sanitarias).
+6. **Hoja de partido**: precedentes contra el rival (automático) y plan de
+   partido opcional (claves y ABP elegidas del Playbook).
+7. **Memoria de temporada** (Informes): balance, goles por tramo y por fase,
+   destacados, contenidos, asistencia, lesiones y movimientos; texto,
+   PDF y redacción con IA.
+8. **Principios del modelo** (Modelo de juego): nombre y palabras clave;
+   Nexo encuentra sesiones, tareas, jugadas y etiquetas de vídeo donde
+   aparece y cuándo se trabajó por última vez.
+9. **Banquillo** (Modo pista en día de partido): faltas acumuladas con aviso
+   de doble penalti, tiempo muerto y notas rápidas (con dictado), que luego
+   se pasan al post-partido con un clic.
+10. **Copia diaria en carpeta** (opcional, Chrome/Edge): una copia al día en
+    la carpeta elegida (p. ej. Google Drive para escritorio), guarda las 7
+    últimas; recordatorio descartable en Mi Nexo si no hay copia en 7 días.

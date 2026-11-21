@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Download, Upload, Loader2 } from 'lucide-react'
-import { downloadBackup, restoreBackup, isBackupFile, getLastBackupAt } from '../backup.js'
+import { Download, Upload, Loader2, FolderSync } from 'lucide-react'
+import { downloadBackup, restoreBackup, isBackupFile, getLastBackupAt, soportaCarpeta, elegirCarpetaCopias, estadoCopiaAuto, copiaEnCarpeta, quitarCarpetaCopias } from '../backup.js'
 
 function timeAgo(iso) {
   if (!iso) return 'nunca'
@@ -18,6 +18,22 @@ export default function BackupControls() {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const [lastBackupAt, setLastBackupAt] = useState(getLastBackupAt())
+  const [auto, setAuto] = useState(estadoCopiaAuto)
+
+  async function carpeta() {
+    setBusy(true)
+    setMsg('')
+    try {
+      const r = auto ? await copiaEnCarpeta({ pedirPermiso: true }) : await elegirCarpetaCopias()
+      setAuto(estadoCopiaAuto())
+      setLastBackupAt(getLastBackupAt())
+      setMsg(r.ok ? `Copia guardada en la carpeta ✓` : 'Sin permiso para escribir en la carpeta.')
+    } catch (err) {
+      if (err?.name !== 'AbortError') setMsg(`No se pudo: ${err.message}`)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   async function handleExport() {
     setBusy(true)
@@ -88,6 +104,14 @@ export default function BackupControls() {
           <input type="file" accept="application/json,.json" onChange={handleImportFile} disabled={busy} style={{ display: 'none' }} />
         </label>
       </div>
+      {soportaCarpeta() && (
+        <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.75)', lineHeight: 1.35 }}>
+          <button type="button" onClick={carpeta} disabled={busy} title="Opcional: una copia al día en una carpeta (p. ej. la de Google Drive para escritorio), se guardan las 7 últimas" style={{ appearance: 'none', border: 'none', background: 'transparent', color: '#fff', padding: 0, cursor: 'pointer', display: 'inline-flex', gap: 5, alignItems: 'center', fontSize: 11.5, textDecoration: 'underline' }}>
+            <FolderSync size={12} /> {auto ? `Copia diaria en «${auto.carpeta}»` : 'Copia diaria en una carpeta (opcional)'}
+          </button>
+          {auto && <button type="button" onClick={async () => { await quitarCarpetaCopias(); setAuto(null) }} style={{ appearance: 'none', border: 'none', background: 'transparent', color: 'rgba(255,255,255,0.6)', cursor: 'pointer', fontSize: 11, marginLeft: 6 }}>quitar</button>}
+        </div>
+      )}
       {msg && (
         <span style={{ fontSize: 11.5, color: '#fff' }}>{msg}</span>
       )}

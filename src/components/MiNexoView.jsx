@@ -9,6 +9,8 @@ import {
 import {
   agruparPorVencimiento, interpretarFecha, limpiarTitulo, prioridadDeTexto, buscarNotas, claveAviso, PRIORIDADES, TIPOS_NOTA, TIPOS_RELACION,
 } from '../pendientes.js'
+import SugerenciasPanel from './SugerenciasPanel.jsx'
+import { getLastBackupAt, estadoCopiaAuto } from '../backup.js'
 import { calcularAvisos, ASISTENTES, fechaCorta, cuando } from '../asistentesEngine.js'
 import { buildSnapshot } from '../asistentesData.js'
 import { toISODate, addDays, parseISODate } from '../dateUtils.js'
@@ -165,6 +167,11 @@ export default function MiNexoView({ onNavigate }) {
 
   const staffNombre = org.staff.find((m) => m.id === perfil.staffId)?.nombre
 
+  const ultimaCopia = getLastBackupAt()
+  const diasCopia = ultimaCopia ? Math.floor((Date.now() - new Date(ultimaCopia).getTime()) / 86400000) : null
+  const sugCopia = !estadoCopiaAuto() && (diasCopia == null || diasCopia >= 7)
+    ? [{ clave: `copia-${hoy.slice(0, 7)}-${diasCopia == null ? 'nunca' : Math.floor(diasCopia / 7)}`, nivel: 'media', texto: diasCopia == null ? 'Aún no has hecho ninguna copia de seguridad.' : `Tu última copia de seguridad es de hace ${diasCopia} días.`, detalle: 'Todo vive en este navegador: «Exportar» (abajo a la izquierda) o activa la copia diaria en una carpeta de Drive.' }]
+    : []
   return (
     <div className="minexo">
       <header className="minexo__head">
@@ -181,6 +188,7 @@ export default function MiNexoView({ onNavigate }) {
           )}
         </div>
       </header>
+      <SugerenciasPanel modulo="copias" titulo="Copia de seguridad" items={sugCopia} />
 
       <form className="captura" onSubmit={capturar}>
         <div className="segmented">
