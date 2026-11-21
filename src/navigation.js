@@ -1,6 +1,6 @@
 import {
   CalendarDays, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
-  FolderKanban, Dumbbell, UserSearch, Gauge, Wrench, Settings, Wand2, Presentation, Timer, Bot, Trophy, NotebookPen, PieChart, ArrowLeftRight, FileBarChart, FolderOpen, Hand, Tablet, Inbox,
+  FolderKanban, Dumbbell, UserSearch, Gauge, Wrench, Settings, Wand2, Presentation, Timer, Bot, Trophy, NotebookPen, PieChart, ArrowLeftRight, FileBarChart, FolderOpen, Hand, Tablet, Inbox, Zap,
 } from 'lucide-react'
 
 // Menú lateral corto, agrupado por áreas. Las funciones de apoyo no ocupan
@@ -58,6 +58,7 @@ export const SUBSECCIONES = {
     { id: 'pista', label: 'Modo pista', icon: Tablet },
     { id: 'asistentes', label: 'Cuerpo técnico virtual', icon: Bot },
     { id: 'informes', label: 'Informes', icon: FileBarChart },
+    { id: 'automatizaciones', label: 'Automatizaciones', icon: Zap },
   ],
   bienestar: [
     { id: 'bienestar', label: 'Bienestar y carga', icon: HeartPulse },

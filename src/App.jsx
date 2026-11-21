@@ -44,6 +44,8 @@ import PorterosView from './components/PorterosView.jsx'
 import PistaView from './components/PistaView.jsx'
 import MiNexoView from './components/MiNexoView.jsx'
 import AsistenteCentral from './components/AsistenteCentral.jsx'
+import AutomatizacionesView from './components/AutomatizacionesView.jsx'
+import { ejecutarAutomatizaciones } from './automatizacionesRunner.js'
 
 const SECTION_IDS = new Set(ALL_SECTIONS.map((s) => s.id))
 
@@ -69,6 +71,12 @@ export default function App() {
   const [listo, setListo] = useState(() => {
     if (!isSeeded()) return false
     seedIfNeeded()
+    // Antes del primer render, para que Mi Nexo ya muestre lo que hayan creado.
+    try {
+      ejecutarAutomatizaciones()
+    } catch {
+      // Una automatización fallida no debe impedir abrir la app.
+    }
     return true
   })
   const [tab, setTabState] = useState(sectionFromHash)
@@ -98,6 +106,25 @@ export default function App() {
       mq?.removeEventListener?.('change', onMq)
     }
   }, [ui])
+
+  // Automatizaciones: cada 30 minutos y al volver a la pestaña.
+  useEffect(() => {
+    if (!listo) return undefined
+    const correr = () => {
+      try {
+        ejecutarAutomatizaciones()
+      } catch {
+        // Silencioso: se reintenta en la siguiente pasada.
+      }
+    }
+    const id = setInterval(correr, 30 * 60 * 1000)
+    const onVis = () => document.visibilityState === 'visible' && correr()
+    document.addEventListener('visibilitychange', onVis)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', onVis)
+    }
+  }, [listo])
 
   useEffect(() => {
     const onHash = () => setTabState(sectionFromHash())
@@ -261,6 +288,7 @@ export default function App() {
           {tab === 'hoy' && <OperacionesView perfil={perfil} org={org} onNavigate={setTab} onGoToRival={goToOpponent} />}
           {tab === 'asistentes' && <AsistentesView org={org} onNavigate={setTab} onOrgChange={setOrg} />}
           {tab === 'informes' && <InformeView org={org} />}
+          {tab === 'automatizaciones' && <AutomatizacionesView />}
           {tab === 'jornada' && <JornadaView org={org} onOrgChange={setOrg} />}
           {tab === 'calendario' && <CalendarView onGoToRival={goToOpponent} />}
           {tab === 'plantilla' && <RosterView />}

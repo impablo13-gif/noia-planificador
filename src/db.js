@@ -47,6 +47,7 @@ const KEYS = {
   notas: 'noia-plan:notas',
   avisosOcultos: 'noia-plan:avisosOcultos',
   memoria: 'noia-plan:memoria',
+  automatizaciones: 'noia-plan:automatizaciones',
 }
 
 function readJSON(key, fallback) {
@@ -1251,7 +1252,7 @@ const AREA_POR_CLAVE = {
   organizacion: 'Organización', disponibilidad: 'Disponibilidad', pizarraAcciones: 'Pizarra táctica',
   trainingOverrides: 'Entrenamientos', preseasonTrainings: 'Entrenamientos', trainingRule: 'Entrenamientos',
   agendaClub: 'Agenda del club', agendaPersonal: 'Recordatorios', generadorFavoritos: 'Generador de tareas',
-  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente',
+  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente', automatizaciones: 'Automatizaciones',
 }
 
 function registrarActividad(storageKey) {
@@ -1575,4 +1576,15 @@ export function removeMemoria(id) {
   const next = getMemoria().filter((x) => x.id !== id)
   writeJSON(KEYS.memoria, next)
   return next
+}
+
+// ---------- Automatizaciones ----------
+
+export function getAutomatizaciones() {
+  return { reglas: [], ejecutadas: [], historial: [], ...readJSON(KEYS.automatizaciones, {}) }
+}
+
+export function saveAutomatizaciones(datos) {
+  writeJSON(KEYS.automatizaciones, datos)
+  return datos
 }
