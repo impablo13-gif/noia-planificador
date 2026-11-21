@@ -35,7 +35,7 @@ export const VISIBILIDADES = [
 // las sanitarias, los roles sanitarios; las privadas, solo su autor (por
 // integrante del cuerpo técnico o, si no se identificó, por rol).
 export function puedeVer(obs, perfil, rolesSanitarios) {
-  if (obs.visibilidad === 'sanitaria') return rolesSanitarios.includes(perfil.rol)
+  if (obs.visibilidad === 'sanitaria') return (perfil.roles || [perfil.rol]).some((r) => rolesSanitarios.includes(r))
   if (obs.visibilidad === 'privada') {
     if (obs.autorStaffId) return obs.autorStaffId === perfil.staffId
     return obs.autorRol === perfil.rol && !perfil.staffId

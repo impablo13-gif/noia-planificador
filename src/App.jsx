@@ -28,7 +28,7 @@ import QuickWhiteboardModal from './components/QuickWhiteboardModal.jsx'
 import ClubCrest from './components/ClubCrest.jsx'
 import BackupControls from './components/BackupControls.jsx'
 import { seedIfNeeded } from './seedData.js'
-import { getOrganizacion, getPerfilActivo, setPerfilActivo, ROLES_SANITARIOS, isSeeded } from './db.js'
+import { getOrganizacion, getPerfilActivo, setPerfilActivo, isSeeded, esSanitario, setPerspectiva, rolLabel } from './db.js'
 import BienvenidaView from './components/BienvenidaView.jsx'
 import { BRAND } from './brand.js'
 import { NAV_GROUPS, ALL_SECTIONS, SUBSECCIONES, PADRE } from './navigation.js'
@@ -195,12 +195,22 @@ export default function App() {
         </nav>
 
         <div className="app-sidebar__footer">
-          {perfil.solo ? (
-            <button type="button" className="solo-badge" onClick={() => setTab('asistentes')} title="Llevas tú todo el cuerpo técnico; los demás departamentos son asistentes virtuales">
-              <span className="solo-badge__dot" /> Entrenador · cuerpo técnico virtual
-            </button>
-          ) : (
-            <ProfileSwitcher perfil={perfil} staff={org.staff} onChange={changePerfil} />
+          {!perfil.solo && <ProfileSwitcher perfil={perfil} staff={org.staff} onChange={changePerfil} />}
+          {perfil.roles.length > 1 && (
+            <label className="perspectiva" title="La perspectiva cambia lo que se prioriza (accesos, panel, asistente); los datos son los mismos">
+              <span className="solo-badge__dot" />
+              <span className="perspectiva__label">{perfil.solo ? 'Trabajo como' : 'Perspectiva'}</span>
+              <select
+                value={perfil.perspectiva}
+                onChange={(e) => {
+                  setPerspectiva(e.target.value)
+                  setPerfilVersion((v) => v + 1)
+                }}
+                aria-label="Perspectiva de trabajo"
+              >
+                {perfil.roles.map((r) => <option key={r} value={r}>{rolLabel(r)}</option>)}
+              </select>
+            </label>
           )}
           <div className="row" style={{ gap: 8 }}>
             <button type="button" className="btn btn-secondary btn-sm" style={{ flex: 1 }} onClick={() => setShowWhiteboard(true)}>
@@ -245,7 +255,7 @@ export default function App() {
           {tab === 'asistencia' && <AsistenciaView />}
           {tab === 'bienestar' && <BienestarView />}
           {tab === 'evaluaciones' && <EvaluacionesView />}
-          {tab === 'lesiones' && (ROLES_SANITARIOS.includes(perfil.rol) ? <InjuriesView /> : <RestrictedView onNavigate={setTab} />)}
+          {tab === 'lesiones' && (esSanitario(perfil) ? <InjuriesView /> : <RestrictedView onNavigate={setTab} />)}
           {tab === 'estadisticas' && <EstadisticasView />}
           {tab === 'analisis' && (
             <AnalisisView initialProyectoId={focusAnalisisProyectoId} onConsumeInitial={() => setFocusAnalisisProyectoId(null)} />

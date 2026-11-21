@@ -1046,6 +1046,8 @@ export const ROLES = [
   { id: 'porteros', label: 'Entrenador de porteros' },
   { id: 'metodologia', label: 'Metodología / cantera' },
   { id: 'director', label: 'Director deportivo' },
+  { id: 'scouting', label: 'Scouting' },
+  { id: 'coordinador', label: 'Coordinación' },
 ]
 
 // Roles que ven la información sanitaria completa (zona, tipo de lesión,
@@ -1112,14 +1114,50 @@ const PERFIL_KEY_ANTIGUA = 'banquillo:perfil'
 // Entrenador único (`modoTrabajo: 'solo'`): no hay perfiles que elegir, la
 // persona que usa la app lo es todo y ve todo; el resto de departamentos los
 // cubren los asistentes virtuales.
+// Un perfil = una persona con VARIAS funciones (`roles`) y la perspectiva
+// desde la que trabaja ahora (`perspectiva`). `rol` es su función principal:
+// firma lo que escribe. La perspectiva solo cambia lo que se prioriza en
+// pantalla (accesos, panel, asistente); nunca duplica datos.
+const PERSPECTIVA_KEY = 'nexo:perspectiva'
+
+function leerPerspectiva(roles) {
+  try {
+    const p = localStorage.getItem(PERSPECTIVA_KEY)
+    return p && roles.includes(p) ? p : roles[0]
+  } catch {
+    return roles[0]
+  }
+}
+
 export function getPerfilActivo() {
-  if (getOrganizacion().modoTrabajo === 'solo') return { rol: 'entrenador', staffId: null, solo: true }
+  const org = getOrganizacion()
+  if (org.modoTrabajo === 'solo') {
+    const roles = org.misRoles?.length ? org.misRoles : ROLES.map((r) => r.id)
+    return { rol: 'entrenador', roles, perspectiva: leerPerspectiva(roles), staffId: null, solo: true }
+  }
+  let base = { rol: 'entrenador', staffId: null }
   try {
     const raw = localStorage.getItem(PERFIL_KEY) ?? localStorage.getItem(PERFIL_KEY_ANTIGUA)
-    return raw ? JSON.parse(raw) : { rol: 'entrenador', staffId: null }
+    if (raw) base = JSON.parse(raw)
   } catch {
-    return { rol: 'entrenador', staffId: null }
+    // Perfil por defecto.
   }
+  const miembro = base.staffId ? org.staff.find((m) => m.id === base.staffId) : null
+  const roles = miembro?.roles?.length ? miembro.roles : [miembro?.rol || base.rol]
+  return { ...base, rol: miembro?.rol || base.rol, roles, perspectiva: leerPerspectiva(roles) }
+}
+
+export function setPerspectiva(id) {
+  try {
+    localStorage.setItem(PERSPECTIVA_KEY, id)
+  } catch {
+    // Sin almacenamiento: dura la sesión.
+  }
+}
+
+// Acceso a información sanitaria: basta con que UNA de sus funciones lo sea.
+export function esSanitario(perfil) {
+  return (perfil.roles || [perfil.rol]).some((r) => ROLES_SANITARIOS.includes(r))
 }
 
 export function setPerfilActivo(perfil) {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Activity, Lock } from 'lucide-react'
 import {
-  getPlayers, getInjuries, disponibilidadDe, setDisponibilidad, clearDisponibilidad, DISPONIBILIDAD_ESTADOS, ROLES_SANITARIOS,
+  getPlayers, getInjuries, disponibilidadDe, setDisponibilidad, clearDisponibilidad, DISPONIBILIDAD_ESTADOS, esSanitario,
 } from '../db.js'
 import PlayerAvatar from './PlayerAvatar.jsx'
 
@@ -25,7 +25,7 @@ export default function DisponibilidadPanel({ perfil, compact = false }) {
   const [draft, setDraft] = useState({ estado: 'disponible', restriccion: '' })
   const players = getPlayers()
   const injuries = getInjuries()
-  const sanitario = ROLES_SANITARIOS.includes(perfil.rol)
+  const sanitario = esSanitario(perfil)
 
   const rows = players.map((p) => ({ p, d: disponibilidadDe(p.id, injuries), lesion: injuries.find((i) => i.playerId === p.id && i.estado !== 'De alta') }))
   const conIncidencia = rows.filter((r) => r.d.estado !== 'disponible')

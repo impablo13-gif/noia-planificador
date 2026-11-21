@@ -5,7 +5,7 @@ import {
 } from 'lucide-react'
 import {
   getMatches, getOpponents, getPlayers, getPartidosNpa, getActividad, agendaClub, getMercadoJugadores, MERCADO_ESTADOS,
-  ROLES_SANITARIOS, rolLabel,
+  esSanitario, rolLabel,
 } from '../db.js'
 import { getEventsInRange } from '../eventsEngine.js'
 import { teamRiskPlayers } from '../bienestarStats.js'
@@ -26,13 +26,15 @@ const QUICK = {
   porteros: ['tareas', 'generador', 'pizarra', 'estadisticas', 'analisis', 'calendario'],
   metodologia: ['modelo', 'tareas', 'generador', 'mesociclos', 'playbook', 'pizarra'],
   director: ['plantilla', 'mercado', 'estadisticas', 'calendario', 'rivales', 'lesiones'],
+  scouting: ['mercado', 'rivales', 'plantilla', 'analisis', 'estadisticas', 'calendario'],
+  coordinador: ['informes', 'plantilla', 'movimientos', 'sesiones', 'contenidos', 'calendario'],
 }
 const SECTION_META = {
   calendario: ['Calendario', CalendarDays], pizarra: ['Pizarra táctica', Presentation], generador: ['Generador de tareas', Wand2],
   rivales: ['Rivales', ShieldHalf], estadisticas: ['Estadísticas', BarChart3], modelo: ['Modelo de juego', Compass],
   tareas: ['Tareas', Dumbbell], asistencia: ['Asistencia', ClipboardCheck], playbook: ['Playbook', LayoutGrid],
   analisis: ['Vídeo', Video], bienestar: ['Bienestar y carga', HeartPulse], lesiones: ['Lesiones', Bandage],
-  mesociclos: ['Mesociclos', LayoutGrid], evaluaciones: ['Evaluaciones físicas', Activity], plantilla: ['Plantilla', Users], mercado: ['Mercado', UserSearch],
+  mesociclos: ['Mesociclos', LayoutGrid], evaluaciones: ['Evaluaciones físicas', Activity], informes: ['Informes', BarChart3], movimientos: ['Movimientos', Users], sesiones: ['Sesiones', Dumbbell], contenidos: ['Control de contenidos', LayoutGrid], plantilla: ['Plantilla', Users], mercado: ['Mercado', UserSearch],
 }
 
 function saludo() {
@@ -68,7 +70,7 @@ function flagsPara(flags, sanitario) {
 export default function OperacionesView({ perfil, org, onNavigate, onGoToRival }) {
   const [agenda, setAgenda] = useState(() => agendaClub.get())
   const [nuevaTarea, setNuevaTarea] = useState('')
-  const sanitario = ROLES_SANITARIOS.includes(perfil.rol)
+  const sanitario = esSanitario(perfil)
   const staffMember = org.staff.find((s) => s.id === perfil.staffId)
 
   const data = useMemo(() => {
@@ -115,14 +117,14 @@ export default function OperacionesView({ perfil, org, onNavigate, onGoToRival }
     setNuevaTarea('')
   }
 
-  const quick = QUICK[perfil.rol] || QUICK.entrenador
+  const quick = QUICK[perfil.perspectiva] || QUICK[perfil.rol] || QUICK.entrenador
   const { nextMatch, rival, diasPartido, semana, proximoEntreno, riesgo, temporada } = data
 
   return (
     <div className="ops">
       <header className="ops-hero">
         <div>
-          <div className="ops-hero__eyebrow"><Gauge size={14} /> Centro de operaciones · {rolLabel(perfil.rol)}</div>
+          <div className="ops-hero__eyebrow"><Gauge size={14} /> Centro de operaciones · {rolLabel(perfil.perspectiva || perfil.rol)}{perfil.solo ? ' · entrenador único' : ''}</div>
           <h1 className="ops-hero__title">{saludo()}{staffMember?.nombre ? `, ${staffMember.nombre.split(' ')[0]}` : ''}</h1>
           <p className="ops-hero__date">{formatDateLong(new Date())}</p>
         </div>
@@ -227,7 +229,7 @@ export default function OperacionesView({ perfil, org, onNavigate, onGoToRival }
 
           <DisponibilidadPanel perfil={perfil} compact />
 
-          {perfil.rol === 'director' && (
+          {(perfil.perspectiva === 'director' || perfil.perspectiva === 'scouting' || perfil.perspectiva === 'coordinador') && (
             <div className="ops-card">
               <div className="ops-card__head">
                 <div className="ops-card__title"><Users size={16} /> Plantilla y mercado</div>

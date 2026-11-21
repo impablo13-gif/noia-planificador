@@ -220,6 +220,30 @@ export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
           ))}
         </div>
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => { const arr = draft.equiposClub?.length ? draft.equiposClub : EQUIPOS_CLUB_POR_DEFECTO; patch({ equiposClub: [...arr, { id: `eq${Date.now()}`, nombre: 'Nuevo equipo', relacion: 'inferior' }] }) }}><Plus size={13} /> Añadir equipo</button>
+        {draft.modoTrabajo === 'solo' && (
+          <>
+            <h4 className="group-title">Mis funciones</h4>
+            <p className="section-hint">Las funciones que asumes tú. Cada una es una perspectiva de trabajo (accesos, panel y asistente adaptados) sobre los mismos datos; se cambia en la barra lateral.</p>
+            <div className="chip-group">
+              {ROLES.map((r) => {
+                const mis = draft.misRoles?.length ? draft.misRoles : ROLES.map((x) => x.id)
+                const on = mis.includes(r.id)
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    className={`chip${on ? ' is-active' : ''}`}
+                    aria-pressed={on}
+                    disabled={on && mis.length === 1}
+                    onClick={() => patch({ misRoles: on ? mis.filter((x) => x !== r.id) : [...mis, r.id] })}
+                  >
+                    {r.label}
+                  </button>
+                )
+              })}
+            </div>
+          </>
+        )}
         <p className="section-hint">Qué cubre cada persona o asistente, y cómo trabaja cada asistente, se ajusta en Cuerpo técnico virtual → Personalizar.</p>
       </section>
 
@@ -249,6 +273,26 @@ export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
               <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label={`Quitar a ${m.nombre || 'este integrante'}`} onClick={() => window.confirm(`¿Quitar a ${m.nombre || 'este integrante'} del cuerpo técnico?`) && refreshStaff(removeStaffMember(m.id))}>
                 <Trash2 size={14} />
               </button>
+              <div className="staff-row__roles">
+                <span className="muted">También:</span>
+                {ROLES.filter((r) => r.id !== m.rol).map((r) => {
+                  const extra = (m.roles || []).includes(r.id)
+                  return (
+                    <button
+                      key={r.id}
+                      type="button"
+                      className={`chip chip--xs${extra ? ' is-active' : ''}`}
+                      aria-pressed={extra}
+                      onClick={() => {
+                        const base = (m.roles?.length ? m.roles : [m.rol]).filter((x) => x !== r.id)
+                        refreshStaff(updateStaffMember(m.id, { roles: extra ? base : [...new Set([m.rol, ...base, r.id])] }))
+                      }}
+                    >
+                      {r.label}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
           ))}
         </div>

@@ -27,3 +27,9 @@ test('visibilidad de observaciones por perfil', () => {
   assert.equal(puedeVer({ visibilidad: 'sanitaria' }, { rol: 'fisio' }, sanit), true)
   assert.equal(puedeVer({ visibilidad: 'cuerpo_tecnico' }, { rol: 'director' }, sanit), true)
 })
+
+test('visibilidad sanitaria con varias funciones: basta con una sanitaria', () => {
+  const sanit = ['fisio', 'fisico', 'entrenador']
+  assert.equal(puedeVer({ visibilidad: 'sanitaria' }, { rol: 'analista', roles: ['analista', 'fisio'] }, sanit), true)
+  assert.equal(puedeVer({ visibilidad: 'sanitaria' }, { rol: 'analista', roles: ['analista', 'scouting'] }, sanit), false)
+})

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Activity, ClipboardCheck, Trophy, HeartPulse, Target, MessageSquare, Lock, Trash2, Plus, Bandage } from 'lucide-react'
 import {
   getPartidosNpa, getAsistencia, getInjuries, getOrganizacion, getPerfilActivo, disponibilidadDe, ROLES_SANITARIOS, rolLabel,
-  ASISTENCIA_ESTADOS, addPlayerObjetivo, updatePlayerObjetivo, removePlayerObjetivo, addPlayerObservacion, removePlayerObservacion,
+  ASISTENCIA_ESTADOS, esSanitario, addPlayerObjetivo, updatePlayerObjetivo, removePlayerObjetivo, addPlayerObservacion, removePlayerObservacion,
 } from '../db.js'
 import { computePlayerStats } from '../statsEngine.js'
 import { playerBienestarHistory, wellnessScore } from '../bienestarStats.js'
@@ -47,7 +47,7 @@ function Sparkbars({ values }) {
 // venga, sin duplicar datos (todo se calcula de las fuentes originales).
 export function PlayerResumenPanel({ player, onGoTab }) {
   const perfil = getPerfilActivo()
-  const sanitario = ROLES_SANITARIOS.includes(perfil.rol)
+  const sanitario = esSanitario(perfil)
   const data = useMemo(() => {
     const injuries = getInjuries()
     const npa = computePlayerStats(getPartidosNpa(), player.nombre)
