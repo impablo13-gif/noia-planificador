@@ -48,6 +48,7 @@ const KEYS = {
   avisosOcultos: 'noia-plan:avisosOcultos',
   memoria: 'noia-plan:memoria',
   automatizaciones: 'noia-plan:automatizaciones',
+  analisisAtalaya: 'noia-plan:analisisAtalaya',
 }
 
 function readJSON(key, fallback) {
@@ -1252,7 +1253,7 @@ const AREA_POR_CLAVE = {
   organizacion: 'Organización', disponibilidad: 'Disponibilidad', pizarraAcciones: 'Pizarra táctica',
   trainingOverrides: 'Entrenamientos', preseasonTrainings: 'Entrenamientos', trainingRule: 'Entrenamientos',
   agendaClub: 'Agenda del club', agendaPersonal: 'Recordatorios', generadorFavoritos: 'Generador de tareas',
-  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente', automatizaciones: 'Automatizaciones',
+  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente', automatizaciones: 'Automatizaciones', analisisAtalaya: 'Análisis de Atalaya',
 }
 
 function registrarActividad(storageKey) {
@@ -1587,4 +1588,22 @@ export function getAutomatizaciones() {
 export function saveAutomatizaciones(datos) {
   writeJSON(KEYS.automatizaciones, datos)
   return datos
+}
+
+// ---------- Análisis importados de Atalaya (solo el resumen) ----------
+
+export function getAnalisisAtalaya() {
+  return readJSON(KEYS.analisisAtalaya, [])
+}
+
+export function addAnalisisAtalaya(resumen) {
+  const next = [{ ...resumen, id: uid(), importado: new Date().toISOString() }, ...getAnalisisAtalaya()]
+  writeJSON(KEYS.analisisAtalaya, next)
+  return next
+}
+
+export function removeAnalisisAtalaya(id) {
+  const next = getAnalisisAtalaya().filter((a) => a.id !== id)
+  writeJSON(KEYS.analisisAtalaya, next)
+  return next
 }

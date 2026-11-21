@@ -962,3 +962,5 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .notif__item--media { border-left-color: var(--warn-600); }
 .notif__panel { position: fixed; left: 268px; bottom: 70px; }
 @media (max-width: 880px) { .notif__panel { left: 12px; right: 12px; bottom: auto; top: 120px; width: auto; } }
+.atalaya-import { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; padding: 8px; border-radius: 10px; background: var(--gray-50); }
+.atalaya-import label.btn { align-self: flex-start; cursor: pointer; }

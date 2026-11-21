@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Wrench, Telescope, Timer, Presentation, Wand2, Sparkles, AlarmClock, ExternalLink, Pencil, Plus, Trash2, Link2, Check, X } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
-import { updateOrganizacion, uid } from '../db.js'
+import { updateOrganizacion, uid, getAnalisisAtalaya, addAnalisisAtalaya, removeAnalisisAtalaya, getPlayers } from '../db.js'
+import { esAnalisisAtalaya, resumirAnalisis } from '../atalayaImport.js'
 
 // Herramientas externas verificadas en el equipo de trabajo (no inventadas):
 //  - Atalaya V2: app local en Documents\atalaya-v2. Su lanzador
@@ -19,7 +20,7 @@ const EXTERNAS = [
     descripcion: 'Análisis de vídeo post-partido: etiquetado con paneles, telestración, listas de jugadas y exportación de clips.',
     defaultUrl: 'http://localhost:5186/',
     nota: 'App local. Si no abre, arráncala con «Iniciar Atalaya.vbs» en Documentos\\atalaya-v2.',
-    integracion: 'Importa los partidos exportados desde Quinteto/NPA Stats. Con esta app no comparte datos directamente: cada app guarda lo suyo en su navegador.',
+    integracion: 'Integración real: importa aquí la copia de un análisis («longonoia-proyecto») y sus jugadas por jugador aparecen en la ficha de cada uno. El vídeo sigue en Atalaya.',
     local: true,
   },
   {
@@ -74,6 +75,45 @@ function UrlEditor({ value, onSave, onCancel }) {
   )
 }
 
+// Importar el resumen de un análisis de Atalaya (copia «longonoia-proyecto»).
+function ImportarAtalaya() {
+  const [lista, setLista] = useState(getAnalisisAtalaya)
+  const [msg, setMsg] = useState('')
+  async function importar(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    try {
+      const json = JSON.parse(await file.text())
+      if (!esAnalisisAtalaya(json)) throw new Error('No es una copia de un análisis de Atalaya (en Atalaya: «Copias» → «Descargar copia (.json)»).')
+      const r = resumirAnalisis(json, getPlayers())
+      setLista(addAnalisisAtalaya(r))
+      setMsg(`«${r.nombre}»: ${r.jugadas} jugadas, ${Object.keys(r.porJugador).length} jugadores emparejados${r.sinEmparejar.length ? `; sin emparejar: ${r.sinEmparejar.join(', ')}` : ''}.`)
+    } catch (err) {
+      setMsg(err.message || String(err))
+    }
+  }
+  return (
+    <div className="atalaya-import">
+      <label className="btn btn-secondary btn-sm">
+        Importar análisis (.json)
+        <input type="file" accept="application/json,.json" onChange={importar} style={{ display: 'none' }} />
+      </label>
+      {msg && <p className="section-hint" style={{ margin: 0 }}>{msg}</p>}
+      {lista.length > 0 && (
+        <ul className="pf-list">
+          {lista.slice(0, 4).map((a) => (
+            <li key={a.id} className="row spread">
+              <span>{a.nombre} <span className="muted">· {a.jugadas} jugadas</span></span>
+              <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label={`Quitar ${a.nombre}`} onClick={() => window.confirm(`¿Quitar el resumen de «${a.nombre}»? El análisis sigue intacto en Atalaya.`) && setLista(removeAnalisisAtalaya(a.id))}><Trash2 size={12} /></button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 function ExternalCard({ tool, url, onSaveUrl }) {
   const [editing, setEditing] = useState(false)
   const status = useLocalStatus(url, !!tool.local)
@@ -93,6 +133,7 @@ function ExternalCard({ tool, url, onSaveUrl }) {
         <p className="tool-card__desc">{tool.descripcion}</p>
         <p className="tool-card__integration"><Link2 size={12} /> {tool.integracion}</p>
         <p className="tool-card__note">{tool.nota}</p>
+        {tool.id === 'atalaya' && <ImportarAtalaya />}
         {editing ? (
           <UrlEditor value={url} onCancel={() => setEditing(false)} onSave={(v) => { onSaveUrl(v); setEditing(false) }} />
         ) : (

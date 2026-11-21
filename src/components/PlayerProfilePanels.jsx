@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Activity, ClipboardCheck, Trophy, HeartPulse, Target, MessageSquare, Lock, Trash2, Plus, Bandage } from 'lucide-react'
 import {
-  getPartidosNpa, getAsistencia, getInjuries, getOrganizacion, getPerfilActivo, disponibilidadDe, ROLES_SANITARIOS, rolLabel,
+  getPartidosNpa, getAsistencia, getInjuries, getAnalisisAtalaya, getOrganizacion, getPerfilActivo, disponibilidadDe, ROLES_SANITARIOS, rolLabel,
   ASISTENCIA_ESTADOS, esSanitario, addPlayerObjetivo, updatePlayerObjetivo, removePlayerObjetivo, addPlayerObservacion, removePlayerObservacion,
 } from '../db.js'
 import { computePlayerStats } from '../statsEngine.js'
@@ -41,6 +41,29 @@ function Sparkbars({ values }) {
         <span key={i} title={v.toFixed(1)} style={{ height: `${Math.max(8, (v / 5) * 100)}%`, background: v <= 2.5 ? 'var(--danger-600)' : v < 3.5 ? 'var(--warn-600)' : 'var(--success-600)' }} />
       ))}
     </div>
+  )
+}
+
+// Jugadas del jugador en los análisis de vídeo importados de Atalaya.
+function VideoAtalaya({ playerId }) {
+  const analisis = getAnalisisAtalaya().filter((a) => a.porJugador?.[playerId])
+  if (analisis.length === 0) return null
+  const suma = {}
+  analisis.forEach((a) => Object.entries(a.porJugador[playerId]).forEach(([k, n]) => { suma[k] = (suma[k] || 0) + n }))
+  const max = Math.max(1, ...Object.values(suma))
+  return (
+    <section className="pf-block">
+      <div className="pf-block__title">Vídeo (Atalaya) <span className="muted">· {analisis.length} análisis: {analisis.slice(0, 3).map((a) => a.nombre).join(', ')}{analisis.length > 3 ? '…' : ''}</span></div>
+      <div className="mini-bars">
+        {Object.entries(suma).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => (
+          <div key={k} className="mini-bars__row" style={{ gridTemplateColumns: '150px 1fr 32px' }}>
+            <span>{k}</span>
+            <span className="mini-bars__track"><span style={{ width: `${(n / max) * 100}%` }} /></span>
+            <strong>{n}</strong>
+          </div>
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -106,6 +129,8 @@ export function PlayerResumenPanel({ player, onGoTab }) {
           </ul>
         )}
       </section>
+
+      <VideoAtalaya playerId={player.id} />
 
       <div className="pf-two">
         <section className="pf-block">
