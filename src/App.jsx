@@ -40,6 +40,10 @@ import CronometroView from './components/CronometroView.jsx'
 import MovimientosView from './components/MovimientosView.jsx'
 import InformeView from './components/InformeView.jsx'
 import PlantillaCentroView from './components/PlantillaCentroView.jsx'
+import PlanRealView from './components/PlanRealView.jsx'
+import RelacionesView from './components/RelacionesView.jsx'
+import MemoriaView from './components/MemoriaView.jsx'
+import ComparadorView from './components/ComparadorView.jsx'
 import InformesConstructorView from './components/InformesConstructorView.jsx'
 import DocumentosView from './components/DocumentosView.jsx'
 import ImportarDocumentacionView from './components/ImportarDocumentacionView.jsx'
@@ -299,6 +303,10 @@ export default function App() {
           {tab === 'asistentes' && <AsistentesView org={org} onNavigate={setTab} onOrgChange={setOrg} />}
           {tab === 'informes' && <InformesConstructorView />}
           {tab === 'informes-periodo' && <InformeView org={org} />}
+          {tab === 'relaciones' && <RelacionesView />}
+          {tab === 'memoria' && <MemoriaView />}
+          {tab === 'comparar' && <ComparadorView />}
+          {tab === 'plan-real' && <PlanRealView onNavigate={setTab} />}
           {tab === 'automatizaciones' && <AutomatizacionesView />}
           {tab === 'proyectos' && <ProyectosView />}
           {tab === 'jornada' && <JornadaView org={org} onOrgChange={setOrg} />}

@@ -1100,3 +1100,49 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .imp-archivo { display: inline-flex; gap: 8px; align-items: flex-start; font-size: 12.5px; max-width: 320px; word-break: break-word; }
 .imp-archivo svg { flex: none; margin-top: 2px; color: var(--accent-600, var(--accent-500)); }
 .spin { animation: spin 0.8s linear infinite; }
+
+/* ---------- Sugerencias opcionales ---------- */
+.sug { background: color-mix(in srgb, var(--accent-500) 5%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent-500) 22%, var(--hairline)); border-radius: 12px; padding: 8px 10px; margin-bottom: 12px; }
+.sug__head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; }
+.sug__head > span { display: inline-flex; gap: 6px; align-items: center; }
+.sug ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.sug__item { display: flex; gap: 8px; align-items: center; font-size: 13px; padding: 5px 6px; border-radius: 8px; background: var(--surface); border-left: 3px solid var(--accent-500); }
+.sug__item--media { border-left-color: var(--warn-600); }
+.sug__texto { flex: 1; min-width: 0; }
+.sug-off { font-size: 12px; margin: 0 0 10px; }
+/* ---------- Plan vs hecho ---------- */
+.pr-semanas { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 12px; }
+.pr-semana { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.pr-semana header strong { display: inline-flex; gap: 6px; align-items: center; }
+.pr-sesiones { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.pr-sesiones li { display: grid; grid-template-columns: 150px 90px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 12.5px; }
+.pr-sesiones li > .muted { grid-column: 3 / 5; }
+.pr-titulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.pr-estado { display: inline-flex; gap: 4px; align-items: center; font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px; }
+.pr-estado--ok { color: var(--success-600); background: var(--success-100); }
+.pr-estado--aviso { color: var(--warn-600); background: var(--warn-100); }
+.pr-estado--neutro { color: var(--ink-500); background: var(--gray-100); }
+.pr-desvio { font-size: 11.5px; font-weight: 600; }
+.pr-desvio--alto { color: var(--danger-600); }
+.pr-desvio--bajo { color: var(--blue-600, var(--accent-600)); }
+.pr-conts { display: flex; flex-direction: column; gap: 4px; }
+.pr-cont { display: grid; grid-template-columns: 150px minmax(0, 1fr) 64px; gap: 8px; align-items: center; font-size: 12px; }
+.pr-cont__barras { position: relative; height: 12px; }
+.pr-cont__plan, .pr-cont__hecho { position: absolute; left: 0; height: 100%; border-radius: 999px; }
+.pr-cont__plan { background: var(--gray-200); top: 0; }
+.pr-cont__hecho { top: 3px; height: 6px; }
+/* ---------- Memoria ---------- */
+.mem-tramo { display: grid; grid-template-columns: 90px minmax(0, 1fr) 44px; gap: 8px; align-items: center; font-size: 12.5px; padding: 2px 0; }
+.mem-tramo__barras { display: flex; height: 10px; }
+.mem-gf { background: var(--success-600); border-radius: 999px 0 0 999px; margin-left: auto; }
+.mem-gc { background: var(--danger-600); border-radius: 0 999px 999px 0; margin-right: auto; }
+.mem-tramo__barras { justify-content: center; }
+/* ---------- Comparador ---------- */
+.cmp-chip { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--c); border-radius: 999px; padding: 3px 4px 3px 10px; font-size: 13px; font-weight: 600; }
+.cmp-chip button { border: none; background: transparent; cursor: pointer; color: var(--ink-500); display: inline-flex; }
+.cmp-head { display: inline-flex; gap: 8px; align-items: center; text-align: left; font-weight: 400; }
+.cmp-tabla td:first-child { color: var(--ink-700); }
+.cmp-val { position: relative; display: inline-block; min-width: 90px; padding: 2px 4px; }
+.cmp-bar { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 999px; opacity: .7; }
+.cmp-mejor { background: color-mix(in srgb, var(--success-600) 12%, transparent) !important; font-weight: 700; color: var(--success-600); }
+@media (max-width: 900px) { .pr-semanas { grid-template-columns: 1fr; } .pr-sesiones li { grid-template-columns: 1fr 1fr; } .pr-sesiones li > .muted { grid-column: 1 / 3; } }
