@@ -55,8 +55,22 @@ function readJSON(key, fallback) {
   }
 }
 
+let avisoLlenoMostrado = false
+
+// AUD-007: si el almacenamiento del navegador está lleno, el guardado ya no
+// falla en silencio: se avisa (una vez por sesión) y se relanza el error para
+// que nadie dé por guardado lo que no lo está.
 function writeJSON(key, value) {
-  localStorage.setItem(key, JSON.stringify(value))
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch (e) {
+    const lleno = e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014)
+    if (lleno && !avisoLlenoMostrado && typeof window !== 'undefined') {
+      avisoLlenoMostrado = true
+      window.alert('No se ha podido guardar: el almacenamiento de este navegador está lleno. Haz una copia de seguridad (barra lateral) y libera espacio borrando archivos grandes que ya no necesites.')
+    }
+    throw e
+  }
   if (key !== KEYS.actividad) registrarActividad(key)
 }
 
@@ -235,9 +249,50 @@ export function updatePlayer(id, patch) {
   return next
 }
 
+// AUD-006: al borrar un jugador se limpian también sus datos en el resto de
+// almacenes (asistencia, bienestar, lesiones, disponibilidad, convocatorias,
+// movimientos, alias) y sus archivos. Las estadísticas de partidos importados
+// se conservan: son el acta histórica del partido y van por nombre.
 export function removePlayer(id) {
+  const player = getPlayers().find((p) => p.id === id)
   const next = getPlayers().filter((p) => p.id !== id)
   savePlayers(next)
+
+  const asistencia = getAsistencia()
+  let cambio = false
+  Object.values(asistencia).forEach((dia) => {
+    if (dia?.estados && id in dia.estados) {
+      delete dia.estados[id]
+      cambio = true
+    }
+  })
+  if (cambio) writeJSON(KEYS.asistencia, asistencia)
+
+  const bienestar = readJSON(KEYS.bienestar, [])
+  if (bienestar.some((e) => e.playerId === id)) writeJSON(KEYS.bienestar, bienestar.filter((e) => e.playerId !== id))
+  const injuries = readJSON(KEYS.injuries, [])
+  if (injuries.some((i) => i.playerId === id)) writeJSON(KEYS.injuries, injuries.filter((i) => i.playerId !== id))
+  const disp = readJSON(KEYS.disponibilidad, {})
+  if (id in disp) {
+    delete disp[id]
+    writeJSON(KEYS.disponibilidad, disp)
+  }
+  const movs = readJSON(KEYS.movimientos, [])
+  if (movs.some((m) => m.playerId === id)) writeJSON(KEYS.movimientos, movs.filter((m) => m.playerId !== id))
+  const matches = readJSON(KEYS.matches, [])
+  if (matches.some((m) => m.convocatoria?.jugadores?.includes(id))) {
+    writeJSON(KEYS.matches, matches.map((m) => (m.convocatoria?.jugadores?.includes(id)
+      ? { ...m, convocatoria: { ...m.convocatoria, jugadores: m.convocatoria.jugadores.filter((x) => x !== id), inicial: (m.convocatoria.inicial || []).filter((x) => x !== id) } }
+      : m)))
+  }
+  ;[KEYS.npaPlayerAliases, KEYS.bienestarAliases].forEach((k) => {
+    const alias = readJSON(k, {})
+    const limpio = Object.fromEntries(Object.entries(alias).filter(([, v]) => v !== id))
+    if (Object.keys(limpio).length !== Object.keys(alias).length) writeJSON(k, limpio)
+  })
+  ;[player?.fotoFileId, player?.fichaFederativaFileId].filter(Boolean).forEach((fileId) => {
+    deleteFile(fileId).catch(() => {})
+  })
   return next
 }
 
