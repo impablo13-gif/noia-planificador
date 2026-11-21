@@ -214,7 +214,7 @@ function reglasPorteros(s, u) {
   }
   const sinObjetivos = porteros.filter((p) => !(p.objetivos || []).some((o) => o.estado === 'en_curso'))
   if (sinObjetivos.length > 0) {
-    out.push({ nivel: 'info', titulo: `${plural(sinObjetivos.length, 'portero')} sin objetivo individual en curso`, detalle: sinObjetivos.map((p) => p.nombre).join(', '), consejo: 'Un objetivo técnico concreto por portero (blocaje, juego de pies, 1x1) da sentido al trabajo específico.', accion: { section: 'plantilla', label: 'Ficha del jugador' } })
+    out.push({ nivel: 'info', titulo: `${plural(sinObjetivos.length, 'portero')} sin objetivo individual en curso`, detalle: sinObjetivos.map((p) => p.nombre).join(', '), consejo: 'Un objetivo técnico concreto por portero (blocaje, juego de pies, 1x1) da sentido al trabajo específico.', accion: { section: 'porteros', label: 'Porteros' } })
   }
   return out
 }

@@ -1,6 +1,6 @@
 import {
   CalendarDays, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
-  FolderKanban, Dumbbell, UserSearch, Gauge, Wrench, Settings, Wand2, Presentation, Timer, Bot, Trophy, NotebookPen, PieChart, ArrowLeftRight, FileBarChart, FolderOpen,
+  FolderKanban, Dumbbell, UserSearch, Gauge, Wrench, Settings, Wand2, Presentation, Timer, Bot, Trophy, NotebookPen, PieChart, ArrowLeftRight, FileBarChart, FolderOpen, Hand,
 } from 'lucide-react'
 
 // Menú lateral corto, agrupado por áreas. Las funciones de apoyo no ocupan
@@ -64,6 +64,7 @@ export const SUBSECCIONES = {
   plantilla: [
     { id: 'plantilla', label: 'Plantilla', icon: Users },
     { id: 'movimientos', label: 'Movimientos entre equipos', icon: ArrowLeftRight },
+    { id: 'porteros', label: 'Porteros', icon: Hand },
   ],
   tareas: [
     { id: 'tareas', label: 'Biblioteca de tareas', icon: Dumbbell },

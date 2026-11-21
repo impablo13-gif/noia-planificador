@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Wand2, Copy, Check, Star, Trash2, FolderOpen, Plus, RotateCcw, FileText } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
 import { PreguntarAqui } from './IaComponents.jsx'
@@ -31,7 +31,25 @@ function Field({ label, children, wide }) {
 // archivos, por ejemplo Claude con el disco conectado). No llama a ningún
 // modelo: no hay servicios de pago ni nada que simule un análisis.
 export default function GeneradorTareasView({ org, onOrgChange }) {
-  const [config, setConfig] = useState(VACIO)
+  // Otras pantallas (p. ej. Porteros) pueden abrir el generador con una
+  // configuración de partida.
+  const [config, setConfig] = useState(() => {
+    try {
+      // Se lee aquí y se borra tras montar (useEffect): en modo estricto
+      // React ejecuta este inicializador dos veces.
+      const preset = JSON.parse(sessionStorage.getItem('nexo:generador-preset') || 'null')
+      return preset ? { ...VACIO, ...preset } : VACIO
+    } catch {
+      return VACIO
+    }
+  })
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem('nexo:generador-preset')
+    } catch {
+      // Sin almacenamiento no hay nada que limpiar.
+    }
+  }, [])
   const [favoritos, setFavoritos] = useState(getGeneradorFavoritos)
   const [library, setLibrary] = useState(() => org.biblioteca || BIBLIOTECA_POR_DEFECTO)
   const [editedPrompt, setEditedPrompt] = useState(null)
