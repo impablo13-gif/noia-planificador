@@ -875,3 +875,14 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .nota--decision { border-left: 3px solid var(--accent-600); }
 .nota .is-fav { color: var(--gold-600); }
 @media (max-width: 1100px) { .minexo__grid { grid-template-columns: 1fr; } }
+
+/* ---------- Panel configurable ---------- */
+.panel-tools { display: flex; justify-content: flex-end; margin: -6px 0 -6px; }
+.panel-editor ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 4px 16px; }
+.panel-editor li { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; border-radius: 8px; background: var(--gray-50); font-size: 13.5px; }
+.panel-editor li.is-hidden { color: var(--ink-500); }
+.panel-editor label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.panel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.panel-block--full { grid-column: 1 / -1; }
+.panel-block > .ops-card, .panel-block > section { height: 100%; }
+@media (max-width: 1100px) { .panel-grid { grid-template-columns: 1fr; } }

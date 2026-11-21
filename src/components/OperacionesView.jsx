@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import {
   Gauge, CalendarDays, Trophy, HeartPulse, ListTodo, History, ArrowRight, House, Plane, HelpCircle, Dumbbell, BarChart3,
-  Video, ShieldHalf, Presentation, Wand2, Users, UserSearch, Bandage, ClipboardCheck, Compass, LayoutGrid, Activity,
+  Video, ShieldHalf, Presentation, Wand2, Users, UserSearch, Bandage, ClipboardCheck, Compass, LayoutGrid, Activity, SlidersHorizontal,
 } from 'lucide-react'
 import {
   getMatches, getOpponents, getPlayers, getPartidosNpa, getActividad, agendaClub, getMercadoJugadores, MERCADO_ESTADOS,
@@ -12,6 +12,7 @@ import { teamRiskPlayers } from '../bienestarStats.js'
 import { summarize } from '../statsEngine.js'
 import { toISODate, parseISODate, addDays, formatDateLong } from '../dateUtils.js'
 import DisponibilidadPanel from './DisponibilidadPanel.jsx'
+import { getUiPrefs, setUiPrefs, bloquesPanel } from '../uiPrefs.js'
 import { AvisoItem, ICONOS_ASISTENTE } from './AsistentesView.jsx'
 import { calcularAvisos, rutinaDelDia, ASISTENTES } from '../asistentesEngine.js'
 import { buildSnapshot } from '../asistentesData.js'
@@ -67,7 +68,37 @@ function flagsPara(flags, sanitario) {
   return flags.map((f) => (f.startsWith('Lesión activa') ? 'Baja médica' : f.startsWith('Dolor en') ? 'Molestia reportada' : f))
 }
 
+// Bloques del panel. Cada perspectiva tiene su orden y visibilidad por
+// defecto; el usuario puede cambiarlos y se guardan por perspectiva.
+const CATALOGO_BLOQUES = [
+  { id: 'kpis', label: 'Indicadores (partido, entreno, bienestar, temporada)' },
+  { id: 'virtual', label: 'Cuerpo técnico virtual' },
+  { id: 'semana', label: 'Próximos 7 días' },
+  { id: 'vigilar', label: 'A vigilar (bienestar)' },
+  { id: 'disponibilidad', label: 'Disponibilidad' },
+  { id: 'pendientes', label: 'Pendientes del cuerpo técnico' },
+  { id: 'actividad', label: 'Actividad reciente' },
+  { id: 'plantilla', label: 'Plantilla y mercado' },
+]
+const ANCHO_COMPLETO = new Set(['kpis', 'virtual'])
+const ORDEN_PERSPECTIVA = {
+  fisico: ['kpis', 'disponibilidad', 'vigilar', 'virtual', 'semana', 'pendientes', 'actividad', 'plantilla'],
+  fisio: ['kpis', 'disponibilidad', 'vigilar', 'virtual', 'semana', 'pendientes', 'actividad', 'plantilla'],
+  analista: ['kpis', 'semana', 'virtual', 'actividad', 'pendientes', 'vigilar', 'disponibilidad', 'plantilla'],
+  director: ['kpis', 'plantilla', 'virtual', 'disponibilidad', 'semana', 'actividad', 'pendientes', 'vigilar'],
+  scouting: ['kpis', 'plantilla', 'semana', 'virtual', 'disponibilidad', 'actividad', 'pendientes', 'vigilar'],
+  coordinador: ['kpis', 'plantilla', 'virtual', 'actividad', 'semana', 'pendientes', 'disponibilidad', 'vigilar'],
+}
+const CON_PLANTILLA = new Set(['director', 'scouting', 'coordinador'])
+
+function catalogoPara(perspectiva) {
+  const orden = ORDEN_PERSPECTIVA[perspectiva] || CATALOGO_BLOQUES.map((b) => b.id)
+  return orden.map((id) => ({ ...CATALOGO_BLOQUES.find((b) => b.id === id), porDefecto: id !== 'plantilla' || CON_PLANTILLA.has(perspectiva) }))
+}
+
 export default function OperacionesView({ perfil, org, onNavigate, onGoToRival }) {
+  const [ui, setUi] = useState(getUiPrefs)
+  const [editando, setEditando] = useState(false)
   const [agenda, setAgenda] = useState(() => agendaClub.get())
   const [nuevaTarea, setNuevaTarea] = useState('')
   const sanitario = esSanitario(perfil)
@@ -118,29 +149,25 @@ export default function OperacionesView({ perfil, org, onNavigate, onGoToRival }
   }
 
   const quick = QUICK[perfil.perspectiva] || QUICK[perfil.rol] || QUICK.entrenador
+  const perspectiva = perfil.perspectiva || perfil.rol
+  const bloques = bloquesPanel(catalogoPara(perspectiva), ui.paneles?.[perspectiva])
+
+  function guardarBloques(lista) {
+    const paneles = { ...(getUiPrefs().paneles || {}) }
+    if (lista) paneles[perspectiva] = lista
+    else delete paneles[perspectiva]
+    setUi(setUiPrefs({ paneles }))
+  }
+
+  function moverBloque(i, dir) {
+    const lista = [...bloques]
+    ;[lista[i], lista[i + dir]] = [lista[i + dir], lista[i]]
+    guardarBloques(lista)
+  }
   const { nextMatch, rival, diasPartido, semana, proximoEntreno, riesgo, temporada } = data
 
-  return (
-    <div className="ops">
-      <header className="ops-hero">
-        <div>
-          <div className="ops-hero__eyebrow"><Gauge size={14} /> Centro de operaciones · {rolLabel(perfil.perspectiva || perfil.rol)}{perfil.solo ? ' · entrenador único' : ''}</div>
-          <h1 className="ops-hero__title">{saludo()}{staffMember?.nombre ? `, ${staffMember.nombre.split(' ')[0]}` : ''}</h1>
-          <p className="ops-hero__date">{formatDateLong(new Date())}</p>
-        </div>
-        <div className="quick-actions">
-          {quick.map((id) => {
-            const [label, Icon] = SECTION_META[id]
-            return (
-              <button key={id} type="button" className="quick-action" onClick={() => onNavigate(id)}>
-                <Icon size={16} />
-                {label}
-              </button>
-            )
-          })}
-        </div>
-      </header>
-
+  const render = {
+    kpis: (
       <section className="kpi-row" aria-label="Indicadores">
         <button type="button" className="kpi kpi--accent" onClick={() => onNavigate(nextMatch ? 'jornada' : 'calendario')}>
           <span className="kpi__label"><Trophy size={14} /> Próximo partido</span>
@@ -181,8 +208,9 @@ export default function OperacionesView({ perfil, org, onNavigate, onGoToRival }
           )}
         </button>
       </section>
+    ),
+    virtual: virtual.avisos.length > 0 || virtual.rutina.length > 0 ? (
 
-      {(virtual.avisos.length > 0 || virtual.rutina.length > 0) && (
         <section className="ops-card ops-card--virtual">
           <div className="ops-card__head">
             <div className="ops-card__title"><Gauge size={16} /> Tu cuerpo técnico virtual</div>
@@ -203,10 +231,9 @@ export default function OperacionesView({ perfil, org, onNavigate, onGoToRival }
           </ul>
           {virtual.avisos.length > 5 && <p className="muted" style={{ fontSize: 12.5 }}>Y {virtual.avisos.length - 5} avisos más.</p>}
         </section>
-      )}
-
-      <div className="ops-grid">
-        <div className="ops-col">
+      
+    ) : null,
+    semana: (
           <div className="ops-card">
             <div className="ops-card__head">
               <div className="ops-card__title"><CalendarDays size={16} /> Próximos 7 días</div>
@@ -226,11 +253,10 @@ export default function OperacionesView({ perfil, org, onNavigate, onGoToRival }
               ))}
             </ol>
           </div>
-
-          <DisponibilidadPanel perfil={perfil} compact />
-
-          {(perfil.perspectiva === 'director' || perfil.perspectiva === 'scouting' || perfil.perspectiva === 'coordinador') && (
-            <div className="ops-card">
+    ),
+    disponibilidad: <DisponibilidadPanel perfil={perfil} compact />,
+    plantilla: (
+<div className="ops-card">
               <div className="ops-card__head">
                 <div className="ops-card__title"><Users size={16} /> Plantilla y mercado</div>
               </div>
@@ -251,11 +277,10 @@ export default function OperacionesView({ perfil, org, onNavigate, onGoToRival }
                 </div>
               )}
             </div>
-          )}
-        </div>
-
-        <div className="ops-col">
-          <div className="ops-card">
+          
+    ),
+    vigilar: (
+<div className="ops-card">
             <div className="ops-card__head">
               <div className="ops-card__title"><HeartPulse size={16} /> A vigilar</div>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => onNavigate('bienestar')}>Bienestar <ArrowRight size={13} /></button>
@@ -271,8 +296,9 @@ export default function OperacionesView({ perfil, org, onNavigate, onGoToRival }
               ))}
             </ul>
           </div>
-
-          <div className="ops-card">
+    ),
+    pendientes: (
+<div className="ops-card">
             <div className="ops-card__head">
               <div className="ops-card__title"><ListTodo size={16} /> Pendientes del cuerpo técnico</div>
               <span className="ops-card__meta">{pendientes.length}</span>
@@ -293,8 +319,9 @@ export default function OperacionesView({ perfil, org, onNavigate, onGoToRival }
               ))}
             </ul>
           </div>
-
-          <div className="ops-card">
+    ),
+    actividad: (
+<div className="ops-card">
             <div className="ops-card__head">
               <div className="ops-card__title"><History size={16} /> Actividad reciente</div>
             </div>
@@ -312,7 +339,57 @@ export default function OperacionesView({ perfil, org, onNavigate, onGoToRival }
               })}
             </ul>
           </div>
+    ),
+  }
+
+  return (
+    <div className="ops">
+      <header className="ops-hero">
+        <div>
+          <div className="ops-hero__eyebrow"><Gauge size={14} /> Centro de operaciones · {rolLabel(perfil.perspectiva || perfil.rol)}{perfil.solo ? ' · entrenador único' : ''}</div>
+          <h1 className="ops-hero__title">{saludo()}{staffMember?.nombre ? `, ${staffMember.nombre.split(' ')[0]}` : ''}</h1>
+          <p className="ops-hero__date">{formatDateLong(new Date())}</p>
         </div>
+        <div className="quick-actions">
+          {quick.map((id) => {
+            const [label, Icon] = SECTION_META[id]
+            return (
+              <button key={id} type="button" className="quick-action" onClick={() => onNavigate(id)}>
+                <Icon size={16} />
+                {label}
+              </button>
+            )
+          })}
+        </div>
+      </header>
+
+      <div className="panel-tools">
+        <button type="button" className={`btn btn-sm ${editando ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setEditando((e) => !e)}>
+          <SlidersHorizontal size={14} /> {editando ? 'Listo' : 'Personalizar panel'}
+        </button>
+      </div>
+      {editando && (
+        <section className="card panel-editor">
+          <p className="section-hint" style={{ marginTop: 0 }}>Disposición para la perspectiva «{rolLabel(perspectiva)}». Cada perspectiva guarda la suya en este dispositivo.</p>
+          <ul>
+            {bloques.map((b, i) => (
+              <li key={b.id} className={b.visible ? '' : 'is-hidden'}>
+                <label><input type="checkbox" checked={b.visible} onChange={() => guardarBloques(bloques.map((x) => (x.id === b.id ? { ...x, visible: !x.visible } : x)))} /> {CATALOGO_BLOQUES.find((c) => c.id === b.id)?.label}</label>
+                <span className="row" style={{ gap: 2 }}>
+                  <button type="button" className="btn btn-ghost btn-sm btn-icon" disabled={i === 0} onClick={() => moverBloque(i, -1)} aria-label="Subir">↑</button>
+                  <button type="button" className="btn btn-ghost btn-sm btn-icon" disabled={i === bloques.length - 1} onClick={() => moverBloque(i, 1)} aria-label="Bajar">↓</button>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => guardarBloques(null)}>Restablecer la disposición de esta perspectiva</button>
+        </section>
+      )}
+
+      <div className="panel-grid">
+        {bloques.filter((b) => b.visible && render[b.id]).map((b) => (
+          <div key={b.id} className={`panel-block${ANCHO_COMPLETO.has(b.id) ? ' panel-block--full' : ''}`}>{render[b.id]}</div>
+        ))}
       </div>
     </div>
   )
