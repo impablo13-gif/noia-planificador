@@ -261,9 +261,9 @@ export function memoriaATexto(m, { equipo = '', titulo = 'Memoria' } = {}) {
 // Dónde aparece un principio sin tener que enlazarlo a mano: sesiones,
 // tareas, jugadas y etiquetas de Atalaya cuyo texto contiene su nombre o
 // alguna de sus palabras clave.
-export function vinculosPrincipio(principio, { sesiones = [], tareas = [], jugadas = [], etiquetas = [] }) {
+export function vinculosPrincipio(principio, { sesiones = [], tareas = [], jugadas = [], etiquetas = [], documentos = [] }) {
   const terminos = [principio.nombre, ...String(principio.palabras || '').split(',')].map(norm).filter((t) => t.length >= 3)
-  if (!terminos.length) return { sesiones: [], tareas: [], jugadas: [], etiquetas: [] }
+  if (!terminos.length) return { sesiones: [], tareas: [], jugadas: [], etiquetas: [], documentos: [] }
   const toca = (...txt) => {
     const t = norm(txt.flat().join(' '))
     return terminos.some((x) => t.includes(x))
@@ -273,6 +273,7 @@ export function vinculosPrincipio(principio, { sesiones = [], tareas = [], jugad
     tareas: tareas.filter((t) => toca(t.nombre, t.objetivo, t.descripcion, t.etiquetas || [])),
     jugadas: jugadas.filter((j) => toca(j.nombre, j.notas, j.descripcion)),
     etiquetas: etiquetas.filter((e) => toca(e)),
+    documentos: documentos.filter((d) => toca(d.nombre, d.etiquetas || [], d.notas)),
   }
 }
 

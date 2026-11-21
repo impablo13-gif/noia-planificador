@@ -204,6 +204,9 @@ export const PLANTILLAS_MENSAJE = [
   { id: 'cuestionario', label: 'Rellenar bienestar / RPE', campos: ['enlace'], texto: (d) => `📝 Rellenad hoy el cuestionario de bienestar y el RPE del entreno, son 30 segundos${d.enlace ? `: ${d.enlace}` : ''}. ¡Gracias!` },
   { id: 'citacion', label: 'Citación de viaje', campos: ['fecha', 'hora', 'lugar', 'rival'], texto: (d) => `🚌 Citación para el partido contra ${d.rival || '…'}: ${d.fecha || '…'} a las ${d.hora || '…'} en ${d.lugar || '…'}. Equipación y chándal del club.` },
   { id: 'libre', label: 'Día libre', campos: ['fecha', 'motivo'], texto: (d) => `😌 ${d.fecha || 'Mañana'} no hay entreno${d.motivo ? ` (${d.motivo})` : ''}. Descansad y aprovechad para recuperar.` },
+  { id: 'fam-citacion', label: 'Familias: citación y viaje', familias: true, campos: ['rival', 'fecha', 'hora', 'lugar', 'regreso'], texto: (d) => `Buenas, familias. Partido contra ${d.rival || '…'} el ${d.fecha || '…'}. Citación a las ${d.hora || '…'} en ${d.lugar || '…'}${d.regreso ? `; regreso previsto hacia las ${d.regreso}` : ''}. Cualquier imprevisto, escribidme. ¡Gracias!` },
+  { id: 'fam-autorizacion', label: 'Familias: autorización', familias: true, campos: ['actividad', 'fecha', 'limite'], texto: (d) => `Buenas, familias. Para ${d.actividad || 'la actividad'} del ${d.fecha || '…'} necesitamos la autorización firmada${d.limite ? ` antes del ${d.limite}` : ''}. Os la paso por aquí; podéis devolverla foto o en mano. ¡Gracias!` },
+  { id: 'fam-cambio', label: 'Familias: cambio de horario', familias: true, campos: ['fecha', 'hora', 'lugar'], texto: (d) => `Buenas, familias. Aviso de cambio: el entreno del ${d.fecha || '…'} será a las ${d.hora || '…'}${d.lugar ? ` en ${d.lugar}` : ''}. Gracias por vuestra ayuda.` },
 ]
 
 // ---------- 11. Disponibilidad para otros equipos ----------

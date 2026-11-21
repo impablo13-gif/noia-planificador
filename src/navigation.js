@@ -1,5 +1,5 @@
 import {
-  CalendarDays, Settings2, UploadCloud, BookHeart, Clapperboard, MessagesSquare, ArrowUpRight, ScanSearch, GitCompareArrows, Network, BookOpenCheck, Scale, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
+  CalendarDays, Settings2, UploadCloud, CalendarSync, Package, BookHeart, Clapperboard, MessagesSquare, ArrowUpRight, ScanSearch, GitCompareArrows, Network, BookOpenCheck, Scale, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
   FolderKanban, Dumbbell, UserSearch, Gauge, Wrench, Settings, Wand2, Presentation, Timer, Bot, Trophy, NotebookPen, PieChart, ArrowLeftRight, FileBarChart, FolderOpen, Hand, Tablet, Inbox, Zap,
 } from 'lucide-react'
 
@@ -62,6 +62,7 @@ export const SUBSECCIONES = {
     { id: 'automatizaciones', label: 'Automatizaciones', icon: Zap },
 
     { id: 'diario', label: 'Diario', icon: BookHeart },
+    { id: 'revision', label: 'Revisión semanal', icon: CalendarSync },
   ],
   analisis: [
     { id: 'analisis', label: 'Vídeo', icon: Video },
@@ -88,6 +89,7 @@ export const SUBSECCIONES = {
     { id: 'plantilla-gestion', label: 'Gestión y datos', icon: Settings2 },
     { id: 'comparar', label: 'Comparar', icon: Scale },
     { id: 'cesiones', label: '¿Ceder o subir?', icon: ArrowUpRight },
+    { id: 'reparto', label: 'Reparto de minutos', icon: PieChart },
     { id: 'movimientos', label: 'Movimientos entre equipos', icon: ArrowLeftRight },
     { id: 'porteros', label: 'Porteros', icon: Hand },
   ],
@@ -105,6 +107,7 @@ export const SUBSECCIONES = {
     { id: 'documentos', label: 'Documentos', icon: FolderOpen },
     { id: 'importar-docs', label: 'Importar documentación', icon: UploadCloud },
     { id: 'mensajes', label: 'Mensajes al grupo', icon: MessagesSquare },
+    { id: 'material', label: 'Material y gastos', icon: Package },
     { id: 'asistente', label: 'Asistente general', icon: Sparkles },
   ],
 }

@@ -234,3 +234,25 @@ export function describirMotor(cfg = getIaConfig()) {
   if (cfg.motor === 'api') return `${PRESETS_API.find((p) => p.id === cfg.api.id)?.label || cfg.api.url} · ${cfg.api.modelo}`
   return 'Sin IA integrada'
 }
+
+// ---------- Ollama ----------
+// Detecta Ollama en este ordenador y lista los modelos instalados, para
+// elegirlos sin escribir nada. Base sin «/v1».
+export async function detectarOllama(base = 'http://localhost:11434', { timeout = 2500 } = {}) {
+  const ctrl = new AbortController()
+  const t = setTimeout(() => ctrl.abort(), timeout)
+  try {
+    const [v, tags] = await Promise.all([
+      fetch(`${base}/api/version`, { signal: ctrl.signal }).then((r) => r.json()).catch(() => ({})),
+      fetch(`${base}/api/tags`, { signal: ctrl.signal }).then((r) => r.json()),
+    ])
+    const modelos = (tags.models || []).map((m) => ({ id: m.name, tam: m.details?.parameter_size || '', bytes: m.size || 0 }))
+    return { ok: true, version: v.version || '', modelos }
+  } catch (e) {
+    return { ok: false, error: e.name === 'AbortError' ? 'No responde' : e.message }
+  } finally {
+    clearTimeout(t)
+  }
+}
+
+export const baseOllama = (url = '') => url.replace(/\/v1\/?$/, '') || 'http://localhost:11434'

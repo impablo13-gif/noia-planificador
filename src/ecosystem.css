@@ -1201,3 +1201,27 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .diario-entrada__resumen { flex-basis: 100%; font-size: 13px; color: var(--ink-500); }
 .diario-entrada__cuerpo { padding: 0 12px 12px; }
 @media (max-width: 900px) { .sem-fila { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Utilidades (tercera tanda) ---------- */
+.semana-clic { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 10px 0; }
+.semana-clic__dia { border: 1px solid var(--hairline); border-radius: 12px; padding: 10px; background: var(--surface); display: flex; flex-direction: column; gap: 6px; }
+.semana-clic__dia.is-off { opacity: .45; }
+.semana-clic__dia ol { margin: 0; padding-left: 18px; font-size: 12.5px; display: flex; flex-direction: column; gap: 2px; }
+.captura-fondo { position: fixed; inset: 0; background: rgba(15, 23, 42, .35); z-index: 80; display: flex; align-items: flex-start; justify-content: center; padding: 10vh 16px 16px; }
+.captura { width: min(560px, 100%); background: var(--surface); border-radius: 16px; padding: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.rep-fila { display: grid; grid-template-columns: 220px minmax(0, 1fr) 260px; gap: 10px; align-items: center; font-size: 13px; padding: 3px 0; }
+.rep-barra { position: relative; height: 12px; background: var(--gray-100); border-radius: 999px; }
+.rep-barra > span { display: block; height: 100%; background: var(--accent-500); border-radius: 999px; }
+.rep-barra > span.is-bajo { background: var(--warn-600); }
+.rep-barra > i { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--danger-600); }
+.mat-lista { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.mat-lista li { display: flex; gap: 4px; align-items: center; }
+.mat-lista li > input:first-child { flex: 1; }
+.mat-lista li.is-bajo > input:first-child { border-color: var(--warn-600); }
+.mat-gastos { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
+.plan-minutos { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 8px; }
+.banq__ideas { width: 100%; background: var(--gray-50); border-radius: 10px; padding: 8px 10px; font-size: 13.5px; }
+.banq__ideas ul { margin: 0 0 6px; padding-left: 18px; }
+.auto-datos { white-space: pre-wrap; font: inherit; font-size: 12.5px; background: var(--gray-50); border-radius: 10px; padding: 10px; color: var(--ink-700); }
+.auto-areas { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
+@media (max-width: 900px) { .rep-fila { grid-template-columns: 1fr; } }

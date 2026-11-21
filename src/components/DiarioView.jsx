@@ -4,6 +4,9 @@ import PageHeader from './PageHeader.jsx'
 import { DictadoBoton, PreguntarAqui } from './IaComponents.jsx'
 import { getDiario, saveEntradaDiario, removeEntradaDiario, getOrganizacion } from '../db.js'
 import { promptDiario, promptResumenDiario, diarioPorTemas, temasDiario } from '../staffVirtual.js'
+import { AREAS_AUTOEVAL, promptAutoevaluacion } from '../utilidades.js'
+import { memoriaTemporada, memoriaATexto } from '../analisisEquipo.js'
+import { getPartidosNpa, getSesiones, getAsistencia, getInjuries, getPlayers } from '../db.js'
 import { getIaConfig, iaActiva } from '../ia.js'
 import { toISODate } from '../dateUtils.js'
 
@@ -38,6 +41,7 @@ export default function DiarioView() {
         <div className="segmented">
           <button type="button" className={vista === 'entradas' ? 'is-active' : ''} onClick={() => setVista('entradas')}>Entradas</button>
           <button type="button" className={vista === 'temas' ? 'is-active' : ''} onClick={() => setVista('temas')}>Por temas</button>
+          <button type="button" className={vista === 'auto' ? 'is-active' : ''} onClick={() => setVista('auto')}>Autoevaluación</button>
         </div>
       </PageHeader>
 
@@ -82,6 +86,8 @@ export default function DiarioView() {
         </>
       )}
 
+      {vista === 'auto' && <Autoevaluacion entradas={entradas} onGuardar={(e) => setEntradas(saveEntradaDiario(e))} />}
+
       {vista === 'temas' && (
         <section className="card informe">
           <div className="row spread no-print" style={{ gap: 8, flexWrap: 'wrap' }}>
@@ -101,5 +107,39 @@ export default function DiarioView() {
         </section>
       )}
     </div>
+  )
+}
+
+// Autoevaluación trimestral (opcional): los datos de los últimos 3 meses,
+// tu nota por áreas y una reflexión; la IA te ayuda a redactarla.
+function Autoevaluacion({ entradas, onGuardar }) {
+  const hoy = toISODate(new Date())
+  const desde = toISODate(new Date(Date.now() - 91 * 86400000))
+  const datos = useMemo(() => {
+    const m = memoriaTemporada({ partidos: getPartidosNpa(), sesiones: getSesiones(), asistencia: getAsistencia(), injuries: getInjuries(), players: getPlayers(), desde, hasta: hoy })
+    const delPeriodo = entradas.filter((e) => e.fecha >= desde)
+    return `${memoriaATexto(m, { titulo: 'Últimos 3 meses' })}\nEntradas del diario: ${delPeriodo.length}${delPeriodo.length ? ` (temas: ${[...new Set(delPeriodo.flatMap((e) => e.temas || []))].join(', ')})` : ''}`
+  }, [entradas, desde, hoy])
+  const [notas, setNotas] = useState({})
+  const [reflexion, setReflexion] = useState('')
+  const [texto, setTexto] = useState('')
+  const [ok, setOk] = useState(false)
+  return (
+    <section className="card">
+      <h3 className="card-title">Autoevaluación de los últimos 3 meses</h3>
+      <pre className="auto-datos">{datos}</pre>
+      <div className="auto-areas">
+        {AREAS_AUTOEVAL.map((a) => (
+          <div key={a} className="row" style={{ gap: 6 }}>
+            <span style={{ minWidth: 170, fontSize: 13 }}>{a}</span>
+            {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" className={`rpe-btn${notas[a] === n ? ' is-on' : ''}`} style={{ '--h': `${n * 24}` }} onClick={() => setNotas({ ...notas, [a]: n })}>{n}</button>)}
+          </div>
+        ))}
+      </div>
+      <div className="field"><label className="field__label row spread">Reflexión (opcional) <DictadoBoton onTexto={(t) => setReflexion((r) => `${r ? `${r} ` : ''}${t}`)} /></label><textarea rows={3} value={reflexion} onChange={(e) => setReflexion(e.target.value)} /></div>
+      <PreguntarAqui etiqueta="Redactar autoevaluación" etiquetaGuardar="Usar este texto" onGuardarRespuesta={setTexto} prompt={promptAutoevaluacion({ datos, notas, reflexion })} />
+      <div className="field"><label className="field__label">Autoevaluación</label><textarea rows={8} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escríbela tú o pide un borrador a la IA" /></div>
+      <button type="button" className="btn btn-primary btn-sm" disabled={!texto.trim() && !reflexion.trim()} onClick={() => { onGuardar({ fecha: hoy, tipo: 'Autoevaluación', dictado: reflexion || 'Autoevaluación trimestral', pagina: texto, notasAreas: notas, temas: ['Yo como entrenador'] }); setOk(true) }}>{ok ? 'Guardada en el diario ✓' : 'Guardar en el diario'}</button>
+    </section>
   )
 }

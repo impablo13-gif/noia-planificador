@@ -17,7 +17,7 @@ const json = {
 test('detecta y resume la biblioteca', () => {
   assert.equal(esBiblioteca(json), true)
   assert.equal(esBiblioteca({ formato: 'otro' }), false)
-  assert.deepEqual(resumenBiblioteca(json), { tareas: 2, conImagen: 1, sesiones: 2, bloques: 2, origen: '' })
+  assert.deepEqual(resumenBiblioteca(json), { tareas: 2, conImagen: 1, sesiones: 2, bloques: 2, recursos: 0, origen: '' })
 })
 
 test('importa sin duplicar, guarda imágenes y enlaza bloques con tareas', async () => {

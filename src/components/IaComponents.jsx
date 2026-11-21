@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Sparkles, Square, Mic, MicOff, Cpu, Globe2, Laptop, KeyRound, Ban, ShieldAlert, Check, Copy } from 'lucide-react'
 import {
-  getIaConfig, setIaConfig, iaActiva, saleDelDispositivo, preguntar, describirMotor, diagnostico, MODELOS_NAVEGADOR, PRESETS_LOCAL, PRESETS_API,
+  getIaConfig, setIaConfig, iaActiva, saleDelDispositivo, preguntar, describirMotor, diagnostico, MODELOS_NAVEGADOR, PRESETS_LOCAL, PRESETS_API, detectarOllama, baseOllama,
 } from '../ia.js'
 
 // Respuesta de la IA integrada dentro de cualquier pantalla: botón
@@ -134,6 +134,23 @@ export function IaAjustes() {
     diagnostico().then(setDiag)
   }, [])
   const set = (patch) => setCfg(setIaConfig(patch))
+  // Ollama: se detecta solo y se eligen los modelos instalados.
+  const [ollama, setOllama] = useState(null)
+  const [prueba, setPrueba] = useState(null)
+  const buscarOllama = () => detectarOllama(baseOllama(cfg.local?.id === 'ollama' ? cfg.local.url : '')).then(setOllama)
+  useEffect(() => { buscarOllama() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  async function probar() {
+    setPrueba({ estado: 'probando' })
+    const t0 = Date.now()
+    try {
+      let txt = ''
+      await preguntar('Responde en una frase: ¿qué es una transición defensiva en fútbol sala?', { onToken: (t) => { txt = t } })
+      setPrueba({ estado: 'ok', ms: Date.now() - t0, txt })
+    } catch (e) {
+      setPrueba({ estado: 'error', txt: e.message || String(e) })
+    }
+  }
+  const usarOllama = (modelo) => set({ motor: 'local', local: { ...PRESETS_LOCAL[0], modelo: modelo || cfg.local.modelo || PRESETS_LOCAL[0].modelo } })
 
   const MOTORES = [
     { id: 'ninguno', icon: Ban, titulo: 'Sin IA integrada', texto: 'Solo «copiar consulta» para pegarla en tu IA. Funciona siempre.' },
@@ -147,6 +164,16 @@ export function IaAjustes() {
     <section className="card">
       <h3 className="card-title"><Sparkles size={16} style={{ verticalAlign: -3 }} /> Inteligencia artificial integrada</h3>
       <p className="section-hint">Opcional. Activa el botón «Preguntar aquí» en el cuerpo técnico virtual, el generador de tareas y el post-partido. Se guarda solo en este dispositivo y no va en la copia de seguridad.</p>
+      {ollama?.ok && cfg.motor !== 'local' && (
+        <div className="aviso" style={{ marginBottom: 10 }}>
+          <Laptop size={15} className="aviso__icon" />
+          <div className="aviso__body">
+            <strong>Ollama detectado en este ordenador{ollama.version ? ` (v${ollama.version})` : ''}</strong>
+            <p className="aviso__consejo">{ollama.modelos.length ? `Modelos instalados: ${ollama.modelos.map((m) => m.id).join(', ')}.` : 'Aún no hay modelos: ejecuta «ollama pull qwen2.5:7b» (o qwen2.5:3b si el PC es modesto).'} Gratis, privado y sin conexión.</p>
+            {ollama.modelos.length > 0 && <button type="button" className="btn btn-primary btn-sm" onClick={() => usarOllama(ollama.modelos[0].id)}>Usar Ollama</button>}
+          </div>
+        </div>
+      )}
       <div className="ia-motores">
         {MOTORES.map(({ id, icon: Icon, titulo, texto, ok }) => (
           <button key={id} type="button" className={`mode-option${cfg.motor === id ? ' is-active' : ''}`} onClick={() => set({ motor: id })}>
@@ -176,9 +203,26 @@ export function IaAjustes() {
             </select>
           </div>
           <div className="field"><label className="field__label">Dirección</label><input value={cfg.local.url} onChange={(e) => set({ local: { ...cfg.local, url: e.target.value } })} /></div>
-          <div className="field"><label className="field__label">Modelo</label><input value={cfg.local.modelo} onChange={(e) => set({ local: { ...cfg.local, modelo: e.target.value } })} placeholder="Ej. qwen2.5:3b" /></div>
+          <div className="field">
+            <label className="field__label">Modelo</label>
+            {cfg.local.id === 'ollama' && ollama?.ok && ollama.modelos.length > 0 ? (
+              <select value={cfg.local.modelo} onChange={(e) => set({ local: { ...cfg.local, modelo: e.target.value } })}>
+                {!ollama.modelos.some((m) => m.id === cfg.local.modelo) && <option value={cfg.local.modelo}>{cfg.local.modelo || 'Elige'}</option>}
+                {ollama.modelos.map((m) => <option key={m.id} value={m.id}>{m.id}{m.tam ? ` · ${m.tam}` : ''}</option>)}
+              </select>
+            ) : <input value={cfg.local.modelo} onChange={(e) => set({ local: { ...cfg.local, modelo: e.target.value } })} placeholder="Ej. qwen2.5:3b" />}
+          </div>
+          {cfg.local.id === 'ollama' && (
+            <div style={{ gridColumn: '1 / -1' }} className="row">
+              <span className={ollama?.ok ? 'pos' : 'low-text'} style={{ fontSize: 13 }}>{ollama == null ? 'Buscando Ollama…' : ollama.ok ? `Ollama conectado${ollama.version ? ` · v${ollama.version}` : ''} · ${ollama.modelos.length} modelo${ollama.modelos.length === 1 ? '' : 's'}` : `Ollama no responde (${ollama.error}). ¿Está abierto?`}</span>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={buscarOllama}>Volver a buscar</button>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={probar} disabled={prueba?.estado === 'probando'}>{prueba?.estado === 'probando' ? 'Probando…' : 'Probar'}</button>
+              {prueba?.estado === 'ok' && <span className="muted" style={{ fontSize: 12.5 }}>Responde en {Math.round(prueba.ms / 100) / 10} s: «{prueba.txt.slice(0, 120)}»</span>}
+              {prueba?.estado === 'error' && <span className="low-text" style={{ fontSize: 12.5 }}>{prueba.txt}</span>}
+            </div>
+          )}
           <p className="section-hint" style={{ gridColumn: '1 / -1' }}>
-            Ollama: instala desde ollama.com y ejecuta <code>ollama pull qwen2.5:3b</code>. Si usas la app publicada (no en localhost), arranca Ollama con la variable <code>OLLAMA_ORIGINS</code> con la dirección de la app. LM Studio: carga un modelo y activa «Start Server» con CORS.
+            Ollama: para respuestas mejores en castellano prueba <code>ollama pull qwen2.5:7b</code> (necesita ~5 GB de RAM libre); <code>qwen2.5:3b</code> es más rápido en PCs modestos. Si usas la app publicada (no en localhost), arranca Ollama con la variable <code>OLLAMA_ORIGINS</code> con la dirección de la app. LM Studio: carga un modelo y activa «Start Server» con CORS.
           </p>
         </div>
       )}

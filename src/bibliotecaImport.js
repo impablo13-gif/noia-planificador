@@ -7,7 +7,7 @@ import { CONTENIDOS_BASE } from './sesionesEngine.js'
 export const FORMATO_BIBLIOTECA = 'nexo-biblioteca'
 
 export function esBiblioteca(json) {
-  return !!(json && json.formato === FORMATO_BIBLIOTECA && (Array.isArray(json.tareas) || Array.isArray(json.sesiones)))
+  return !!(json && json.formato === FORMATO_BIBLIOTECA && (Array.isArray(json.tareas) || Array.isArray(json.sesiones) || Array.isArray(json.recursos)))
 }
 
 const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase()
@@ -21,6 +21,7 @@ export function resumenBiblioteca(json) {
     conImagen: tareas.filter((t) => t.imagen).length,
     sesiones: sesiones.length,
     bloques: sesiones.reduce((a, s) => a + (s.bloques || []).length, 0),
+    recursos: (json.recursos || []).length,
     origen: json.origen || '',
   }
 }
@@ -53,7 +54,7 @@ const tareaDesde = (t) => ({
 
 // Importa sin duplicar: una tarea que ya existe (mismo nombre) no se vuelve
 // a crear; una sesión con el mismo origen tampoco. Devuelve el recuento.
-export async function importarBiblioteca(json, { tareasExistentes = [], sesionesExistentes = [], guardarImagen, onProgreso = () => {} }) {
+export async function importarBiblioteca(json, { tareasExistentes = [], sesionesExistentes = [], documentosExistentes = [], guardarImagen, onProgreso = () => {} }) {
   const porNombre = new Map(tareasExistentes.map((t) => [norm(t.nombre), t]))
   const origenes = new Set(sesionesExistentes.map((s) => s.origen).filter(Boolean))
   const nuevasTareas = []
@@ -111,5 +112,13 @@ export async function importarBiblioteca(json, { tareasExistentes = [], sesiones
       valoracion: '',
     })
   }
-  return { tareas: nuevasTareas, sesiones: nuevasSesiones, repetidas }
+  // Recursos de formación: solo referencias (nombre, colección, ruta), para
+  // la biblioteca de aprendizaje; no se copian los archivos.
+  const rutas = new Set((documentosExistentes || []).map((d) => d.ruta).filter(Boolean))
+  const nuevosDocs = (json.recursos || []).filter((r) => r.ruta && !rutas.has(r.ruta)).map((r) => ({
+    nombre: r.nombre, carpeta: 'Formación', etiquetas: [r.coleccion, r.subcarpeta, r.tipo].filter(Boolean), fileId: null, url: '', ruta: r.ruta,
+    fecha: '', caduca: '', notas: `En tu disco: ${r.ruta}`,
+  }))
+  repetidas += (json.recursos || []).length - nuevosDocs.length
+  return { tareas: nuevasTareas, sesiones: nuevasSesiones, documentos: nuevosDocs, repetidas }
 }

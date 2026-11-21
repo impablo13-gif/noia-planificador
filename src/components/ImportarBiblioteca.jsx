@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Library, Loader2, CheckCircle2 } from 'lucide-react'
-import { getTareas, getSesiones, saveFile, guardarBibliotecaImportada } from '../db.js'
+import { getTareas, getSesiones, getDocumentos, saveFile, guardarBibliotecaImportada } from '../db.js'
 import { esBiblioteca, resumenBiblioteca, importarBiblioteca } from '../bibliotecaImport.js'
 
 // Importa una biblioteca propia ya convertida (.nexo.json): tareas con su
@@ -29,7 +29,7 @@ export default function ImportarBiblioteca({ onNavigate }) {
     setEstado({ hecho: 0, total: 1 })
     try {
       const r = await importarBiblioteca(archivo.json, {
-        tareasExistentes: getTareas(), sesionesExistentes: getSesiones(),
+        tareasExistentes: getTareas(), sesionesExistentes: getSesiones(), documentosExistentes: getDocumentos(),
         guardarImagen: (blob, nombre) => saveFile(new File([blob], nombre, { type: blob.type })),
         onProgreso: (hecho, total) => setEstado({ hecho, total }),
       })
@@ -55,7 +55,7 @@ export default function ImportarBiblioteca({ onNavigate }) {
         <div className="aviso" style={{ marginTop: 10 }}>
           <div className="aviso__body">
             <strong>{archivo.nombre}</strong>
-            <p style={{ margin: '4px 0' }}>{archivo.resumen.tareas} tareas ({archivo.resumen.conImagen} con campograma) · {archivo.resumen.sesiones} sesiones con {archivo.resumen.bloques} bloques{archivo.resumen.origen ? ` · ${archivo.resumen.origen}` : ''}</p>
+            <p style={{ margin: '4px 0' }}>{archivo.resumen.tareas} tareas ({archivo.resumen.conImagen} con campograma) · {archivo.resumen.sesiones} sesiones con {archivo.resumen.bloques} bloques{archivo.resumen.recursos ? ` · ${archivo.resumen.recursos} recursos de formación` : ''}{archivo.resumen.origen ? ` · ${archivo.resumen.origen}` : ''}</p>
             <button type="button" className="btn btn-primary btn-sm" onClick={importar} disabled={!!estado}>Importar</button>
           </div>
         </div>
@@ -63,7 +63,7 @@ export default function ImportarBiblioteca({ onNavigate }) {
       {estado && !estado.fin && <p className="muted row" style={{ gap: 6, marginTop: 8 }}><Loader2 size={14} className="spin" /> Importando {estado.hecho}/{estado.total}…</p>}
       {estado?.fin && (
         <p className="row" style={{ gap: 6, marginTop: 8 }}>
-          <CheckCircle2 size={15} color="var(--success-600)" /> {estado.tareas.length} tareas y {estado.sesiones.length} sesiones importadas{estado.repetidas ? ` · ${estado.repetidas} ya estaban` : ''}.
+          <CheckCircle2 size={15} color="var(--success-600)" /> {estado.tareas.length} tareas, {estado.sesiones.length} sesiones{estado.documentos?.length ? ` y ${estado.documentos.length} recursos de formación` : ''} importados{estado.repetidas ? ` · ${estado.repetidas} ya estaban` : ''}.
           {onNavigate && <><button type="button" className="btn btn-ghost btn-sm" onClick={() => onNavigate('tareas')}>Ver tareas</button><button type="button" className="btn btn-ghost btn-sm" onClick={() => onNavigate('sesiones')}>Ver sesiones</button></>}
         </p>
       )}

@@ -2,7 +2,7 @@
 // etiquetas y vínculo, más el índice de todo lo ya adjuntado en otras
 // secciones. Lógica pura: recibe los datos ya leídos.
 
-export const CARPETAS_POR_DEFECTO = ['Federación y actas', 'Licencias y fichas', 'Metodología', 'Scouting', 'Informes', 'Logística y viajes', 'Club', 'Otros']
+export const CARPETAS_POR_DEFECTO = ['Federación y actas', 'Licencias y fichas', 'Metodología', 'Scouting', 'Informes', 'Logística y viajes', 'Club', 'Formación', 'Otros']
 
 // Adjuntos repartidos por la app, como entradas de solo lectura.
 export function adjuntosDeLaApp({ opponents = [], matches = [], players = [], overrides = {}, tareas = [] }) {

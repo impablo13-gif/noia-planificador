@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Waypoints, Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
-import { getModeloJuego, updateModeloJuego, getSesiones, getTareas, getPlaybookJugadas, getAnalisisAtalaya, uid } from '../db.js'
+import { getModeloJuego, updateModeloJuego, getSesiones, getTareas, getPlaybookJugadas, getAnalisisAtalaya, getDocumentos, uid } from '../db.js'
 import { etiquetasAtalaya } from '../informesEngine.js'
 import { vinculosPrincipio } from '../analisisEquipo.js'
 import { CONTENIDOS_BASE } from '../sesionesEngine.js'
@@ -12,7 +12,7 @@ export default function PrincipiosModelo({ onNavigate }) {
   const [principios, setPrincipios] = useState(() => getModeloJuego().principios || [])
   const [abierto, setAbierto] = useState(null)
   const [nuevo, setNuevo] = useState({ nombre: '', fase: 'AP', palabras: '' })
-  const fuentes = useMemo(() => ({ sesiones: getSesiones(), tareas: getTareas(), jugadas: getPlaybookJugadas(), etiquetas: etiquetasAtalaya(getAnalisisAtalaya()) }), [])
+  const fuentes = useMemo(() => ({ sesiones: getSesiones(), tareas: getTareas(), jugadas: getPlaybookJugadas(), etiquetas: etiquetasAtalaya(getAnalisisAtalaya()), documentos: getDocumentos() }), [])
   const guardar = (lista) => { setPrincipios(lista); updateModeloJuego({ principios: lista }) }
   const hace = (iso) => Math.round((Date.now() - new Date(iso).getTime()) / 86400000)
 
@@ -31,7 +31,7 @@ export default function PrincipiosModelo({ onNavigate }) {
                 <button type="button" className="princ__head" onClick={() => setAbierto(abiertoAqui ? null : p.id)}>
                   <span className="tag-soft">{p.fase}</span>
                   <strong>{p.nombre}</strong>
-                  <span className="muted">{v.sesiones.length} sesiones · {v.tareas.length} tareas · {v.jugadas.length} jugadas · {v.etiquetas.length} etiquetas de vídeo{ultima ? ` · última vez hace ${hace(ultima)} d` : ' · sin trabajar aún'}</span>
+                  <span className="muted">{v.sesiones.length} sesiones · {v.tareas.length} tareas · {v.jugadas.length} jugadas · {v.etiquetas.length} etiquetas de vídeo{v.documentos.length ? ` · ${v.documentos.length} en tu material` : ''}{ultima ? ` · última vez hace ${hace(ultima)} d` : ' · sin trabajar aún'}</span>
                   {abiertoAqui ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                 </button>
                 {abiertoAqui && (
@@ -40,6 +40,7 @@ export default function PrincipiosModelo({ onNavigate }) {
                     {v.tareas.length > 0 && <p><strong>Tareas:</strong> {v.tareas.slice(0, 8).map((t) => t.nombre).join(' · ')}</p>}
                     {v.jugadas.length > 0 && <p><strong>Jugadas:</strong> {v.jugadas.slice(0, 8).map((j) => j.nombre).join(' · ')}</p>}
                     {v.etiquetas.length > 0 && <p><strong>Etiquetas de Atalaya:</strong> {v.etiquetas.join(' · ')}</p>}
+                    {v.documentos.length > 0 && <p><strong>En tu material de formación:</strong> {v.documentos.slice(0, 8).map((d) => `${d.nombre}${d.etiquetas?.[0] ? ` (${d.etiquetas[0]})` : ''}`).join(' · ')}{v.documentos.length > 8 ? ` y ${v.documentos.length - 8} más` : ''}</p>}
                     <div className="row" style={{ gap: 6 }}>
                       <input defaultValue={p.palabras} onBlur={(e) => guardar(principios.map((x) => (x.id === p.id ? { ...x, palabras: e.target.value } : x)))} placeholder="Palabras clave separadas por comas" style={{ flex: 1 }} aria-label="Palabras clave" />
                       {onNavigate && <button type="button" className="btn btn-ghost btn-sm" onClick={() => onNavigate('tareas')}>Ver tareas</button>}

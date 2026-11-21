@@ -52,6 +52,8 @@ const KEYS = {
   proyectos: 'noia-plan:proyectos',
   informesGuardados: 'noia-plan:informesGuardados',
   diario: 'noia-plan:diario',
+  material: 'noia-plan:material',
+  gastos: 'noia-plan:gastos',
 }
 
 function readJSON(key, fallback) {
@@ -1256,7 +1258,7 @@ const AREA_POR_CLAVE = {
   organizacion: 'Organización', disponibilidad: 'Disponibilidad', pizarraAcciones: 'Pizarra táctica',
   trainingOverrides: 'Entrenamientos', preseasonTrainings: 'Entrenamientos', trainingRule: 'Entrenamientos',
   agendaClub: 'Agenda del club', agendaPersonal: 'Recordatorios', generadorFavoritos: 'Generador de tareas',
-  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente', automatizaciones: 'Automatizaciones', analisisAtalaya: 'Análisis de Atalaya', proyectos: 'Proyectos', informesGuardados: 'Informes', diario: 'Diario del entrenador',
+  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente', automatizaciones: 'Automatizaciones', analisisAtalaya: 'Análisis de Atalaya', proyectos: 'Proyectos', informesGuardados: 'Informes', diario: 'Diario del entrenador', material: 'Material', gastos: 'Gastos',
 }
 
 function registrarActividad(storageKey) {
@@ -1659,13 +1661,14 @@ export function removeInformeGuardado(id) {
 
 // ---------- Biblioteca importada (tareas + sesiones de una vez) ----------
 
-export function guardarBibliotecaImportada({ tareas = [], sesiones = [] }) {
+export function guardarBibliotecaImportada({ tareas = [], sesiones = [], documentos = [] }) {
   const ahora = new Date().toISOString()
   // los ids provisionales de las tareas se mantienen: los bloques de las
   // sesiones importadas apuntan a ellos
   writeJSON(KEYS.tareas, [...getTareas(), ...tareas.map((t) => ({ videoUrl: '', createdAt: Date.now(), ...t }))])
   writeJSON(KEYS.sesiones, [...sesiones.map((s) => ({ ...s, id: uid(), createdAt: ahora, updatedAt: ahora })), ...getSesiones()])
-  return { tareas: tareas.length, sesiones: sesiones.length }
+  if (documentos.length) writeJSON(KEYS.documentos, [...documentos.map((d) => ({ ...d, id: uid() })), ...getDocumentos()])
+  return { tareas: tareas.length, sesiones: sesiones.length, documentos: documentos.length }
 }
 
 // ---------- Diario del entrenador ----------
@@ -1689,4 +1692,21 @@ export function removeEntradaDiario(id) {
   const next = getDiario().filter((x) => x.id !== id)
   writeJSON(KEYS.diario, next)
   return next
+}
+
+// ---------- Material y gastos ----------
+
+export function getMaterial() {
+  return readJSON(KEYS.material, [])
+}
+export function saveMaterial(list) {
+  writeJSON(KEYS.material, list)
+  return list
+}
+export function getGastos() {
+  return readJSON(KEYS.gastos, [])
+}
+export function saveGastos(list) {
+  writeJSON(KEYS.gastos, list)
+  return list
 }

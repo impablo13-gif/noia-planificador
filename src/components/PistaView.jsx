@@ -10,6 +10,7 @@ import { fechaLarga } from '../matchday.js'
 import { abrirJugada } from './SesionesView.jsx'
 import BanquilloPanel from './BanquilloPanel.jsx'
 import { AdaptarHoy } from './SesionMinuto.jsx'
+import CapturaRapidaBoton from './CapturaRapida.jsx'
 
 const RAPIDOS = ['presente', 'falta', 'lesion_presente', 'lesion_ausente']
 
@@ -57,6 +58,7 @@ export default function PistaView({ onNavigate }) {
           <strong style={{ minWidth: 190, textAlign: 'center' }}>{fechaLarga(fecha).replace(/^./, (c) => c.toUpperCase())}</strong>
           <button type="button" className="btn btn-ghost btn-icon" onClick={() => setFecha(toISODate(addDays(parseISODate(fecha), 1)))} aria-label="Día siguiente"><ChevronRight size={18} /></button>
         </div>
+        <CapturaRapidaBoton etiqueta="Apuntar" className="btn btn-secondary" />
         <button type="button" className="btn btn-secondary" onClick={() => onNavigate('cronometro')}><Timer size={16} /> Cronómetro</button>
       </PageHeader>
 

@@ -11,6 +11,7 @@ import PlanPartidoPanel from './PlanPartidoPanel.jsx'
 import { getMatches, getOpponents, getPlayers, getPartidosNpa, getInjuries, updateMatch, disponibilidadDe, getJugadoresExternos, getAsistencia, getMovimientosManuales, getPlaybookJugadas, getPlaybookCarpetas } from '../db.js'
 import { EQUIPOS_CLUB_POR_DEFECTO, listaMovimientos } from '../movimientos.js'
 import { avisosConvocatoria } from '../analisisEquipo.js'
+import { compararMinutos } from '../utilidades.js'
 import { computePlayerStats } from '../statsEngine.js'
 import { situacionTarjetas, repartoMinutos, mensajeConvocatoria, fechaLarga, DEBRIEF_VACIO, debriefCompleto } from '../matchday.js'
 import { toISODate } from '../dateUtils.js'
@@ -203,6 +204,17 @@ export default function JornadaView({ org, onOrgChange }) {
                 </div>
               </div>
             )}
+            {conv.jugadores.length > 0 && (
+              <details className="plan-partido">
+                <summary className="link-btn">Plan de minutos (opcional): reparto previsto para comparar luego con Quinteto</summary>
+                <div className="plan-minutos">
+                  {conv.jugadores.map((id) => { const p = players.find((x) => x.id === id); return p && (
+                    <label key={id} className="range-label">{p.nombre} <input type="number" min={0} max={50} value={match.planMinutos?.[id] ?? ''} onChange={(e) => guardar({ planMinutos: { ...(match.planMinutos || {}), [id]: e.target.value === '' ? undefined : Number(e.target.value) } })} style={{ width: 60 }} />'</label>
+                  ) })}
+                  <span className="muted" style={{ fontSize: 12 }}>Total previsto: {Object.values(match.planMinutos || {}).filter((v) => v != null).reduce((a, b) => a + Number(b), 0)}' (de {Number(org.duracionParte || 20) * 2 * 5}' de jugador de campo + portero)</span>
+                </div>
+              </details>
+            )}
             <div style={{ marginTop: 10 }}><SugerenciasPanel modulo="convocatoria" titulo="Avisos de la convocatoria" items={avisosConv} max={4} /></div>
             <div className="table-scroll">
               <table className="eval-table convoc-table">
@@ -371,6 +383,20 @@ export default function JornadaView({ org, onOrgChange }) {
             <>
               <h3 className="card-title">Post-partido{match.resultText ? ` · ${match.resultText}` : ''}</h3>
               <p className="section-hint">Diez minutos al acabar. El foco de la semana lo usa el asistente de planificación al preparar las sesiones.</p>
+              {(() => {
+                const real = npaTodos.find((m) => m.date === match.date)
+                const cmp = match.planMinutos && Object.keys(match.planMinutos).length ? compararMinutos(match.planMinutos, real, players) : null
+                if (!match.planMinutos || !Object.keys(match.planMinutos).length) return null
+                if (!cmp) return <p className="muted" style={{ fontSize: 12.5 }}>Tenías un plan de minutos: importa el partido desde Quinteto para compararlo.</p>
+                return (
+                  <div className="aviso" style={{ marginBottom: 10 }}>
+                    <div className="aviso__body" style={{ width: '100%' }}>
+                      <strong>Minutos previstos frente a reales{cmp.cumplimiento != null ? ` · ${cmp.cumplimiento}% de ajuste` : ''}</strong>
+                      <ul className="sheet-list">{cmp.filas.slice(0, 8).map((f) => <li key={f.id}>{f.nombre}: {f.previsto}' → {f.real}' <span className={f.diff > 3 ? 'neg' : f.diff < -3 ? 'pos' : 'muted'}>({f.diff > 0 ? '+' : ''}{f.diff})</span></li>)}</ul>
+                    </div>
+                  </div>
+                )
+              })()}
               {(match.banquillo?.notas || []).length > 0 && (
                 <div className="aviso" style={{ marginBottom: 10 }}>
                   <div className="aviso__body">

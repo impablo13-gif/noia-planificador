@@ -51,6 +51,9 @@ import FichaRivalView from './components/FichaRivalView.jsx'
 import MensajesView from './components/MensajesView.jsx'
 import CesionesView from './components/CesionesView.jsx'
 import DiarioView from './components/DiarioView.jsx'
+import RevisionSemanalView from './components/RevisionSemanalView.jsx'
+import RepartoMinutosView from './components/RepartoMinutosView.jsx'
+import MaterialView from './components/MaterialView.jsx'
 import InformesConstructorView from './components/InformesConstructorView.jsx'
 import DocumentosView from './components/DocumentosView.jsx'
 import ImportarDocumentacionView from './components/ImportarDocumentacionView.jsx'
@@ -321,6 +324,9 @@ export default function App() {
           {tab === 'mensajes' && <MensajesView />}
           {tab === 'cesiones' && <CesionesView />}
           {tab === 'diario' && <DiarioView />}
+          {tab === 'revision' && <RevisionSemanalView />}
+          {tab === 'reparto' && <RepartoMinutosView />}
+          {tab === 'material' && <MaterialView />}
           {tab === 'plan-real' && <PlanRealView onNavigate={setTab} />}
           {tab === 'automatizaciones' && <AutomatizacionesView />}
           {tab === 'proyectos' && <ProyectosView />}

@@ -11,6 +11,7 @@ import {
 } from '../pendientes.js'
 import SugerenciasPanel from './SugerenciasPanel.jsx'
 import ResumenHoyCard from './ResumenHoyCard.jsx'
+import CapturaRapidaBoton from './CapturaRapida.jsx'
 import { getLastBackupAt, estadoCopiaAuto } from '../backup.js'
 import { calcularAvisos, ASISTENTES, fechaCorta, cuando } from '../asistentesEngine.js'
 import { buildSnapshot } from '../asistentesData.js'
@@ -180,6 +181,7 @@ export default function MiNexoView({ onNavigate }) {
           <h1 className="minexo__title"><Inbox size={22} /> Mi Nexo</h1>
           <p className="muted">{staffNombre ? `${staffNombre} · ` : ''}{rolLabel(perfil.perspectiva || perfil.rol)} · {abiertas} pendiente{abiertas === 1 ? '' : 's'}{grupos.vencidas.length ? ` · ${grupos.vencidas.length} vencida${grupos.vencidas.length === 1 ? '' : 's'}` : ''}</p>
         </div>
+        <CapturaRapidaBoton />
         <div className="minexo__hoy">
           {snap.proximoPartido && (
             <button type="button" className="mini-chip" onClick={() => onNavigate('jornada')}><Trophy size={13} /> Partido {cuando(snap.diasAlPartido)} · {snap.proximoPartido.rival || 'rival por confirmar'}</button>

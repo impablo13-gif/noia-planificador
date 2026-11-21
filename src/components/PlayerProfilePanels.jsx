@@ -3,6 +3,8 @@ import { Activity, ClipboardCheck, Trophy, HeartPulse, Target, MessageSquare, Lo
 import SugerenciasPanel from './SugerenciasPanel.jsx'
 import { construirTabla } from '../informesEngine.js'
 import { objetivosSugeridos } from '../analisisEquipo.js'
+import { guionConversacion } from '../utilidades.js'
+import { playerBienestarHistory as historialBien } from '../bienestarStats.js'
 import {
   getPartidosNpa, getAsistencia, getInjuries, getAnalisisAtalaya, getOrganizacion, getPerfilActivo, getPlayers, disponibilidadDe, ROLES_SANITARIOS, rolLabel,
   ASISTENCIA_ESTADOS, esSanitario, addPlayerObjetivo, updatePlayerObjetivo, removePlayerObjetivo, addPlayerObservacion, removePlayerObservacion,
@@ -239,6 +241,17 @@ export function PlayerSeguimientoPanel({ player, onPlayerChange }) {
     equipo: datosPlan.equipo, asistenciaPct: asis.porcentaje, existentes: objetivos,
   }).map((s) => ({ ...s, accion: { label: 'Añadir', fn: () => apply(addPlayerObjetivo(player.id, { texto: s.texto, area: s.area, fechaLimite: '' })) } })) : []
 
+  // Conversación individual (opcional): guion de 3 preguntas con sus datos y
+  // un resumen dictado que queda en sus observaciones.
+  const [conv, setConv] = useState(null)
+  function prepararConversacion() {
+    const hist = historialBien(player.id).slice(-4)
+    const media = (l) => { const v = l.flatMap((b) => ['sueno', 'energia', 'estres'].map((k) => b[k]).filter((x) => x != null)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null }
+    const ini = media(hist.slice(0, 2))
+    const fin = media(hist.slice(-2))
+    setConv({ ...guionConversacion({ nombre: player.nombre, minutos: datosPlan.ft?.valores.minutos || 0, objetivos, bienestarBaja: ini != null && fin != null && ini - fin >= 0.8, asistenciaPct: asis.porcentaje }), resumen: '' })
+  }
+
   // Informe para la reunión con el jugador o su familia (sin observaciones
   // privadas ni sanitarias): una página imprimible.
   function informeReunion() {
@@ -261,7 +274,20 @@ ${conseguidos.length ? `<h2>Conseguidos</h2><ul>${conseguidos.map((o) => `<li>${
   return (
     <div className="pf">
       <section className="pf-block">
-        <div className="pf-block__title row spread"><span className="row" style={{ gap: 7 }}><Target size={15} /> Plan individual · objetivos</span><button type="button" className="btn btn-ghost btn-sm" onClick={informeReunion}><Printer size={13} /> Hoja para la reunión</button></div>
+        <div className="pf-block__title row spread"><span className="row" style={{ gap: 7 }}><Target size={15} /> Plan individual · objetivos</span><span className="row" style={{ gap: 4 }}><button type="button" className="btn btn-ghost btn-sm" onClick={prepararConversacion}><MessageSquare size={13} /> Preparar conversación</button><button type="button" className="btn btn-ghost btn-sm" onClick={informeReunion}><Printer size={13} /> Hoja para la reunión</button></span></div>
+        {conv && (
+          <div className="aviso" style={{ marginBottom: 8 }}>
+            <div className="aviso__body" style={{ width: '100%' }}>
+              <strong>{conv.titulo}</strong>
+              <ol style={{ margin: '4px 0 6px', paddingLeft: 18 }}>{conv.preguntas.map((q) => <li key={q}>{q}</li>)}</ol>
+              <div className="diario-dictado"><textarea rows={2} value={conv.resumen} onChange={(e) => setConv({ ...conv, resumen: e.target.value })} placeholder="Resumen de la conversación (opcional)" aria-label="Resumen de la conversación" /><DictadoBoton onTexto={(t) => setConv((c) => ({ ...c, resumen: `${c.resumen ? `${c.resumen} ` : ''}${t}` }))} /></div>
+              <div className="row" style={{ gap: 6 }}>
+                <button type="button" className="btn btn-primary btn-sm" disabled={!conv.resumen.trim()} onClick={() => { apply(addPlayerObservacion(player.id, { texto: conv.resumen.trim(), area: 'Entrevista individual', visibilidad: 'cuerpo_tecnico' })); setConv(null) }}>Guardar en su seguimiento</button>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConv(null)}>Cerrar</button>
+              </div>
+            </div>
+          </div>
+        )}
         <SugerenciasPanel modulo="objetivos" titulo="Ideas de objetivo según sus datos" items={sugeridos} max={2} />
         <div className="pf-form">
           <input type="text" value={obj.texto} onChange={(e) => setObj({ ...obj, texto: e.target.value })} placeholder="Ej. Perfilarse para recibir orientado hacia portería contraria" aria-label="Objetivo" />
