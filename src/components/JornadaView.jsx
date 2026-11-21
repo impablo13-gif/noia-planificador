@@ -6,8 +6,10 @@ import LogisticaPanel from './LogisticaPanel.jsx'
 import MarcasPanel from './MarcasPanel.jsx'
 import { CamposForm } from './CamposPersonalizados.jsx'
 import { EstadoPill } from './DisponibilidadPanel.jsx'
-import { getMatches, getOpponents, getPlayers, getPartidosNpa, getInjuries, updateMatch, disponibilidadDe, getJugadoresExternos } from '../db.js'
-import { EQUIPOS_CLUB_POR_DEFECTO } from '../movimientos.js'
+import SugerenciasPanel from './SugerenciasPanel.jsx'
+import { getMatches, getOpponents, getPlayers, getPartidosNpa, getInjuries, updateMatch, disponibilidadDe, getJugadoresExternos, getAsistencia, getMovimientosManuales, getPlaybookJugadas, getPlaybookCarpetas } from '../db.js'
+import { EQUIPOS_CLUB_POR_DEFECTO, listaMovimientos } from '../movimientos.js'
+import { avisosConvocatoria } from '../analisisEquipo.js'
 import { computePlayerStats } from '../statsEngine.js'
 import { situacionTarjetas, repartoMinutos, mensajeConvocatoria, fechaLarga, DEBRIEF_VACIO, debriefCompleto } from '../matchday.js'
 import { toISODate } from '../dateUtils.js'
@@ -129,6 +131,31 @@ export default function JornadaView({ org, onOrgChange }) {
 
   const enRiesgo = filas.filas.filter((f) => f.tarjetas.aUnaDeSancion || f.tarjetas.cicloCumplido || f.tarjetas.rojas > 0)
 
+  // Avisos opcionales de la convocatoria (carga con otros equipos, minutos
+  // recientes, tarjetas, restricciones, puestos y finales de parte).
+  const npaTodos = getPartidosNpa()
+  const avisosConv = conv.jugadores.length ? avisosConvocatoria({
+    fecha: match.date, convocados: conv.jugadores, players,
+    movs: listaMovimientos({ asistencia: getAsistencia(), manuales: getMovimientosManuales(), matches }),
+    partidosNpa: npaTodos.filter((m) => !m.equipo || /juvenil/i.test(m.equipo)),
+    dispPorId: Object.fromEntries(filas.filas.map((f) => [f.id, f.disp])),
+    tarjetasPorId: Object.fromEntries(filas.filas.map((f) => [f.id, f.tarjetas])),
+  }).filter((a) => !/amarilla de sanción/.test(a.texto)) : []
+
+  // Plan de partido (opcional): claves y ABP elegidas del Playbook; los
+  // precedentes contra el rival salen solos de Quinteto.
+  const plan = { claves: '', abp: [], ...(match.plan || {}) }
+  const setPlan = (patch) => guardar({ plan: { ...plan, ...patch } })
+  const jugadasPb = getPlaybookJugadas()
+  const carpetasPb = getPlaybookCarpetas()
+  const nombreRival = (rival?.name || '').trim().toLowerCase()
+  const precedentes = nombreRival ? npaTodos.filter((m) => (m.rivalName || '').trim().toLowerCase() === nombreRival && m.date < match.date).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 3) : []
+  const fasesDe = (m, tipo) => {
+    const c = {}
+    ;(m.goalEvents || []).filter((e) => e.type === tipo && e.phase).forEach((e) => { c[e.phase] = (c[e.phase] || 0) + 1 })
+    return Object.entries(c).map(([k, v]) => `${k} ${v}`).join(', ')
+  }
+
   return (
     <div className="jornada">
       <PageHeader icon={Trophy} title="Jornada de partido" hint="Convocatoria, aviso al grupo, hoja para la pista y post-partido, en una sola pantalla.">
@@ -174,6 +201,7 @@ export default function JornadaView({ org, onOrgChange }) {
                 </div>
               </div>
             )}
+            <div style={{ marginTop: 10 }}><SugerenciasPanel modulo="convocatoria" titulo="Avisos de la convocatoria" items={avisosConv} max={4} /></div>
             <div className="table-scroll">
               <table className="eval-table convoc-table">
                 <thead>
@@ -296,8 +324,34 @@ export default function JornadaView({ org, onOrgChange }) {
               {!SCOUTING.some(([k]) => rival?.scouting?.[k]?.trim()) && <p className="muted">Sin scouting guardado.</p>}
               {(match.gruposTacticos || []).length > 0 && (<><h4>Grupos tácticos</h4><ul className="sheet-list">{match.gruposTacticos.map((g) => <li key={g.id || g.nombre}>{g.nombre}</li>)}</ul></>)}
               {match.observaciones?.trim() && (<><h4>Notas</h4><p>{match.observaciones}</p></>)}
+              {precedentes.length > 0 && (<><h4>Precedentes</h4><ul className="sheet-list">{precedentes.map((m) => <li key={m.id}>{m.date}: {m.teamGoals}-{m.rivalScore}{fasesDe(m, 'against') ? <span className="muted"> · encajados: {fasesDe(m, 'against')}</span> : ''}</li>)}</ul></>)}
             </div>
           </div>
+          {(plan.claves.trim() || plan.abp.length > 0) && (
+            <div className="match-sheet__cols">
+              {plan.claves.trim() && <div><h4>Claves del partido</h4><p style={{ whiteSpace: 'pre-line' }}>{plan.claves}</p></div>}
+              {plan.abp.length > 0 && <div><h4>ABP</h4><ul className="sheet-list">{plan.abp.map((id) => { const j = jugadasPb.find((x) => x.id === id); return j && <li key={id}>{j.nombre}{j.carpetaId ? <span className="muted"> · {carpetasPb.find((c) => c.id === j.carpetaId)?.nombre}</span> : ''}</li> })}</ul></div>}
+            </div>
+          )}
+          <details className="no-print plan-partido">
+            <summary className="link-btn">Añadir plan de partido a la hoja (opcional)</summary>
+            <div className="grid cols-2" style={{ marginTop: 8 }}>
+              <div className="field">
+                <label className="field__label">Claves del partido</label>
+                <textarea rows={4} defaultValue={plan.claves} onBlur={(e) => setPlan({ claves: e.target.value })} placeholder="3-4 ideas para el vestuario" />
+              </div>
+              <div className="field">
+                <label className="field__label">ABP que llevamos ({plan.abp.length})</label>
+                {jugadasPb.length === 0 ? <p className="muted" style={{ fontSize: 12.5 }}>No hay jugadas en el Playbook.</p> : (
+                  <div className="ib-lista">
+                    {jugadasPb.map((j) => (
+                      <label key={j.id} className="ib-check"><input type="checkbox" checked={plan.abp.includes(j.id)} onChange={() => setPlan({ abp: plan.abp.includes(j.id) ? plan.abp.filter((x) => x !== j.id) : [...plan.abp, j.id] })} /> {j.nombre} <span className="muted">{carpetasPb.find((c) => c.id === j.carpetaId)?.nombre || ''}</span></label>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </details>
           <div className="match-sheet__write">
             <h4>Durante el partido</h4>
             <div className="write-lines"><span>1ª parte</span><span>2ª parte</span><span>Tiempos muertos</span><span>Faltas</span></div>
@@ -313,6 +367,15 @@ export default function JornadaView({ org, onOrgChange }) {
             <>
               <h3 className="card-title">Post-partido{match.resultText ? ` · ${match.resultText}` : ''}</h3>
               <p className="section-hint">Diez minutos al acabar. El foco de la semana lo usa el asistente de planificación al preparar las sesiones.</p>
+              {(match.banquillo?.notas || []).length > 0 && (
+                <div className="aviso" style={{ marginBottom: 10 }}>
+                  <div className="aviso__body">
+                    <strong>Notas del banquillo</strong>
+                    <ul className="sheet-list">{match.banquillo.notas.map((n) => <li key={n.id}><span className="muted">{n.parte}ª · {n.hora}</span> {n.texto}</li>)}</ul>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDebrief({ notas: [debrief.notas, ...match.banquillo.notas.map((n) => `(${n.parte}ª) ${n.texto}`)].filter(Boolean).join('\n') })}>Pasarlas a las notas del post-partido</button>
+                  </div>
+                </div>
+              )}
               <div className="field">
                 <label className="field__label">Valoración general</label>
                 <div className="chip-group">

@@ -1146,3 +1146,13 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .cmp-bar { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 999px; opacity: .7; }
 .cmp-mejor { background: color-mix(in srgb, var(--success-600) 12%, transparent) !important; font-weight: 700; color: var(--success-600); }
 @media (max-width: 900px) { .pr-semanas { grid-template-columns: 1fr; } .pr-sesiones li { grid-template-columns: 1fr 1fr; } .pr-sesiones li > .muted { grid-column: 1 / 3; } }
+
+/* ---------- Banquillo (modo pista) ---------- */
+.banq { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--hairline); border-radius: 14px; padding: 12px; margin-top: 8px; }
+.banq__faltas { display: inline-flex; align-items: center; gap: 10px; }
+.banq__faltas strong { font-size: 30px; min-width: 32px; text-align: center; }
+.banq__aviso { color: var(--warn-600); }
+.banq__nota { display: flex; gap: 6px; flex: 1 1 360px; align-items: center; }
+.banq__nota input { flex: 1; }
+.banq__notas { width: 100%; list-style: none; margin: 0; padding: 0; font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
+.plan-partido { margin-top: 12px; }

@@ -8,6 +8,7 @@ import { getEventsInRange } from '../eventsEngine.js'
 import { toISODate, parseISODate, addDays } from '../dateUtils.js'
 import { fechaLarga } from '../matchday.js'
 import { abrirJugada } from './SesionesView.jsx'
+import BanquilloPanel from './BanquilloPanel.jsx'
 
 const RAPIDOS = ['presente', 'falta', 'lesion_presente', 'lesion_ausente']
 
@@ -17,7 +18,9 @@ export default function PistaView({ onNavigate }) {
   const [fecha, setFecha] = useState(() => toISODate(new Date()))
   const [tick, setTick] = useState(0)
   const players = useMemo(() => getPlayers(), [])
-  const esPartido = getMatches().some((m) => m.date === fecha)
+  const partidoDia = getMatches().find((m) => m.date === fecha)
+  const esPartido = !!partidoDia
+  const [verBanquillo, setVerBanquillo] = useState(false)
   const kind = esPartido ? 'partido' : 'entreno'
   const estados = estadosParaKind(kind)
   const actual = getAsistenciaForDate(fecha)?.estados || {}
@@ -55,6 +58,13 @@ export default function PistaView({ onNavigate }) {
         </div>
         <button type="button" className="btn btn-secondary" onClick={() => onNavigate('cronometro')}><Timer size={16} /> Cronómetro</button>
       </PageHeader>
+
+      {esPartido && (
+        <div style={{ marginBottom: 12 }}>
+          <button type="button" className={`btn ${verBanquillo ? 'btn-secondary' : 'btn-ghost'} btn-sm`} onClick={() => setVerBanquillo((v) => !v)}>{verBanquillo ? 'Ocultar banquillo' : 'Banquillo: faltas, tiempo muerto y notas (opcional)'}</button>
+          {verBanquillo && <BanquilloPanel key={partidoDia.id} matchId={partidoDia.id} />}
+        </div>
+      )}
 
       <div className="pista-top">
         <div className="pista-dia">
