@@ -8,6 +8,7 @@ import PlayerLoadPanel from './PlayerLoadPanel.jsx'
 import PlayerConceptosPanel from './PlayerConceptosPanel.jsx'
 import RadarChart from './RadarChart.jsx'
 import { PlayerResumenPanel, PlayerSeguimientoPanel } from './PlayerProfilePanels.jsx'
+import { CamposForm, definicionesDe } from './CamposPersonalizados.jsx'
 import { addPlayer, updatePlayer, removePlayer, PUESTOS, LATERALIDADES, CUALIDADES_EJES } from '../db.js'
 
 const TABS = [
@@ -98,7 +99,7 @@ export default function PlayerModal({ player: initialPlayer, onClose, onSaved })
     >
       {player.id && (
         <div className="chip-group" style={{ marginBottom: 18 }}>
-          {TABS.map((t) => (
+          {[...TABS, ...(definicionesDe('jugador').length ? [{ id: 'campos', label: 'Campos' }] : [])].map((t) => (
             <button key={t.id} type="button" className={`chip${tab === t.id ? ' is-active' : ''}`} onClick={() => setTab(t.id)}>
               {t.label}
             </button>
@@ -191,6 +192,16 @@ export default function PlayerModal({ player: initialPlayer, onClose, onSaved })
         </div>
       )}
 
+      {player.id && tab === 'campos' && (
+        <CamposForm
+          entidad="jugador"
+          valores={player.campos}
+          onChange={(campos) => {
+            updatePlayer(player.id, { campos })
+            setPlayer({ ...player, campos })
+          }}
+        />
+      )}
       {player.id && tab === 'resumen' && <PlayerResumenPanel player={player} onGoTab={setTab} />}
       {player.id && tab === 'seguimiento' && <PlayerSeguimientoPanel player={player} onPlayerChange={setPlayer} />}
 

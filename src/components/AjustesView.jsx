@@ -5,6 +5,7 @@ import { updateOrganizacion, addStaffMember, updateStaffMember, removeStaffMembe
 import { BRAND } from '../brand.js'
 import { EQUIPOS_CLUB_POR_DEFECTO } from '../movimientos.js'
 import { IaAjustes } from './IaComponents.jsx'
+import { CamposEditor } from './CamposPersonalizados.jsx'
 import { getUiPrefs, setUiPrefs } from '../uiPrefs.js'
 import { NAV_GROUPS, ALL_SECTIONS } from '../navigation.js'
 
@@ -297,6 +298,8 @@ export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
           ))}
         </div>
       </section>
+
+      <CamposEditor org={draft} onChange={refreshStaff} />
 
       <IaAjustes />
 

@@ -4,6 +4,7 @@ import PageHeader from './PageHeader.jsx'
 import { PreguntarAqui, DictadoBoton } from './IaComponents.jsx'
 import LogisticaPanel from './LogisticaPanel.jsx'
 import MarcasPanel from './MarcasPanel.jsx'
+import { CamposForm } from './CamposPersonalizados.jsx'
 import { EstadoPill } from './DisponibilidadPanel.jsx'
 import { getMatches, getOpponents, getPlayers, getPartidosNpa, getInjuries, updateMatch, disponibilidadDe, getJugadoresExternos } from '../db.js'
 import { EQUIPOS_CLUB_POR_DEFECTO } from '../movimientos.js'
@@ -338,6 +339,7 @@ export default function JornadaView({ org, onOrgChange }) {
                 <label className="field__label row spread">Notas (individuales, incidencias, árbitro…) <DictadoBoton onTexto={(t) => setDebrief({ notas: `${debrief.notas ? `${debrief.notas} ` : ''}${t}` })} /></label>
                 <textarea rows={3} value={debrief.notas} onChange={(e) => setDebrief({ notas: e.target.value })} />
               </div>
+              <CamposForm entidad="partido" valores={match.campos} onChange={(campos) => guardar({ campos })} />
               {debriefCompleto(match.debrief) && (
                 <PreguntarAqui
                   etiqueta="Proponer la semana"

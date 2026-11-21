@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { NotebookPen, Plus, Copy, Trash2, Save, X, Search, CalendarPlus, Flame, ChevronDown, ChevronUp, CalendarRange } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
 import { DictadoBoton } from './IaComponents.jsx'
+import { CamposForm } from './CamposPersonalizados.jsx'
 import { getSesiones, saveSesion, removeSesion, getTareas, uid, getMatches } from '../db.js'
 import { FASES_CARGA, CONTENIDOS_BASE, minutosSesion, filtrarSesiones, planSemana } from '../sesionesEngine.js'
 import { getEventsInRange } from '../eventsEngine.js'
@@ -95,6 +96,7 @@ function Editor({ inicial, tareas, onCancel, onSave }) {
         </div>
         <div className="field"><label className="field__label row spread">Observaciones <DictadoBoton onTexto={(t) => set({ observaciones: `${s.observaciones ? `${s.observaciones} ` : ''}${t}` })} /></label><textarea rows={2} value={s.observaciones} onChange={(e) => set({ observaciones: e.target.value })} placeholder="Qué funcionó, qué cambiarías, incidencias" /></div>
       </div>
+      <CamposForm entidad="sesion" valores={s.campos} onChange={(campos) => set({ campos })} />
       <div className="row" style={{ gap: 8, justifyContent: 'flex-end' }}>
         <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>Cancelar</button>
         <button type="button" className="btn btn-primary btn-sm" onClick={guardar} disabled={!s.fecha}><Save size={14} /> Guardar sesión</button>

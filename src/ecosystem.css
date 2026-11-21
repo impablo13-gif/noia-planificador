@@ -886,3 +886,14 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .panel-block--full { grid-column: 1 / -1; }
 .panel-block > .ops-card, .panel-block > section { height: 100%; }
 @media (max-width: 1100px) { .panel-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Campos personalizados ---------- */
+.campos-form { display: flex; flex-direction: column; gap: 8px; }
+.escala { display: flex; gap: 4px; flex-wrap: wrap; }
+.campos-resumen { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px 16px; margin: 0; }
+.campos-resumen dt { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-500); font-weight: 600; }
+.campos-resumen dd { margin: 0; font-size: 14px; font-weight: 600; }
+.campos-editor { display: flex; flex-direction: column; gap: 8px; }
+.campos-editor__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px; border-radius: 10px; background: var(--gray-50); }
+.campos-editor__row input[type='text'] { flex: 1 1 180px; }
+.campos-editor__row select { width: auto; }

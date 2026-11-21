@@ -10,6 +10,7 @@ import { resumenAsistencia, puedeVer, VISIBILIDADES, AREAS_SEGUIMIENTO, ESTADOS_
 import { parseISODate } from '../dateUtils.js'
 import { EstadoPill } from './DisponibilidadPanel.jsx'
 import { DictadoBoton } from './IaComponents.jsx'
+import { CamposResumen, definicionesDe } from './CamposPersonalizados.jsx'
 
 function autorDe(item, org) {
   return org.staff.find((s) => s.id === item.autorStaffId)?.nombre || rolLabel(item.autorRol)
@@ -70,6 +71,13 @@ export function PlayerResumenPanel({ player, onGoTab }) {
           {disp.origen === 'lesion' && <span className="muted">según Lesiones</span>}
         </div>
       </section>
+
+      {definicionesDe('jugador').some((c) => c.visible) && (
+        <section className="pf-block">
+          <div className="pf-block__title">Datos del club</div>
+          <CamposResumen entidad="jugador" valores={player.campos} />
+        </section>
+      )}
 
       <section className="pf-block">
         <div className="pf-block__title"><Trophy size={15} /> Competición <span className="muted">(partidos importados)</span></div>
