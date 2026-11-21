@@ -7,6 +7,7 @@ import MarcasPanel from './MarcasPanel.jsx'
 import { CamposForm } from './CamposPersonalizados.jsx'
 import { EstadoPill } from './DisponibilidadPanel.jsx'
 import SugerenciasPanel from './SugerenciasPanel.jsx'
+import PlanPartidoPanel from './PlanPartidoPanel.jsx'
 import { getMatches, getOpponents, getPlayers, getPartidosNpa, getInjuries, updateMatch, disponibilidadDe, getJugadoresExternos, getAsistencia, getMovimientosManuales, getPlaybookJugadas, getPlaybookCarpetas } from '../db.js'
 import { EQUIPOS_CLUB_POR_DEFECTO, listaMovimientos } from '../movimientos.js'
 import { avisosConvocatoria } from '../analisisEquipo.js'
@@ -176,6 +177,7 @@ export default function JornadaView({ org, onOrgChange }) {
         <div className="segmented">
           <button type="button" className={tab === 'convocatoria' ? 'is-active' : ''} onClick={() => setTab('convocatoria')}><Users size={13} /> Convocatoria</button>
           <button type="button" className={tab === 'logistica' ? 'is-active' : ''} onClick={() => setTab('logistica')}><Luggage size={13} /> Logística</button>
+          <button type="button" className={tab === 'plan' ? 'is-active' : ''} onClick={() => setTab('plan')}><ClipboardPen size={13} /> Plan de partido</button>
           <button type="button" className={tab === 'hoja' ? 'is-active' : ''} onClick={() => setTab('hoja')}><FileText size={13} /> Hoja de partido</button>
           <button type="button" className={tab === 'marcas' ? 'is-active' : ''} onClick={() => setTab('marcas')}><Timer size={13} /> Marcas</button>
           <button type="button" className={tab === 'post' ? 'is-active' : ''} onClick={() => setTab('post')}><ClipboardPen size={13} /> Post-partido{debriefCompleto(match.debrief) ? ' ✓' : ''}</button>
@@ -295,6 +297,8 @@ export default function JornadaView({ org, onOrgChange }) {
       {tab === 'marcas' && <MarcasPanel match={match} onMatchPatch={guardar} />}
 
       {tab === 'logistica' && <LogisticaPanel match={match} org={org} onOrgChange={onOrgChange} onMatchPatch={guardar} />}
+
+      {tab === 'plan' && <PlanPartidoPanel key={match.id} match={match} rival={rival} org={org} onGuardado={() => setMatches(getMatches().slice().sort((x, y) => x.date.localeCompare(y.date)))} />}
 
       {tab === 'hoja' && (
         <section className="card match-sheet">
