@@ -5,6 +5,8 @@ import { updateOrganizacion, addStaffMember, updateStaffMember, removeStaffMembe
 import { BRAND } from '../brand.js'
 import { EQUIPOS_CLUB_POR_DEFECTO } from '../movimientos.js'
 import { IaAjustes } from './IaComponents.jsx'
+import { getUiPrefs, setUiPrefs } from '../uiPrefs.js'
+import { NAV_GROUPS, ALL_SECTIONS } from '../navigation.js'
 
 const PALETA = ['#3355d1', '#0f766e', '#7c3aed', '#c2410c', '#be123c', '#15803d', '#1e293b', '#b45309']
 
@@ -37,6 +39,74 @@ function EntrenosHabituales() {
         <div className="field" style={{ margin: 0 }}><label className="field__label">Hasta (fin de temporada)</label><input type="date" value={rule.toDate || ''} onChange={(e) => patch({ toDate: e.target.value })} /></div>
       </div>
       <p className="section-hint">Genera los entrenos del calendario. Para cancelar, mover o añadir un día concreto, hazlo desde el propio calendario.</p>
+    </section>
+  )
+}
+
+// Apariencia y menú de ESTE dispositivo.
+function AparienciaYMenu() {
+  const [ui, setUi] = useState(getUiPrefs)
+  const set = (patch) => setUi(setUiPrefs(patch))
+  const setMenu = (patch) => set({ menu: { ...ui.menu, ...patch } })
+  const opciones = (campo, lista) => (
+    <div className="segmented">
+      {lista.map(([v, l]) => <button key={v} type="button" className={ui[campo] === v ? 'is-active' : ''} onClick={() => set({ [campo]: v })}>{l}</button>)}
+    </div>
+  )
+  const todas = NAV_GROUPS.flatMap((g) => g.items.map((i) => ({ ...i, grupo: g.label })))
+  const ordenGrupo = (grupo) => {
+    const items = todas.filter((i) => i.grupo === grupo)
+    const orden = ui.menu.orden || []
+    return items.sort((a, b) => ((orden.indexOf(a.id) + 1 || 999) - (orden.indexOf(b.id) + 1 || 999)))
+  }
+  function mover(item, dir) {
+    const lista = ordenGrupo(item.grupo).map((i) => i.id)
+    const i = lista.indexOf(item.id)
+    const j = i + dir
+    if (j < 0 || j >= lista.length) return
+    ;[lista[i], lista[j]] = [lista[j], lista[i]]
+    const resto = (ui.menu.orden || []).filter((id) => !lista.includes(id))
+    setMenu({ orden: [...resto, ...lista] })
+  }
+  const toggle = (campo, id) => {
+    const lista = ui.menu[campo] || []
+    setMenu({ [campo]: lista.includes(id) ? lista.filter((x) => x !== id) : [...lista, id] })
+  }
+  return (
+    <section className="card">
+      <h3 className="card-title">Apariencia y menú <span className="muted" style={{ fontWeight: 400, fontSize: 13 }}>· solo en este dispositivo</span></h3>
+      <div className="apariencia-grid">
+        <div className="field"><label className="field__label">Tema</label>{opciones('tema', [['auto', 'Automático'], ['claro', 'Claro'], ['oscuro', 'Oscuro']])}</div>
+        <div className="field"><label className="field__label">Densidad</label>{opciones('densidad', [['comoda', 'Cómoda'], ['compacta', 'Compacta']])}</div>
+        <div className="field"><label className="field__label">Esquinas</label>{opciones('esquinas', [['suave', 'Suaves'], ['normal', 'Normales'], ['recta', 'Rectas']])}</div>
+        <div className="field">
+          <label className="field__label">Tamaño del contenido · {ui.escala}%</label>
+          <input type="range" min={85} max={125} step={5} value={ui.escala} onChange={(e) => set({ escala: Number(e.target.value) })} aria-label="Tamaño del contenido" />
+        </div>
+      </div>
+      <h4 className="group-title">Menú lateral</h4>
+      <p className="section-hint">Oculta lo que no uses (no se borra nada y lo recuperas aquí), cambia el orden o marca favoritos para tenerlos arriba del todo.</p>
+      <div className="menu-editor">
+        {NAV_GROUPS.map((g) => (
+          <div key={g.label} className="menu-editor__group">
+            <strong>{g.label}</strong>
+            {ordenGrupo(g.label).map((item, idx, arr) => {
+              const oculta = (ui.menu.ocultas || []).includes(item.id)
+              const fav = (ui.menu.favoritos || []).includes(item.id)
+              return (
+                <div key={item.id} className={`menu-editor__row${oculta ? ' is-hidden' : ''}`}>
+                  <span>{item.label}</span>
+                  <button type="button" className={`btn btn-ghost btn-sm btn-icon${fav ? ' is-fav' : ''}`} onClick={() => toggle('favoritos', item.id)} aria-label={fav ? `Quitar ${item.label} de favoritos` : `Marcar ${item.label} como favorito`} aria-pressed={fav}>★</button>
+                  <button type="button" className="btn btn-ghost btn-sm btn-icon" onClick={() => mover(item, -1)} disabled={idx === 0} aria-label={`Subir ${item.label}`}>↑</button>
+                  <button type="button" className="btn btn-ghost btn-sm btn-icon" onClick={() => mover(item, 1)} disabled={idx === arr.length - 1} aria-label={`Bajar ${item.label}`}>↓</button>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => toggle('ocultas', item.id)} disabled={item.id === 'hoy'}>{oculta ? 'Mostrar' : 'Ocultar'}</button>
+                </div>
+              )
+            })}
+          </div>
+        ))}
+      </div>
+      <p className="section-hint">Las pestañas de cada sección siguen accesibles desde la búsqueda (Ctrl K). {ALL_SECTIONS.length} pantallas en total.</p>
     </section>
   )
 }
@@ -117,6 +187,8 @@ export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
           <p className="section-hint">El escudo se cambia pulsando sobre él en la barra lateral.</p>
         </div>
       </section>
+
+      <AparienciaYMenu />
 
       <EntrenosHabituales />
 

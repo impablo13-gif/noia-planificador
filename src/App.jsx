@@ -32,6 +32,7 @@ import { getOrganizacion, getPerfilActivo, setPerfilActivo, ROLES_SANITARIOS, is
 import BienvenidaView from './components/BienvenidaView.jsx'
 import { BRAND } from './brand.js'
 import { NAV_GROUPS, ALL_SECTIONS, SUBSECCIONES, PADRE } from './navigation.js'
+import { getUiPrefs, aplicarUi, aplicarMenu } from './uiPrefs.js'
 import JornadaView from './components/JornadaView.jsx'
 import SesionesView from './components/SesionesView.jsx'
 import ContenidosView from './components/ContenidosView.jsx'
@@ -78,6 +79,22 @@ export default function App() {
   const [focusAnalisisProyectoId, setFocusAnalisisProyectoId] = useState(null)
   const [showWhiteboard, setShowWhiteboard] = useState(false)
   const [showSearch, setShowSearch] = useState(false)
+  const [ui, setUi] = useState(getUiPrefs)
+
+  // Preferencias de interfaz del dispositivo: se aplican al arrancar, cuando
+  // cambian en Ajustes y cuando el sistema cambia de claro a oscuro.
+  useEffect(() => {
+    aplicarUi(ui)
+    const onUi = (e) => setUi(e.detail)
+    const mq = window.matchMedia?.('(prefers-color-scheme: dark)')
+    const onMq = () => aplicarUi(getUiPrefs())
+    window.addEventListener('nexo:ui', onUi)
+    mq?.addEventListener?.('change', onMq)
+    return () => {
+      window.removeEventListener('nexo:ui', onUi)
+      mq?.removeEventListener?.('change', onMq)
+    }
+  }, [ui])
 
   useEffect(() => {
     const onHash = () => setTabState(sectionFromHash())
@@ -154,7 +171,12 @@ export default function App() {
         </button>
 
         <nav className="sidebar-nav" aria-label="Secciones">
-          {NAV_GROUPS.map((g) => (
+          {[
+            ...(ui.menu.favoritos?.length
+              ? [{ label: 'Favoritos', items: ui.menu.favoritos.map((id) => ALL_SECTIONS.find((s) => s.id === id)).filter(Boolean) }]
+              : []),
+            ...aplicarMenu(NAV_GROUPS, ui.menu),
+          ].map((g) => (
             <div key={g.label} className="sidebar-nav__group">
               <div className="sidebar-nav__group-label">{g.label}</div>
               {g.items.map(({ id, label, icon: Icon }) => (
