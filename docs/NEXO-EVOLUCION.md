@@ -449,3 +449,32 @@ al grupo (Herramientas). 11. ¿Ceder o subir? (Plantilla). 12. Informe mensual
 (Informes → Memoria → Este mes / Mes anterior). 13. Diario del entrenador
 (Mi Nexo → Diario): dictado por voz, la IA lo desarrolla en una página; sin IA,
 texto preparado para copiar; vista por temas y resumen de temporada.
+
+## 11. Utilidades del entrenador único, campogramas del USB, Ollama y extras profesionales (21/11/2026)
+
+Todo como utilidad opcional, nunca como obligación.
+
+**Utilidades**: Semana en un clic (Sesiones) · Captura rápida con voz y foto
+que se coloca sola (Mi Nexo y Modo pista) · Revisión semanal en 5 minutos
+(Mi Nexo; su foco alimenta la semana siguiente) · Reparto de minutos con mínimo
+opcional (Plantilla) · Preparar conversación individual con guion y resumen
+dictado (ficha del jugador) · Mensajes para familias y calendario .ics para
+compartir (Herramientas → Mensajes) · Plan de minutos previsto frente a real
+(Jornada) · Marcador e ideas para el descanso en el banquillo · Material y
+gastos (Herramientas) · Recursos de formación del disco E: enlazados a los
+principios del modelo · Autoevaluación trimestral (Diario).
+
+**Campogramas del USB** (`datos-pablo/campogramas_usb.py`): 239 presentaciones
+convertidas con LibreOffice; se recorta solo la pista dibujada.
+`campogramas-usb.nexo.json` = 211 tareas del primer equipo con campograma;
+`sesiones-primer-equipo-dropbox.nexo.json` ahora con 150 bloques con su dibujo.
+`recursos-formacion.nexo.json` = índice de 1.204 recursos de E: (solo rutas).
+
+**Ollama**: Ajustes detecta Ollama, lista los modelos instalados, «Usar
+Ollama» en un clic y «Probar» (probado: qwen2.5:3b responde en ~4 s).
+
+**Extras profesionales**: plan por zonas contra el rival (salida de presión,
+B.L., B.M., B.C., esquina, 5x4) en el Plan de partido y su Word · informe de
+scouting estructurado en Word (Rivales → Ficha automática) · informe del
+partido redactado por la IA con las estadísticas de Quinteto (post-partido) ·
+uso del Playbook: ABP llevadas a partidos que no se entrenan.

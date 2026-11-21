@@ -107,6 +107,14 @@ export function docxPlanPartido(plan, ctx = {}) {
     [celdaDato('Sistema', plan.rivalSistema, 5270), celdaDato('Jugadores clave', plan.rivalClave, 5270)],
     [{ ...bloque('Puntos fuertes', plan.rivalFuertes), w: 5270 }, { ...bloque('Puntos débiles (dónde atacarles)', plan.rivalDebiles), w: 5270 }],
   ], { anchos: [5270, 5270], ancho: ANCHO }))
+  const zonas = Object.entries(plan.zonas || {}).filter(([, v]) => v && (v.rival?.trim() || v.nuestra?.trim()))
+  if (zonas.length) {
+    x.push(p([{ t: 'PLAN POR ZONAS', b: true, color: AZUL, size: 11 }], { before: 140, after: 40 }))
+    x.push(tabla([
+      [{ w: 2600, fill: AZUL_SUAVE, c: [p([{ t: 'ZONA', b: true, size: 8, color: AZUL }])] }, { w: 3970, fill: AZUL_SUAVE, c: [p([{ t: 'QUÉ HACE EL RIVAL', b: true, size: 8, color: AZUL }])] }, { w: 3970, fill: AZUL_SUAVE, c: [p([{ t: 'NUESTRA RESPUESTA', b: true, size: 8, color: AZUL }])] }],
+      ...zonas.map(([z, v]) => [{ w: 2600, c: [p([{ t: z, b: true, size: 9.5 }])] }, { w: 3970, c: [p([{ t: v.rival || ' ', size: 9.5 }])] }, { w: 3970, c: [p([{ t: v.nuestra || ' ', size: 9.5 }])] }]),
+    ], { anchos: [2600, 3970, 3970], ancho: ANCHO }))
+  }
   x.push(p([{ t: 'MOMENTOS DEL PARTIDO', b: true, color: AZUL, size: 11 }], { before: 140, after: 40 }))
   x.push(tabla([
     [{ ...bloque('Inicio de partido / de cada parte', plan.inicio), w: 5270 }, { ...bloque('Finales de parte (últimos 5\')', plan.finales), w: 5270 }],
@@ -123,5 +131,30 @@ export function docxPlanPartido(plan, ctx = {}) {
   }
   x.push(p([{ t: 'DESCANSO', b: true, color: AZUL, size: 11 }], { before: 140, after: 40 }))
   x.push(tabla([[{ w: ANCHO, c: [p([{ t: plan.descanso || ' ', size: 10 }]), p(' '), p(' '), p(' ')] }]], { anchos: [ANCHO], ancho: ANCHO }))
+  return doc.generar(x.join(''))
+}
+
+// Informe de scouting del rival. info: { rival, fecha, sistema, salidaPresion,
+// ataque, transiciones, defensa, abpFavor, abpContra, portero, jugadoresClave,
+// conclusiones, precedentes [texto], fases [texto] }
+export function docxScouting(info, ctx = {}) {
+  const doc = crearDocumento()
+  const x = []
+  const lista = (v) => (Array.isArray(v) ? v : String(v || '').split('\n')).filter((t) => t && t.trim())
+  const bloque = (titulo, v, w) => ({ w, c: [p([{ t: titulo, b: true, size: 8, color: AZUL, caps: true }], { after: 20 }), ...(lista(v).length ? lista(v).map((t) => p([{ t, size: 10 }], { bullet: true, after: 10 })) : [p(' '), p(' ')])] })
+  x.push(tabla([[
+    { w: 7340, fill: AZUL, vAlign: 'center', c: [p([{ t: 'INFORME DE SCOUTING', b: true, color: 'FFFFFF', size: 9 }], { after: 0 }), p([{ t: info.rival || 'Rival', b: true, color: 'FFFFFF', size: 16 }], { after: 0 })] },
+    { w: 3200, fill: AZUL, vAlign: 'center', c: [p([{ t: [ctx.club, ctx.equipo].filter(Boolean).join(' · '), color: 'FFFFFF', size: 9 }], { align: 'right', after: 0 }), p([{ t: fechaLarga(info.fecha), color: 'FFFFFF', size: 9 }], { align: 'right', after: 0 })] },
+  ]], { anchos: [7340, 3200], ancho: ANCHO, borde: AZUL }))
+  x.push(p(' ', { after: 40 }))
+  x.push(tabla([
+    [celdaDato('Sistema habitual', info.sistema, 5270), celdaDato('Jugadores clave', info.jugadoresClave, 5270)],
+    [bloque('Salida de presión', info.salidaPresion, 5270), bloque('Ataque posicional', info.ataque, 5270)],
+    [bloque('Transiciones', info.transiciones, 5270), bloque('Defensa', info.defensa, 5270)],
+    [bloque('ABP a favor (suyas)', info.abpFavor, 5270), bloque('ABP en contra (cómo defienden)', info.abpContra, 5270)],
+    [bloque('Portero / portero-jugador', info.portero, 5270), bloque('Precedentes y datos', [...lista(info.precedentes), ...lista(info.fases)], 5270)],
+  ], { anchos: [5270, 5270], ancho: ANCHO }))
+  x.push(p([{ t: 'CONCLUSIONES PARA EL PLAN DE PARTIDO', b: true, color: AZUL, size: 11 }], { before: 140, after: 40 }))
+  x.push(tabla([[{ w: ANCHO, c: lista(info.conclusiones).length ? lista(info.conclusiones).map((t) => p([{ t, size: 10 }], { bullet: true })) : [p(' '), p(' '), p(' ')] }]], { anchos: [ANCHO], ancho: ANCHO }))
   return doc.generar(x.join(''))
 }

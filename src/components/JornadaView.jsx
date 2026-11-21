@@ -397,6 +397,17 @@ export default function JornadaView({ org, onOrgChange }) {
                   </div>
                 )
               })()}
+              {(() => {
+                const real = npaTodos.find((m) => m.date === match.date)
+                if (!real) return null
+                const top = [...(real.players || [])].sort((x, y) => (y.seconds || 0) - (x.seconds || 0)).map((pl) => `${pl.name}: ${Math.round((pl.seconds || 0) / 60)}', ${pl.goals || 0} g, ${pl.assists || 0} a, ${(pl.shotsOn || 0) + (pl.shotsOff || 0)} tiros, ${pl.recoveries || 0} rec, ${pl.turnovers || 0} pérd`).join('\n')
+                const goles = (real.goalEvents || []).map((e) => `${e.type === 'for' ? 'A favor' : 'En contra'} · ${e.half}ª parte${typeof e.remaining === 'number' ? ` (quedaban ${Math.floor(e.remaining / 60)}')` : ''}${e.phase ? ` · ${e.phase}` : ''}${e.authorName ? ` · ${e.authorName}` : ''}`).join('\n')
+                return (
+                  <div style={{ marginBottom: 10 }}>
+                    <PreguntarAqui etiqueta="Redactar informe del partido" etiquetaGuardar="Pasar a notas" onGuardarRespuesta={(t) => setDebrief({ notas: [debrief.notas, t].filter(Boolean).join('\n\n') })} prompt={`Eres el analista de un equipo de fútbol sala. Redacta un informe breve del partido contra ${rival?.name || real.rivalName} (${real.teamGoals}-${real.rivalScore}): resumen, claves del resultado, rendimiento colectivo por fases, 3 jugadores destacados con dato y 3 aspectos a corregir. Usa solo estos datos; marca como [Hipótesis] lo que no se deduzca.\n\nGoles:\n${goles || '—'}\n\nJugadores:\n${top}\n\nNotas del banquillo: ${(match.banquillo?.notas || []).map((n) => n.texto).join('; ') || '—'}`} />
+                  </div>
+                )
+              })()}
               {(match.banquillo?.notas || []).length > 0 && (
                 <div className="aviso" style={{ marginBottom: 10 }}>
                   <div className="aviso__body">

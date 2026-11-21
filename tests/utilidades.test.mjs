@@ -65,3 +65,24 @@ test('material, gastos y autoevaluación', () => {
   assert.equal(totalGastos([{ fecha: '2026-11-01', importe: '12.5' }, { fecha: '2026-10-01', importe: 5 }], { desde: '2026-11-01' }), 12.5)
   assert.match(promptAutoevaluacion({ datos: 'x', notas: { Planificación: 4 } }), /Planificación 4/)
 })
+
+import { usoPlaybook, sugerenciasPlaybook } from '../src/utilidades.js'
+import { docxScouting, docxPlanPartido } from '../src/hojas.js'
+import { listarZip, leerEntradaZip } from '../src/docImport.js'
+
+test('uso del playbook y avisos de ABP olvidadas', () => {
+  const jugadas = [{ id: 'j1', nombre: 'Cortina' }, { id: 'j2', nombre: 'Fila 1' }]
+  const sesiones = [{ fecha: '2026-10-01', bloques: [{ nombre: 'ABP: cortina y fila', accionId: '' }] }, { fecha: '2026-11-15', bloques: [{ accionId: 'j2', nombre: 'x' }] }]
+  const matches = [{ plan: { abp: ['j1'] } }]
+  const u = usoPlaybook({ jugadas, sesiones, matches, hoy: '2026-11-21' })
+  assert.equal(u.find((x) => x.jugada.id === 'j1').entrenada, 1)
+  assert.equal(u.find((x) => x.jugada.id === 'j1').partidos, 1)
+  assert.equal(u.find((x) => x.jugada.id === 'j2').dias, 6)
+  assert.equal(sugerenciasPlaybook(u, '2026-11-21').length, 1)
+})
+
+test('scouting y plan por zonas en Word', async () => {
+  const leer = async (bytes) => { const b = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength); const e = listarZip(b); return new TextDecoder().decode(await leerEntradaZip(b, e.find((x) => x.nombre === 'word/document.xml'))) }
+  assert.match(await leer(docxScouting({ rival: 'Rival X', salidaPresion: 'Salen en 3-1\nPortero juega', conclusiones: 'Presionar al cierre' })), /Salen en 3-1[\s\S]*Presionar al cierre/)
+  assert.match(await leer(docxPlanPartido({ rival: 'R', zonas: { 'Banda corta (B.C.)': { rival: 'Pegada al 2º palo', nuestra: 'Cerrar 2º palo' } } })), /PLAN POR ZONAS[\s\S]*Cerrar 2º palo/)
+})

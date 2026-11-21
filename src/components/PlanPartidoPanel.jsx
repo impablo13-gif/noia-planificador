@@ -3,6 +3,7 @@ import { FileDown, Printer } from 'lucide-react'
 import { updateMatch, getPlayers, getPlaybookJugadas, getPartidosNpa } from '../db.js'
 import { docxPlanPartido } from '../hojas.js'
 import { MIME_DOCX } from '../docxWriter.js'
+import { ZONAS_PLAN } from '../utilidades.js'
 
 const CAMPOS = [
   ['sistemaOf', 'Sistema ofensivo', 'input'], ['sistemaDef', 'Sistema defensivo', 'input'],
@@ -77,6 +78,22 @@ export default function PlanPartidoPanel({ match, rival, org, onGuardado }) {
           </div>
         ))}
       </div>
+      <details className="plan-partido" open={Object.keys(plan.zonas || {}).length > 0}>
+        <summary className="link-btn">Plan por zonas (opcional): qué hace el rival en cada zona y nuestra respuesta</summary>
+        <table className="eval-table zonas-tabla">
+          <thead><tr><th>Zona</th><th>Qué hace el rival</th><th>Nuestra respuesta</th></tr></thead>
+          <tbody>
+            {ZONAS_PLAN.map((z) => (
+              <tr key={z}>
+                <td><strong>{z}</strong></td>
+                {['rival', 'nuestra'].map((k) => (
+                  <td key={k}><textarea rows={2} value={plan.zonas?.[z]?.[k] || ''} onChange={(e) => set({ zonas: { ...(plan.zonas || {}), [z]: { ...(plan.zonas?.[z] || {}), [k]: e.target.value } } })} onBlur={guardar} aria-label={`${z}: ${k === 'rival' ? 'rival' : 'nuestra respuesta'}`} /></td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
       <p className="muted" style={{ fontSize: 12 }}>ABP a favor: {(match.plan?.abp || []).length ? completo().abpFavor.join(', ') : 'elígelas en «Hoja de partido → plan de partido»'} · Cinco inicial y convocados: de la pestaña Convocatoria{precedentes.length ? ` · Precedentes: ${precedentes.join(', ')}` : ''}.</p>
     </section>
   )

@@ -3,6 +3,10 @@ import { FolderKanban, Folder, FolderPlus, Plus, ArrowLeft, ChevronLeft, Chevron
 import { getPlaybookCarpetas, addPlaybookCarpeta, removePlaybookCarpeta, getPlaybookJugadas, getFile } from '../db.js'
 import PageHeader from './PageHeader.jsx'
 import PlaybookJugadaModal from './PlaybookJugadaModal.jsx'
+import SugerenciasPanel from './SugerenciasPanel.jsx'
+import { getSesiones, getMatches } from '../db.js'
+import { usoPlaybook, sugerenciasPlaybook } from '../utilidades.js'
+import { toISODate } from '../dateUtils.js'
 import VideoDrawOverlay from './VideoDrawOverlay.jsx'
 
 // Biblioteca de jugadas organizadas en carpetas (ABP, bandas, posicional…),
@@ -132,6 +136,17 @@ export default function PlaybookView({ onNavigate }) {
           Nueva jugada
         </button>
       </PageHeader>
+      {(() => {
+        const hoy = toISODate(new Date())
+        const uso = usoPlaybook({ jugadas: getPlaybookJugadas(), sesiones: getSesiones(), matches: getMatches(), hoy })
+        const top = uso.filter((u) => u.entrenada || u.partidos).slice(0, 6)
+        return (
+          <>
+            <SugerenciasPanel modulo="playbook" titulo="Uso del Playbook" items={sugerenciasPlaybook(uso, hoy)} />
+            {top.length > 0 && <p className="muted" style={{ fontSize: 12.5, margin: '0 0 10px' }}>Más trabajadas: {top.map((u) => `${u.jugada.nombre} (${u.entrenada} ses.${u.partidos ? `, ${u.partidos} part.` : ''})`).join(' · ')}</p>}
+          </>
+        )
+      })()}
 
       <div className="row" style={{ flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
         <button type="button" className={`chip${carpetaId === undefined ? ' is-active' : ''}`} onClick={() => setCarpetaId(undefined)}>

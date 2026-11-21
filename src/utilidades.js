@@ -188,3 +188,25 @@ export const AREAS_AUTOEVAL = ['Planificación', 'Dirección de partido', 'Comun
 export function promptAutoevaluacion({ datos, notas = {}, reflexion = '' }) {
   return `Soy entrenador de fútbol sala y hago mi autoevaluación trimestral. Datos del periodo:\n${datos}\n\nMi nota (1-5) por área: ${AREAS_AUTOEVAL.map((a) => `${a} ${notas[a] ?? '-'}`).join(', ')}.\nReflexión: ${reflexion || '—'}\n\nAyúdame a escribir una autoevaluación honesta y breve: 3 fortalezas, 3 áreas de mejora y un plan concreto para el próximo trimestre. No inventes datos.`
 }
+
+// ---------- Uso del Playbook ----------
+// Cuántas veces se ha entrenado cada jugada (bloques de sesión que la
+// enlazan o la nombran) y cuántas se ha llevado a un partido (plan de ABP).
+export function usoPlaybook({ jugadas = [], sesiones = [], matches = [], hoy }) {
+  return jugadas.map((j) => {
+    const n = norm(j.nombre)
+    const fechas = sesiones.filter((s) => s.fecha && (s.bloques || []).some((b) => b.accionId === j.id || (n.length > 3 && norm(`${b.nombre} ${(b.pautas || []).join(' ')}`).includes(n)))).map((s) => s.fecha).sort()
+    const partidos = matches.filter((m) => (m.plan?.abp || []).includes(j.id)).length
+    const ultima = fechas[fechas.length - 1] || null
+    return { jugada: j, entrenada: fechas.length, partidos, ultima, dias: ultima && hoy ? dias(ultima, hoy) : null }
+  }).sort((a, b) => b.entrenada - a.entrenada)
+}
+
+export function sugerenciasPlaybook(uso, hoy) {
+  const out = []
+  uso.filter((u) => u.partidos > 0 && (u.dias == null || u.dias > 21)).forEach((u) => out.push({ clave: `pb-${u.jugada.id}-${hoy.slice(0, 7)}`, nivel: 'info', texto: `«${u.jugada.nombre}» la has llevado a ${u.partidos} partido${u.partidos === 1 ? '' : 's'} pero ${u.ultima ? `no se entrena desde hace ${u.dias} días` : 'no aparece en ninguna sesión'}.` }))
+  return out
+}
+
+// ---------- Plan por zonas (rival) ----------
+export const ZONAS_PLAN = ['Salida de presión', 'Banda larga (B.L.)', 'Banda media (B.M.)', 'Banda corta (B.C.)', 'Esquina / córner', 'Portero-jugador / 5x4']
