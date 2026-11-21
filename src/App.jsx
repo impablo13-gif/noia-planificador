@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { PenTool, Search, Settings } from 'lucide-react'
+import { PenTool, Search, Settings, Sparkles } from 'lucide-react'
 import CalendarView from './components/CalendarView.jsx'
 import RosterView from './components/RosterView.jsx'
 import OpponentsView from './components/OpponentsView.jsx'
@@ -43,6 +43,7 @@ import DocumentosView from './components/DocumentosView.jsx'
 import PorterosView from './components/PorterosView.jsx'
 import PistaView from './components/PistaView.jsx'
 import MiNexoView from './components/MiNexoView.jsx'
+import AsistenteCentral from './components/AsistenteCentral.jsx'
 
 const SECTION_IDS = new Set(ALL_SECTIONS.map((s) => s.id))
 
@@ -80,6 +81,7 @@ export default function App() {
   const [focusAnalisisProyectoId, setFocusAnalisisProyectoId] = useState(null)
   const [showWhiteboard, setShowWhiteboard] = useState(false)
   const [showSearch, setShowSearch] = useState(false)
+  const [showCentral, setShowCentral] = useState(false)
   const [ui, setUi] = useState(getUiPrefs)
 
   // Preferencias de interfaz del dispositivo: se aplican al arrancar, cuando
@@ -113,6 +115,11 @@ export default function App() {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setShowSearch(true)
+      }
+      // Ctrl + J : asistente central.
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'j') {
+        e.preventDefault()
+        setShowCentral((v) => !v)
       }
       // Ctrl + . : apuntar algo en Mi Nexo desde cualquier pantalla.
       if ((e.ctrlKey || e.metaKey) && e.key === '.') {
@@ -292,6 +299,12 @@ export default function App() {
         </main>
       </div>
 
+      {!showCentral && (
+        <button type="button" className="central-fab" onClick={() => setShowCentral(true)} aria-label="Abrir asistente (Ctrl+J)" title="Asistente (Ctrl+J)">
+          <Sparkles size={20} />
+        </button>
+      )}
+      {showCentral && <AsistenteCentral seccion={tab} onClose={() => setShowCentral(false)} onNavigate={(id) => setTab(id)} />}
       {showWhiteboard && <QuickWhiteboardModal onClose={() => setShowWhiteboard(false)} />}
       {showSearch && (
         <GlobalSearch

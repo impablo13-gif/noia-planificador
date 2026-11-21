@@ -46,6 +46,7 @@ const KEYS = {
   pendientes: 'noia-plan:pendientes',
   notas: 'noia-plan:notas',
   avisosOcultos: 'noia-plan:avisosOcultos',
+  memoria: 'noia-plan:memoria',
 }
 
 function readJSON(key, fallback) {
@@ -1250,7 +1251,7 @@ const AREA_POR_CLAVE = {
   organizacion: 'Organización', disponibilidad: 'Disponibilidad', pizarraAcciones: 'Pizarra táctica',
   trainingOverrides: 'Entrenamientos', preseasonTrainings: 'Entrenamientos', trainingRule: 'Entrenamientos',
   agendaClub: 'Agenda del club', agendaPersonal: 'Recordatorios', generadorFavoritos: 'Generador de tareas',
-  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones',
+  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente',
 }
 
 function registrarActividad(storageKey) {
@@ -1546,4 +1547,32 @@ export function getAvisosOcultos() {
 // hasta = fecha ISO hasta la que no se muestra (aplazar) o '9999-12-31' (descartar).
 export function ocultarAviso(clave, hasta) {
   writeJSON(KEYS.avisosOcultos, { ...getAvisosOcultos(), [clave]: hasta })
+}
+
+// ---------- Memoria de trabajo del asistente ----------
+// Criterios, preferencias y convenciones que el usuario quiere que la IA
+// tenga siempre en cuenta. Editable y borrable desde el asistente.
+
+export const TIPOS_MEMORIA = [
+  { id: 'criterio', label: 'Criterio metodológico' },
+  { id: 'preferencia', label: 'Preferencia' },
+  { id: 'convencion', label: 'Nomenclatura / convención' },
+  { id: 'contexto', label: 'Contexto del equipo' },
+]
+
+export function getMemoria() {
+  return readJSON(KEYS.memoria, [])
+}
+
+export function saveMemoria(m) {
+  const list = getMemoria()
+  const next = m.id && list.some((x) => x.id === m.id) ? list.map((x) => (x.id === m.id ? { ...x, ...m } : x)) : [...list, { tipo: 'criterio', ...m, id: uid(), creado: new Date().toISOString() }]
+  writeJSON(KEYS.memoria, next)
+  return next
+}
+
+export function removeMemoria(id) {
+  const next = getMemoria().filter((x) => x.id !== id)
+  writeJSON(KEYS.memoria, next)
+  return next
 }
