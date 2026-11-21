@@ -49,6 +49,7 @@ const KEYS = {
   memoria: 'noia-plan:memoria',
   automatizaciones: 'noia-plan:automatizaciones',
   analisisAtalaya: 'noia-plan:analisisAtalaya',
+  proyectos: 'noia-plan:proyectos',
 }
 
 function readJSON(key, fallback) {
@@ -1253,7 +1254,7 @@ const AREA_POR_CLAVE = {
   organizacion: 'Organización', disponibilidad: 'Disponibilidad', pizarraAcciones: 'Pizarra táctica',
   trainingOverrides: 'Entrenamientos', preseasonTrainings: 'Entrenamientos', trainingRule: 'Entrenamientos',
   agendaClub: 'Agenda del club', agendaPersonal: 'Recordatorios', generadorFavoritos: 'Generador de tareas',
-  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente', automatizaciones: 'Automatizaciones', analisisAtalaya: 'Análisis de Atalaya',
+  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente', automatizaciones: 'Automatizaciones', analisisAtalaya: 'Análisis de Atalaya', proyectos: 'Proyectos',
 }
 
 function registrarActividad(storageKey) {
@@ -1605,5 +1606,26 @@ export function addAnalisisAtalaya(resumen) {
 export function removeAnalisisAtalaya(id) {
   const next = getAnalisisAtalaya().filter((a) => a.id !== id)
   writeJSON(KEYS.analisisAtalaya, next)
+  return next
+}
+
+// ---------- Proyectos ----------
+
+export function getProyectos() {
+  return readJSON(KEYS.proyectos, [])
+}
+
+export function saveProyecto(p) {
+  const list = getProyectos()
+  const next = p.id && list.some((x) => x.id === p.id) ? list.map((x) => (x.id === p.id ? { ...x, ...p } : x)) : [{ nombre: '', objetivo: '', plazo: '', estado: 'activo', indicadores: [], resultado: '', ...p, id: uid(), creado: new Date().toISOString() }, ...list]
+  writeJSON(KEYS.proyectos, next)
+  return next
+}
+
+export function removeProyecto(id) {
+  // Las tareas del proyecto se conservan, solo pierden la relación.
+  writeJSON(KEYS.pendientes, getPendientes().map((t) => (t.relacion?.tipo === 'proyecto' && t.relacion.id === id ? { ...t, relacion: null } : t)))
+  const next = getProyectos().filter((x) => x.id !== id)
+  writeJSON(KEYS.proyectos, next)
   return next
 }

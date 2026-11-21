@@ -973,3 +973,16 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .guardar-resultado textarea { width: 100%; margin-bottom: 6px; }
 .bloque-row { grid-template-columns: 24px minmax(0, 1fr) 170px 70px auto auto; }
 .bloque-row__jugada { width: 150px; }
+
+/* ---------- Proyectos ---------- */
+.proyectos { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; }
+.proyecto { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-lg); padding: 14px 16px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 6px; }
+.proyecto--cerrado { opacity: 0.75; }
+.proyecto__head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; border: none; background: none; text-align: left; font: inherit; cursor: pointer; color: var(--ink-900); padding: 0; }
+.proyecto__head > div:first-child { display: flex; flex-direction: column; gap: 2px; }
+.proyecto__head .muted { font-size: 13px; }
+.proyecto__meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 12px; white-space: nowrap; }
+.proyecto__barra { height: 7px; background: var(--gray-100); border-radius: 999px; overflow: hidden; }
+.proyecto__barra span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-500), var(--success-600)); }
+.proyecto__cuerpo { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--gray-100); }
+@media (max-width: 560px) { .proyectos { grid-template-columns: 1fr; } }

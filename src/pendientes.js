@@ -20,6 +20,7 @@ export const TIPOS_RELACION = [
   { id: 'sesion', label: 'Sesión', seccion: 'sesiones' },
   { id: 'rival', label: 'Rival', seccion: 'rivales' },
   { id: 'documento', label: 'Documento', seccion: 'documentos' },
+  { id: 'proyecto', label: 'Proyecto', seccion: 'proyectos' },
 ]
 
 function sumarDias(iso, n) {

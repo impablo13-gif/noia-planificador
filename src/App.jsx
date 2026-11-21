@@ -45,6 +45,7 @@ import PistaView from './components/PistaView.jsx'
 import MiNexoView from './components/MiNexoView.jsx'
 import AsistenteCentral from './components/AsistenteCentral.jsx'
 import AutomatizacionesView from './components/AutomatizacionesView.jsx'
+import ProyectosView from './components/ProyectosView.jsx'
 import { ejecutarAutomatizaciones } from './automatizacionesRunner.js'
 import { CampanaNotificaciones, avisarNavegador } from './components/Notificaciones.jsx'
 
@@ -295,6 +296,7 @@ export default function App() {
           {tab === 'asistentes' && <AsistentesView org={org} onNavigate={setTab} onOrgChange={setOrg} />}
           {tab === 'informes' && <InformeView org={org} />}
           {tab === 'automatizaciones' && <AutomatizacionesView />}
+          {tab === 'proyectos' && <ProyectosView />}
           {tab === 'jornada' && <JornadaView org={org} onOrgChange={setOrg} />}
           {tab === 'calendario' && <CalendarView onGoToRival={goToOpponent} />}
           {tab === 'plantilla' && <RosterView />}

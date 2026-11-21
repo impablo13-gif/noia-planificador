@@ -4,7 +4,7 @@ import {
 } from 'lucide-react'
 import {
   getPendientes, addPendiente, updatePendiente, removePendiente, getNotas, saveNota, removeNota, getAvisosOcultos, ocultarAviso,
-  getPlayers, getMatches, getOpponents, getSesiones, getDocumentos, getPerfilActivo, getOrganizacion, rolLabel,
+  getPlayers, getMatches, getOpponents, getSesiones, getDocumentos, getPerfilActivo, getOrganizacion, rolLabel, getProyectos,
 } from '../db.js'
 import {
   agruparPorVencimiento, interpretarFecha, limpiarTitulo, prioridadDeTexto, buscarNotas, claveAviso, PRIORIDADES, TIPOS_NOTA, TIPOS_RELACION,
@@ -26,6 +26,7 @@ function opcionesRelacion(tipo) {
   if (tipo === 'sesion') return getSesiones().map((s) => ({ id: s.id, etiqueta: `${s.fecha} · ${s.titulo || s.objetivo || 'Sesión'}` }))
   if (tipo === 'rival') return getOpponents().map((o) => ({ id: o.id, etiqueta: o.name }))
   if (tipo === 'documento') return getDocumentos().map((d) => ({ id: d.id, etiqueta: d.nombre }))
+  if (tipo === 'proyecto') return getProyectos().map((p) => ({ id: p.id, etiqueta: p.nombre }))
   return []
 }
 

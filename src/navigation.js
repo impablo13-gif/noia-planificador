@@ -53,6 +53,7 @@ export const NAV_GROUPS = [
 export const SUBSECCIONES = {
   minexo: [
     { id: 'minexo', label: 'Mi Nexo', icon: Inbox },
+    { id: 'proyectos', label: 'Proyectos', icon: FolderKanban },
     { id: 'hoy', label: 'Estado del equipo', icon: Gauge },
     { id: 'jornada', label: 'Jornada de partido', icon: Trophy },
     { id: 'pista', label: 'Modo pista', icon: Tablet },
