@@ -1,0 +1,269 @@
+# Nexo — auditoría, descubrimiento y plan de evolución
+
+Fecha: 21/11/2026. Base auditada: rama `ecosistema-banquillo`, commit
+`879be89` (23 commits sobre Segundo Cerebro), 52/52 pruebas, build correcto.
+Herramientas hermanas revisadas en disco: `Documents/atalaya-v2`,
+`Documents/quinteto`. Este documento separa siempre lo **existente**, lo
+**incompleto**, lo **con errores**, lo **previsto**, lo **propuesto** y lo
+**por comprobar**.
+
+---
+
+## 1. Auditoría
+
+### 1.1 Arquitectura encontrada
+
+| Capa | Estado real |
+|---|---|
+| Interfaz | React 18 + Vite 5, sin router (sección en `#/hash`), ~130 componentes, 22.700 líneas |
+| Estilos | `index.css` (base) + `ecosystem.css` (Nexo); tokens CSS, acento por `--brand` con `color-mix`; **solo tema claro** |
+| Datos | `localStorage` (~40 claves `noia-plan:*`) + IndexedDB para archivos; sin servidor |
+| Lógica | Módulos puros con pruebas (`*.js` en `src/`), vistas en `components/` |
+| Copias | JSON con datos y archivos en data-URI (`backup.js`) |
+| IA | Capa `ia.js` con 4 motores opcionales y prompts copiables |
+| Identidad | Una única persona por navegador; perfil = **un** rol; modo «solo» o «equipo» |
+| Actividad | Registro automático de escrituras (`registrarActividad`) |
+
+**Diagnóstico.** La base es sana para crecer: lógica separada y probada,
+almacenes independientes, copia automática de cualquier clave nueva. Sus
+límites estructurales son tres: (1) todo vive en un navegador, así que «cuerpo
+técnico compartido» solo puede ser por copia de seguridad; (2) el perfil admite
+un rol, no varios; (3) no hay capa de configuración de interfaz (tema,
+densidad, menú, paneles), por lo que la personalización está repartida.
+
+### 1.2 Inventario de funcionalidades
+
+Leyenda: **OK** operativa y probada · **INC** existe pero incompleta · **ERR**
+con errores conocidos · **NV** no verificada en esta auditoría.
+
+| Área | Funcionalidad | Estado | Nota |
+|---|---|---|---|
+| Operaciones | Centro de operaciones (Hoy) por perfil | OK | Bloques fijos: no se pueden ocultar ni reordenar → **INC** respecto a «dashboard configurable» |
+| | Jornada de partido (convocatoria, logística, hoja, marcas, post-partido, plan B) | OK | |
+| | Modo pista (tablet) | OK | |
+| | Cuerpo técnico virtual (6 asistentes por reglas) | OK | Personalizable por departamento |
+| | Informes de periodo | OK | |
+| | Calendario | OK | Heredado; sin vista semana/lista |
+| Equipo | Plantilla + tablero de gestión + ficha integral | OK | Sin vista tabla configurable ni campos personalizados → **INC** |
+| | Movimientos entre equipos | OK | |
+| | Porteros | OK | |
+| | Asistencia | OK | Heredado |
+| | Mercado (scouting de externos) | OK | Heredado; no conectado con «profundidad por puestos» → **INC** |
+| Salud | Bienestar y carga | OK | Heredado |
+| | Evaluaciones físicas | OK | |
+| | Lesiones | OK | Restringida por rol en modo equipo |
+| Análisis | Estadísticas (NPA/Quinteto) | OK / **ERR** | xG tautológico (AUD-002) |
+| | Vídeo (Análisis) | **NV** | Solo verificado el estado vacío en la auditoría original |
+| | Rivales | OK | |
+| Metodología | Modelo de juego | **INC** | 6 cajas de texto; sin principios estructurados ni relación con tareas |
+| | Playbook | **NV** | |
+| | Tareas (catálogo RFEF) | OK | Sin relación con objetivos/modelo |
+| | Sesiones + plan semanal + control de contenidos | OK | Sin plantillas de sesión dedicadas |
+| | Mesociclos (prompt) | OK | |
+| Herramientas | Pizarra 2D/3D + vídeo | OK | No vinculada a bloques de sesión |
+| | Generador de tareas (prompt + biblioteca E:) | OK | El resultado no se guarda como tarea → **INC** |
+| | Cronómetro, Documentos | OK | |
+| | Asistente general (prompt) | OK | Duplica parcialmente al cuerpo técnico virtual |
+| Transversal | Búsqueda global Ctrl+K | OK | No busca sesiones, documentos ni observaciones → **INC** |
+| | IA integrada | OK (motores API/local) · **NV** (navegador) | Sin asistente central ni acciones sobre datos |
+| | Personalización | **INC** | Nombre, siglas, color, modo, asistentes; nada de tema, densidad, menú, paneles ni campos |
+| | Tareas pendientes | **INC** | Agenda simple (texto + hecho), sin relaciones, fechas útiles ni prioridades |
+| | Notas / conocimiento / decisiones | **No existe** | |
+| | Proyectos | **No existe** | |
+| | Automatizaciones | **No existe** (solo avisos por reglas) | |
+| | Notificaciones | **No existe** | Los avisos se ven al entrar |
+| Ecosistema | Atalaya V2 | Enlace + estado | Exporta su análisis como JSON `longonoia-proyecto` (jugadores con dorsal y jugadas con etiqueta y tiempo): **integración de datos viable, no hecha** |
+| | Quinteto | Enlace + importación real de partidos | OK |
+
+### 1.3 Duplicidades e inconsistencias detectadas
+
+1. **Asistente general** y **cuerpo técnico virtual** preparan prompts con
+   contextos parecidos → unificar en un asistente central con perspectivas.
+2. **Agenda del club** (Centro de operaciones), **pendientes** y **tareas de
+   los asistentes** son tres listas de «cosas por hacer» → un único centro de
+   tareas.
+3. **Generador de tareas** produce texto que no vuelve a la biblioteca.
+4. **Mercado** no ve los huecos de la **profundidad por puestos**.
+5. El **perfil** no puede tener varios roles, justo el caso del entrenador que
+   lo hace todo cuando trabaja con otra persona.
+
+---
+
+## 2. Matriz de necesidades por perfil
+
+Columnas abreviadas: **A** responsabilidades · **B** problemas · **C** qué le
+pediría a Nexo · **D** información · **E** automatizar · **F** echa en falta ·
+**G** conexiones · **H** cómo mide la ayuda.
+
+| # | Perfil | A | B | C (ejemplo real) | D | E | F | G | H |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Entrenador principal | Plan, sesiones, convocatoria, partido, gestión de grupo | Información dispersa, falta de tiempo | «¿Qué me falta para el sábado?» | Disponibilidad, rival, carga, contenidos | Avisos pre-partido, borradores de semana | Asistente que lea todo el equipo | Jornada↔sesiones↔jugadores | Minutos para preparar la semana |
+| 2 | Segundo entrenador | Preparar tareas, observar, apoyo | No sabe qué decidió el primero | «Enséñame lo decidido esta semana» | Decisiones, plan, tareas | Pendientes asignados | Registro de decisiones | Decisiones↔sesiones | Cero «¿qué hacemos hoy?» |
+| 3 | Entrenador solo | Todo | Cambio de contexto continuo | «Organízame el día» | Todo, priorizado | Lo repetitivo | Una sola bandeja de trabajo | Todo con todo | Tareas cerradas sin salir de Nexo |
+| 4 | Analista táctico | Patrones, informes | Datos sin relación con objetivos | «¿En qué fase encajamos más?» | Fases de gol, eventos | Informe post-partido | Conectar hallazgo→objetivo | Estadísticas↔sesiones | Tiempo de informe |
+| 5 | Analista de vídeo | Etiquetar, cortar, clips | Vídeo aislado de la ficha | «Clips de X en balance» | Eventos por jugador | Importar análisis | Datos de Atalaya en la ficha | Atalaya↔ficha | Búsquedas que encuentran |
+| 6 | Preparador físico | Carga, tests, prevención | Carga de otros equipos invisible | «¿Quién va sobrecargado?» | sRPE, bienestar, movimientos | Avisos de carga | Carga de ambos equipos | Movimientos↔bienestar | Lesiones por sobrecarga |
+| 7 | Entrenador de porteros | Técnica, seguimiento | Datos de porteros mezclados | «Paradas del portero en 5 partidos» | Paradas, minutos | Resumen semanal | Evaluación específica | Porteros↔tareas | Objetivos cumplidos |
+| 8 | Director deportivo | Plantilla, mercado, decisiones | Visión parcial | «¿Qué puestos necesito reforzar?» | Profundidad, mercado | Informe mensual | Mercado vinculado a huecos | Plantilla↔mercado | Decisiones con datos |
+| 9 | Coordinador de cantera | Varios equipos, coherencia | Cada entrenador con su sistema | «Contenidos de cada equipo» | Sesiones por equipo | Informe por equipo | Vista multi-equipo | Equipos↔metodología | Coherencia por etapas |
+| 10 | Metodólogo | Modelo, progresiones | Modelo en texto libre | «¿Qué principios no trabajamos?» | Principios↔tareas | Detectar huecos | Modelo estructurado | Modelo↔tareas↔sesiones | Cobertura del modelo |
+| 11 | Scouting | Observar, informes | Notas sueltas | «Compara a estos dos alas» | Fichas, cualidades | Recordatorio de seguimiento | Comparador | Mercado↔puestos | Informes completos |
+| 12 | Seguimiento individual | Objetivos, entrevistas | Nadie lleva el hilo | «¿Con quién no he hablado?» | Observaciones | Aviso de entrevistas | Historial unificado | Ficha↔tareas | % de plantilla con objetivos |
+| 13 | Desarrollo de jugadores | Planes individuales | Objetivos sin revisar | «Objetivos que vencen» | Objetivos con fecha | Revisión periódica | Fecha de revisión con aviso | Objetivos↔tareas | Objetivos revisados a tiempo |
+| 14 | Planificación | Macro/meso/micro | Plan desconectado de lo hecho | «Plan vs. realizado» | Sesiones, fases | Borradores | Comparar plan/real | Plan↔sesiones | Desviación |
+| 15 | Datos y estadísticas | Calidad de datos | Datos incompletos | «¿Qué partidos no tienen datos?» | Partidos | Detección de huecos | Panel de calidad | Todo | % de datos completos |
+| 16 | Comunicación | Avisos a grupo y familias | Mensajes repetidos | «Mensaje de cambio de hora» | Calendario | Plantillas | — (cubierto) | Logística↔calendario | Mensajes en segundos |
+| 17 | Documentación | Archivo | No se encuentra nada | «Acta del partido 10» | Documentos | Clasificar | Relacionar con partidos | Docs↔partidos | Tiempo de búsqueda |
+| 18 | Material y logística | Material, viajes | Olvidos | «¿Qué falta para el partido?» | Lista | Lista por defecto | — (cubierto) | Jornada | Olvidos |
+| 19 | Formación de entrenadores | Enseñar metodología | Conocimiento en cabezas | «Notas de un curso ligadas a tareas» | Notas, tareas | — | Centro de conocimiento | Notas↔tareas | Reutilización |
+| 20 | Academia | Varios equipos y staffs | Escala | «Estado de todos los equipos» | Agregados | Informes | Multi-equipo + servidor | — | — |
+| 21 | Jugador | Su progreso | No recibe feedback | «Mis objetivos» | Objetivos | — | Ficha exportable | Ficha | Feedback recibido |
+| 22 | Multi-equipo | Varias plantillas | Mezclar datos | «Cambia al cadete» | Por equipo | — | Espacios por equipo | Todo | Sin mezclas |
+
+**Necesidades compartidas** (justifican piezas transversales, no módulos por
+perfil): bandeja única de trabajo (1-3, 12, 13), conocimiento y decisiones
+recuperables (2, 10, 19), asistente con contexto real (todos), conexiones
+hallazgo→objetivo→sesión (4, 10, 14), personalización por rol (todos),
+automatización de recordatorios (6, 12, 13, 15).
+
+**Necesidades específicas** con herramienta propia ya justificada: porteros,
+físico (evaluaciones), scouting (mercado), jornada de partido. **No
+justificadas aún** (requieren servidor o varias plantillas reales): academia y
+multi-equipo completos.
+
+---
+
+## 3. El entrenador que lo hace todo
+
+### 3.1 Su jornada con Nexo (objetivo)
+
+1. **Mañana, 5 minutos — Mi Nexo.** Un solo sitio con: lo que toca hoy (entreno,
+   partido, pendientes con fecha), avisos de los asistentes convertibles en
+   tareas con un clic, notas rápidas y el estado del equipo.
+2. **Preparar la sesión — Tareas → Sesiones.** Abre el borrador planificado
+   (fase de carga ya sugerida), elige tareas de la biblioteca o del generador,
+   enlaza una jugada de la pizarra a un bloque.
+3. **En pista — Modo pista.** Lista, RPE, cronómetro, sesión del día.
+4. **Después — 2 minutos.** Valoración de la sesión, observaciones por voz,
+   una decisión si la hubo («a partir de ahora, salida en 4-0 ante presión
+   alta») → queda en la **memoria de decisiones**.
+5. **Semana de partido — Jornada.** Convocatoria, mensaje, lista, hoja.
+6. **Partido — Marcas** en la tablet. **Post-partido**: foco de la semana.
+7. **Automatizaciones** hacen solas: crear la tarea «post-partido» si falta,
+   recordar entrevistas, recordar test físico, crear «preparar scouting» 6 días
+   antes de cada partido.
+
+### 3.2 Respuestas a las preguntas del prompt
+
+| Pregunta | Respuesta en Nexo |
+|---|---|
+| Organizar la jornada | Mi Nexo (bandeja única) |
+| Semana de competición | Plan semanal en un clic + Jornada |
+| Centralizar pendientes | Centro de tareas único, con relaciones |
+| Sesiones ↔ objetivos de temporada | Objetivo de sesión + foco del post-partido; **pendiente**: objetivos de temporada estructurados |
+| Registrar lo que pasó | Sesión hecha + valoración + dictado |
+| Seguir a los jugadores | Ficha integral + avisos de desconexión/entrevistas |
+| Observaciones sin perder tiempo | Nota rápida global (Ctrl+.) y dictado |
+| Analizar un partido | Marcas + Atalaya + importación de su análisis |
+| Informe del rival | Rivales + asistente de análisis |
+| Recuperar una decisión de hace semanas | Memoria de decisiones con búsqueda |
+| Incorporar un segundo entrenador | Modo híbrido: activar «varias personas» sin migrar datos; compartir por copia (sin servidor) |
+| Que la IA ahorre trabajo real | Asistente central con contexto real y **acciones confirmables** (crear tarea, nota, observación) |
+
+### 3.3 Qué se centraliza, simplifica o automatiza
+
+- **Centraliza**: pendientes (agenda + avisos + automatizaciones), notas y
+  decisiones, consultas a la IA.
+- **Simplifica**: un clic de aviso → tarea; plantillas de sesión; cambiar de
+  perspectiva sin cambiar de perfil.
+- **Automatiza** (con confirmación o reversibles): tareas de rutina ligadas a
+  partidos, recordatorios periódicos, resumen semanal.
+- **Sigue siendo humano**: convocatoria, alineación, diagnóstico médico,
+  decisiones de grupo.
+
+---
+
+## 4. Catálogo de funcionalidades nuevas
+
+Prioridad: **I** imprescindible · **A** alta · **M** importante · **C**
+conveniente · **E** experimental · **F** futuro. Coste 0 € salvo indicación.
+
+| Funcionalidad | Necesidad | Usuario | Funcionamiento | Módulos | Dificultad | Prio | Validación |
+|---|---|---|---|---|---|---|---|
+| Mi Nexo | Punto de entrada diario | Todos, sobre todo solo | Hoy + tareas + notas + avisos + accesos | Todos | Media | I | Abrir y saber qué hacer sin navegar |
+| Centro de tareas con relaciones | Pendientes dispersos | 1-3, 12 | Tarea con prioridad, fecha, estado, relación (jugador, partido, sesión, documento) | Todos | Media | I | Crear desde aviso, jugador o partido |
+| Roles múltiples y perspectivas | Una persona, varios roles | 3, 2 | Roles activos + perspectiva actual que reordena accesos, panel y asistente | Ajustes, Hoy | Baja | I | Cambiar de perspectiva en 1 clic |
+| Notas y decisiones (conocimiento) | Recuperar lo decidido | 2, 3, 10 | Notas con etiquetas, tipo «decisión», vínculos y búsqueda global | Búsqueda, IA | Media | I | Encontrar una decisión antigua en <10 s |
+| Memoria de trabajo para la IA | IA sin contexto propio | Todos | Preferencias y criterios editables que se añaden a cada consulta | IA | Baja | A | La respuesta respeta los criterios |
+| Asistente central con acciones | IA aislada | Todos | Panel global: contexto real + perspectiva; la IA propone acciones; el usuario confirma | IA, tareas, notas | Media | A | Una acción creada desde lenguaje natural |
+| Personalización visual (tema oscuro, densidad, texto, radios) | Comodidad | Todos | Tokens CSS por preferencia | Global | Media | A | Cambios persistentes y legibles |
+| Menú personalizable (ocultar, reordenar, favoritos) | Exceso de secciones | Todos | Preferencias de navegación | Menú | Baja | A | Ocultar y recuperar |
+| Panel Hoy configurable por perspectiva | Ruido | Todos | Bloques activables y ordenables | Hoy | Media | A | Configuración guardada por perspectiva |
+| Campos personalizados | Datos propios del club | 1, 12, 13 | Definición por entidad y tipo; edición en ficha | Jugador, sesión, partido | Media | A | Crear, rellenar y ver un campo |
+| Automatizaciones | Rutina repetitiva | 3 | Disparador + condición + acción, historial, activar/desactivar | Tareas, partidos | Media | A | Una regla crea la tarea correcta una sola vez |
+| Notificaciones | Avisos solo al entrar | 3 | Centro de avisos + aviso del navegador opcional por módulo y horario | Asistentes, tareas | Media | M | Aviso de tarea vencida |
+| Importar análisis de Atalaya | Vídeo aislado | 5, 4 | Leer `longonoia-proyecto` y sumar jugadas por jugador | Ficha, análisis | Media | M | Conteos correctos en la ficha |
+| Generador → biblioteca | Resultado perdido | 1, 10 | Pegar respuesta de la IA y guardar como tarea | Tareas | Baja | M | Tarea creada con origen |
+| Pizarra ↔ bloque de sesión | Jugadas sueltas | 1, 7 | Vincular acción de pizarra a bloque y verla en modo pista | Sesiones, pizarra | Baja | M | Abrir la jugada desde la sesión |
+| Mercado ↔ profundidad | Fichajes sin criterio | 8, 11 | Huecos por puesto visibles en Mercado | Mercado, plantilla | Baja | M | Hueco visible |
+| Proyectos | Trabajos de varias semanas | 1, 10 | Objetivo, tareas vinculadas, plazo, resultado | Tareas | Media | M | Proyecto con progreso real |
+| Búsqueda ampliada | No se encuentra | Todos | Incluir sesiones, documentos, notas, observaciones | Búsqueda | Baja | M | Encontrar una observación |
+| Modelo de juego estructurado | Modelo en texto | 10 | Principios/subprincipios con relación a tareas y sesiones | Modelo, tareas | Alta | C | Cobertura por principio |
+| Plantillas de sesión | Repetir estructura | 1 | Guardar sesión como plantilla | Sesiones | Baja | C | Crear desde plantilla |
+| Comparador de jugadores | Decidir | 8, 11 | Dos fichas lado a lado | Plantilla, mercado | Media | C | — |
+| Plan vs. realizado | Desviación | 14 | Comparar plan semanal con sesiones hechas | Sesiones | Media | C | — |
+| Espacios por equipo (multi-equipo) | Varias plantillas | 9, 22 | Prefijo de almacén por equipo | Todo | Alta | F | Sin mezclas |
+| Servidor y cuentas | Compartir de verdad | 2, 20 | Backend gratuito con límites | Todo | Alta | F (decisión RGPD) | — |
+| IA multimodal (PDF, OCR, audio, vídeo) | Extraer de archivos | 5, 17 | Requiere modelos pesados; PDF de texto viable en navegador | Documentos | Alta | E | Documentado como límite |
+
+---
+
+## 5. Banco de peticiones reales
+
+Se usa para los accesos rápidos del asistente central.
+
+| Tipo | Ejemplos |
+|---|---|
+| Consultar | «¿Quién no está disponible el sábado?» · «¿Cuántos minutos lleva Iker?» · «¿Qué decidimos sobre la salida de presión?» · «¿Qué partidos no tienen datos?» |
+| Crear | «Crea una tarea para revisar el vídeo del Coruxo el lunes» · «Apunta: Hugo tiene molestias en el tobillo» · «Guarda esta tarea en la biblioteca» |
+| Analizar | «Analiza los últimos cinco partidos» · «¿En qué fase encajamos más goles?» · «¿Cómo va la carga de la semana?» |
+| Comparar | «Compara a estos dos alas» · «Esta semana frente a la anterior» |
+| Planificar | «Prepara la semana con partido el sábado» · «Propón la sesión del jueves» |
+| Organizar | «Ordena mis pendientes por urgencia» · «¿Qué hago hoy?» |
+| Automatizar | «Cada partido, recuérdame el post-partido al día siguiente» |
+| Evaluar | «¿Qué jugadores necesitan seguimiento?» · «¿Cumplimos los objetivos del mes?» |
+| Relacionar | «Relaciona estas observaciones con la planificación» · «¿Qué tareas trabajan el balance defensivo?» |
+| Documentar | «Convierte estas notas en un informe para la directiva» |
+| Aprender | «Explícame el 4-0 con pívot de espaldas» (conocimiento general, marcado como tal) |
+| Decidir con apoyo | «¿Convoco a Hugo con su carga de esta semana?» (datos + recomendación, decisión humana) |
+
+Por perfil: entrenador (planificar, consultar disponibilidad), analista
+(analizar, comparar), físico (carga, tests), metodólogo (relacionar, evaluar
+cobertura), porteros (consultar, evaluar), coordinador (informes),
+scouting (comparar, documentar), individual (organizar el día).
+
+---
+
+## 6. Diseño y prioridades de esta iteración
+
+**Se implementa ahora** (imprescindible + alta, en orden de dependencias):
+
+1. **Preferencias de interfaz** (tema claro/oscuro/automático, densidad,
+   tamaño de texto, radios) → base para todo lo visual.
+2. **Roles múltiples y perspectivas** → condiciona panel, accesos y asistente.
+3. **Mi Nexo**: tareas con relaciones (sustituye y migra la agenda del club),
+   notas y decisiones, avisos convertibles en tareas.
+4. **Menú personalizable** y **panel Hoy configurable por perspectiva**.
+5. **Campos personalizados** (jugador, sesión, partido).
+6. **Memoria de trabajo** y **asistente central** con contexto real y acciones
+   confirmables.
+7. **Automatizaciones** con historial.
+8. **Notificaciones** (centro + navegador opcional).
+9. **Integraciones**: Atalaya (importar análisis), generador → biblioteca,
+   pizarra ↔ sesión, mercado ↔ profundidad, búsqueda ampliada.
+
+**Queda propuesto**: proyectos, modelo de juego estructurado, plantillas de
+sesión, comparador, plan vs. realizado, multi-equipo, servidor, multimodal.
+
+Cada punto se valida con pruebas de lógica, build y recorrido real en el
+navegador con datos sintéticos, y se documenta en `docs/NEXO.md`.
