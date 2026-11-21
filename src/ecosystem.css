@@ -1087,3 +1087,16 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 @media (max-width: 1200px) { .pc-pizarra { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1024px) { .pc-layout { grid-template-columns: 1fr; } .pc-vistazo { position: static; } .pc-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .pc-pizarra { grid-template-columns: 1fr; } .pc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Importar documentación ---------- */
+.imp-drop { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; border: 2px dashed var(--gray-300); border-radius: 16px; padding: 28px 16px; background: var(--surface); color: var(--ink-700); }
+.imp-drop.is-over { border-color: var(--accent-500); background: color-mix(in srgb, var(--accent-500) 8%, var(--surface)); }
+.imp-drop > svg { color: var(--accent-500); }
+.imp-resultado { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; margin-top: 12px; }
+.imp-resultado > span:nth-child(2) { flex: 1; min-width: 240px; }
+.imp-tabla td { vertical-align: top; }
+.imp-tabla tr.is-off td { opacity: .5; }
+.imp-tabla input:not([type='checkbox']), .imp-tabla select { min-width: 150px; font-size: 13px; }
+.imp-archivo { display: inline-flex; gap: 8px; align-items: flex-start; font-size: 12.5px; max-width: 320px; word-break: break-word; }
+.imp-archivo svg { flex: none; margin-top: 2px; color: var(--accent-600, var(--accent-500)); }
+.spin { animation: spin 0.8s linear infinite; }

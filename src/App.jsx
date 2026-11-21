@@ -42,6 +42,7 @@ import InformeView from './components/InformeView.jsx'
 import PlantillaCentroView from './components/PlantillaCentroView.jsx'
 import InformesConstructorView from './components/InformesConstructorView.jsx'
 import DocumentosView from './components/DocumentosView.jsx'
+import ImportarDocumentacionView from './components/ImportarDocumentacionView.jsx'
 import PorterosView from './components/PorterosView.jsx'
 import PistaView from './components/PistaView.jsx'
 import MiNexoView from './components/MiNexoView.jsx'
@@ -322,8 +323,8 @@ export default function App() {
               onGoToAnalisis={goToAnalisis}
             />
           )}
-          {tab === 'modelo' && <ModeloJuegoView />}
-          {tab === 'playbook' && <PlaybookView />}
+          {tab === 'modelo' && <ModeloJuegoView onNavigate={setTab} />}
+          {tab === 'playbook' && <PlaybookView onNavigate={setTab} />}
           {tab === 'tareas' && <TareasView />}
           {tab === 'sesiones' && <SesionesView onNavigate={setTab} />}
           {tab === 'contenidos' && <ContenidosView onNavigate={setTab} />}
@@ -334,6 +335,7 @@ export default function App() {
           {tab === 'pizarra' && <PizarraView />}
           {tab === 'cronometro' && <CronometroView />}
           {tab === 'documentos' && <DocumentosView onNavigate={setTab} />}
+          {tab === 'importar-docs' && <ImportarDocumentacionView onNavigate={setTab} />}
           {tab === 'generador' && <GeneradorTareasView org={org} onOrgChange={setOrg} />}
           {tab === 'ajustes' && <AjustesView org={org} onChange={setOrg} perfil={perfil} onPerfilChange={changePerfil} />}
         </main>

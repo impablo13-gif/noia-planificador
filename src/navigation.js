@@ -1,5 +1,5 @@
 import {
-  CalendarDays, Settings2, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
+  CalendarDays, Settings2, UploadCloud, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
   FolderKanban, Dumbbell, UserSearch, Gauge, Wrench, Settings, Wand2, Presentation, Timer, Bot, Trophy, NotebookPen, PieChart, ArrowLeftRight, FileBarChart, FolderOpen, Hand, Tablet, Inbox, Zap,
 } from 'lucide-react'
 
@@ -86,6 +86,7 @@ export const SUBSECCIONES = {
     { id: 'generador', label: 'Generador de tareas', icon: Wand2 },
     { id: 'cronometro', label: 'Cronómetro', icon: Timer },
     { id: 'documentos', label: 'Documentos', icon: FolderOpen },
+    { id: 'importar-docs', label: 'Importar documentación', icon: UploadCloud },
     { id: 'asistente', label: 'Asistente general', icon: Sparkles },
   ],
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { FolderKanban, Folder, FolderPlus, Plus, ArrowLeft, ChevronLeft, ChevronRight, Trash2, Pencil, PlaySquare } from 'lucide-react'
+import { FolderKanban, Folder, FolderPlus, Plus, ArrowLeft, ChevronLeft, ChevronRight, Trash2, Pencil, PlaySquare, UploadCloud } from 'lucide-react'
 import { getPlaybookCarpetas, addPlaybookCarpeta, removePlaybookCarpeta, getPlaybookJugadas, getFile } from '../db.js'
 import PageHeader from './PageHeader.jsx'
 import PlaybookJugadaModal from './PlaybookJugadaModal.jsx'
@@ -9,7 +9,7 @@ import VideoDrawOverlay from './VideoDrawOverlay.jsx'
 // cada una reproducible con la misma pizarra en directo que Análisis de
 // vídeo — para explicar una jugada ensayada tal cual está en el playbook,
 // sin tener que ir a buscar el vídeo suelto cada vez.
-export default function PlaybookView() {
+export default function PlaybookView({ onNavigate }) {
   const [refreshKey, setRefreshKey] = useState(0)
   const [carpetaId, setCarpetaId] = useState(undefined) // undefined = todas, null = sin carpeta, id = esa carpeta
   const [nuevaCarpeta, setNuevaCarpeta] = useState('')
@@ -126,6 +126,7 @@ export default function PlaybookView() {
   return (
     <div>
       <PageHeader icon={FolderKanban} title="Playbook" hint="Jugadas ensayadas organizadas por carpetas — ABP, bandas, posicional…">
+        {onNavigate && <button type="button" className="btn btn-secondary" onClick={() => onNavigate('importar-docs')}><UploadCloud size={15} /> Importar de Drive</button>}
         <button type="button" className="btn btn-primary" onClick={() => setEditing({})}>
           <Plus size={15} />
           Nueva jugada
