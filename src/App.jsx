@@ -319,7 +319,7 @@ export default function App() {
           {tab === 'modelo' && <ModeloJuegoView />}
           {tab === 'playbook' && <PlaybookView />}
           {tab === 'tareas' && <TareasView />}
-          {tab === 'sesiones' && <SesionesView />}
+          {tab === 'sesiones' && <SesionesView onNavigate={setTab} />}
           {tab === 'contenidos' && <ContenidosView onNavigate={setTab} />}
           {tab === 'mercado' && <MercadoView />}
           {tab === 'mesociclos' && <MesocicloView />}

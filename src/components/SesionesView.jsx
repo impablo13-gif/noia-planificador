@@ -3,7 +3,7 @@ import { NotebookPen, Plus, Copy, Trash2, Save, X, Search, CalendarPlus, Flame, 
 import PageHeader from './PageHeader.jsx'
 import { DictadoBoton } from './IaComponents.jsx'
 import { CamposForm } from './CamposPersonalizados.jsx'
-import { getSesiones, saveSesion, removeSesion, getTareas, uid, getMatches } from '../db.js'
+import { getSesiones, saveSesion, removeSesion, getTareas, uid, getMatches, getPizarraAcciones } from '../db.js'
 import { FASES_CARGA, CONTENIDOS_BASE, minutosSesion, filtrarSesiones, planSemana } from '../sesionesEngine.js'
 import { getEventsInRange } from '../eventsEngine.js'
 import { rpeForDate } from '../bienestarStats.js'
@@ -17,6 +17,7 @@ function etiquetaContenido(id) {
 }
 
 function Editor({ inicial, tareas, onCancel, onSave }) {
+  const acciones = getPizarraAcciones()
   const [s, setS] = useState({ ...VACIA, ...inicial, bloques: inicial.bloques?.length ? inicial.bloques : [{ id: uid(), nombre: '', minutos: '', contenido: '', tareaId: '' }] })
   const set = (patch) => setS((x) => ({ ...x, ...patch }))
   const setBloque = (id, patch) => set({ bloques: s.bloques.map((b) => (b.id === id ? { ...b, ...patch } : b)) })
@@ -80,6 +81,12 @@ function Editor({ inicial, tareas, onCancel, onSave }) {
                 {CONTENIDOS_BASE.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
               </select>
               <input type="number" min={0} value={b.minutos} onChange={(e) => setBloque(b.id, { minutos: e.target.value })} placeholder="min" aria-label="Minutos" style={{ width: 70 }} />
+              {acciones.length > 0 && (
+                <select className="bloque-row__jugada" value={b.accionId || ''} onChange={(e) => setBloque(b.id, { accionId: e.target.value })} aria-label="Jugada de la pizarra">
+                  <option value="">Sin jugada</option>
+                  {acciones.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}
+                </select>
+              )}
               <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label="Quitar bloque" onClick={() => set({ bloques: s.bloques.filter((x) => x.id !== b.id) })}><X size={13} /></button>
             </div>
           ))}
@@ -107,7 +114,16 @@ function Editor({ inicial, tareas, onCancel, onSave }) {
 
 // Biblioteca de sesiones: registro de lo que realmente se ha entrenado,
 // reutilizable y conectado con el calendario y con el RPE de los jugadores.
-export default function SesionesView() {
+export function abrirJugada(id, onNavigate) {
+  try {
+    sessionStorage.setItem('nexo:pizarra-abrir', id)
+  } catch {
+    // Sin almacenamiento la pizarra abre vacía.
+  }
+  onNavigate('pizarra')
+}
+
+export default function SesionesView({ onNavigate }) {
   const [sesiones, setSesiones] = useState(getSesiones)
   const [editando, setEditando] = useState(null)
   const [texto, setTexto] = useState('')
@@ -246,7 +262,7 @@ export default function SesionesView() {
                   <div className="sesion-item__body">
                     {s.objetivo && <p><strong>Objetivo:</strong> {s.objetivo}</p>}
                     {(s.bloques || []).length > 0 && (
-                      <ol>{s.bloques.map((b) => <li key={b.id}>{b.nombre || 'Bloque'}{b.contenido ? <span className="tag-soft">{etiquetaContenido(b.contenido)}</span> : null}{b.minutos ? <span className="muted"> · {b.minutos}'</span> : null}</li>)}</ol>
+                      <ol>{s.bloques.map((b) => <li key={b.id}>{b.nombre || 'Bloque'}{b.contenido ? <span className="tag-soft">{etiquetaContenido(b.contenido)}</span> : null}{b.minutos ? <span className="muted"> · {b.minutos}'</span> : null}{b.accionId && onNavigate && <button type="button" className="tag-soft tag-link" onClick={() => abrirJugada(b.accionId, onNavigate)}>▶ jugada</button>}</li>)}</ol>
                     )}
                     {(s.etiquetas || []).length > 0 && <p className="muted">Principios: {s.etiquetas.join(', ')}</p>}
                     {s.valoracion && <p><strong>Cómo fue:</strong> {s.valoracion}</p>}

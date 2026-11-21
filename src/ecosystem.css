@@ -964,3 +964,12 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 @media (max-width: 880px) { .notif__panel { left: 12px; right: 12px; bottom: auto; top: 120px; width: auto; } }
 .atalaya-import { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; padding: 8px; border-radius: 10px; background: var(--gray-50); }
 .atalaya-import label.btn { align-self: flex-start; cursor: pointer; }
+
+/* ---------- Integraciones ---------- */
+.huecos { margin-bottom: 14px; padding: 10px 14px; border-radius: 12px; background: var(--warn-100); border-left: 3px solid var(--warn-600); font-size: 13.5px; }
+.huecos--ok { background: var(--success-100); border-left-color: var(--success-600); }
+.guardar-resultado { font-size: 13px; }
+.guardar-resultado summary { cursor: pointer; color: var(--accent-700); margin-bottom: 6px; }
+.guardar-resultado textarea { width: 100%; margin-bottom: 6px; }
+.bloque-row { grid-template-columns: 24px minmax(0, 1fr) 170px 70px auto auto; }
+.bloque-row__jugada { width: 150px; }

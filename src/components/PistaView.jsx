@@ -7,6 +7,7 @@ import { rpeForDate, setPlayerRpe } from '../bienestarStats.js'
 import { getEventsInRange } from '../eventsEngine.js'
 import { toISODate, parseISODate, addDays } from '../dateUtils.js'
 import { fechaLarga } from '../matchday.js'
+import { abrirJugada } from './SesionesView.jsx'
 
 const RAPIDOS = ['presente', 'falta', 'lesion_presente', 'lesion_ausente']
 
@@ -61,7 +62,7 @@ export default function PistaView({ onNavigate }) {
           {sesion ? (
             <>
               <strong>{sesion.titulo || sesion.objetivo || 'Sesión'}</strong>
-              {(sesion.bloques || []).length > 0 && <ol>{sesion.bloques.map((b) => <li key={b.id}>{b.nombre}{b.minutos ? ` · ${b.minutos}'` : ''}</li>)}</ol>}
+              {(sesion.bloques || []).length > 0 && <ol>{sesion.bloques.map((b) => <li key={b.id}>{b.nombre}{b.minutos ? ` · ${b.minutos}'` : ''}{b.accionId && <button type="button" className="tag-soft tag-link" style={{ marginLeft: 6 }} onClick={() => abrirJugada(b.accionId, onNavigate)}>▶ ver jugada</button>}</li>)}</ol>}
             </>
           ) : entreno?.sessionText ? (
             <p className="pista-texto">{entreno.sessionText}</p>

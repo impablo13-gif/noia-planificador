@@ -221,6 +221,30 @@ export default function PizarraView() {
   const importRef = useRef(null)
   const rafRef = useRef(null)
 
+  // Abrir una jugada concreta pedida desde una sesión o el modo pista.
+  useEffect(() => {
+    let id = null
+    try {
+      id = sessionStorage.getItem('nexo:pizarra-abrir')
+    } catch {
+      id = null
+    }
+    if (!id) return
+    const a = getPizarraAcciones().find((x) => x.id === id)
+    if (a) {
+      setAccion(structuredClone(a))
+      setT(0)
+    }
+    const t0 = setTimeout(() => {
+      try {
+        sessionStorage.removeItem('nexo:pizarra-abrir')
+      } catch {
+        // Nada que limpiar.
+      }
+    }, 0)
+    return () => clearTimeout(t0)
+  }, [])
+
   const faseIdx = Math.round(t)
   const editable = !playing && Math.abs(t - faseIdx) < 1e-6
   const fase = accion.fases[faseIdx]

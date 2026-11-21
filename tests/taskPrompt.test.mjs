@@ -39,3 +39,17 @@ test('la búsqueda ignora acentos y mayúsculas y exige todas las palabras', () 
   assert.equal(searchItems(idx, 'PEREZ').length, 2)
   assert.equal(searchItems(idx, 'perez fs')[0].title, 'Pérez FS')
 })
+
+import { dividirTareas } from '../src/taskPromptBuilder.js'
+
+test('divide una respuesta con varias tareas por encabezados', () => {
+  const r = dividirTareas('Intro breve.\n## Tarea 1: Rondo 4x1 con pivot\nOrganización: 5 jugadores en 10x10, dos toques.\n## Tarea 2: 3x2 con repliegue\nDesarrollo: salen tres atacantes contra dos y repliega uno más.\n')
+  assert.deepEqual(r.map((t) => t.nombre), ['Rondo 4x1 con pivot', '3x2 con repliegue'])
+  assert.match(r[1].texto, /repliega/)
+})
+
+test('sin encabezados guarda una sola tarea con la primera línea como nombre', () => {
+  const r = dividirTareas('Juego de posesión 4x4+2\nCon dos comodines exteriores y gol tras 6 pases.')
+  assert.equal(r.length, 1)
+  assert.equal(r[0].nombre, 'Juego de posesión 4x4+2')
+})

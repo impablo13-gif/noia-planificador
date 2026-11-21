@@ -134,3 +134,27 @@ export function buildTaskPrompt(config, library, references, org = {}) {
   out.push('- **Representación gráfica**: describe la posición inicial y los movimientos para poder dibujarla en una pizarra (no hace falta que la dibujes)')
   return out.join('\n')
 }
+
+// Divide la respuesta de una IA en tareas para guardarlas en la biblioteca:
+// corta por encabezados («## Tarea 1: …», «### Rondo…») o por líneas
+// «**Nombre:** …» / «Tarea 2 —». Si no encuentra cortes, una sola tarea.
+export function dividirTareas(texto) {
+  const lineas = (texto || '').split('\n')
+  const esInicio = (l) => /^\s{0,3}#{2,4}\s+\S/.test(l) || /^\s*\*\*\s*(nombre|tarea\s*\d+)[^*]*\*\*/i.test(l) || /^\s*tarea\s*\d+\s*[:.—-]/i.test(l)
+  const trozos = []
+  let actual = null
+  lineas.forEach((l) => {
+    if (esInicio(l)) {
+      if (actual) trozos.push(actual)
+      actual = { cabecera: l, cuerpo: [] }
+    } else if (actual) actual.cuerpo.push(l)
+  })
+  if (actual) trozos.push(actual)
+  const limpiar = (s) => s.replace(/^\s*#{2,4}\s*/, '').replace(/\*\*/g, '').replace(/^\s*(nombre|tarea\s*\d+)\s*[:.—-]?\s*/i, '').trim()
+  const utiles = trozos.filter((t) => t.cuerpo.join('').trim().length > 20)
+  if (utiles.length === 0) {
+    const primera = lineas.find((l) => l.trim()) || 'Tarea generada'
+    return [{ nombre: limpiar(primera).slice(0, 80) || 'Tarea generada', texto: (texto || '').trim() }]
+  }
+  return utiles.map((t) => ({ nombre: limpiar(t.cabecera).slice(0, 80) || 'Tarea generada', texto: [t.cabecera, ...t.cuerpo].join('\n').trim() }))
+}

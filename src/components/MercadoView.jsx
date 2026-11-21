@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { UserSearch, Plus, Search } from 'lucide-react'
-import { getMercadoJugadores, PUESTOS, MERCADO_ESTADOS, MERCADO_PRIORIDADES } from '../db.js'
+import { getMercadoJugadores, PUESTOS, MERCADO_ESTADOS, MERCADO_PRIORIDADES, getPlayers, getInjuries, disponibilidadDe, getOrganizacion } from '../db.js'
+import { profundidad, MINIMOS_PUESTO_POR_DEFECTO } from '../plantillaGestion.js'
 import PageHeader from './PageHeader.jsx'
 import PlayerAvatar from './PlayerAvatar.jsx'
 import MercadoJugadorModal from './MercadoJugadorModal.jsx'
@@ -10,6 +11,23 @@ const ORDEN_PRIORIDAD = { alta: 0, media: 1, baja: 2 }
 // Cuaderno de seguimiento de jugadores externos que Pablo tiene en el
 // radar — su propia versión del "mercado" de Fixo, sin base de datos de
 // agencias detrás (eso requeriría un proveedor de datos que no existe aquí).
+// Huecos de la plantilla por puesto (los mismos mínimos que el tablero de
+// Plantilla), para que el seguimiento de externos responda a necesidades.
+function HuecosPlantilla() {
+  const players = getPlayers()
+  if (players.length === 0) return null
+  const inj = getInjuries()
+  const disp = Object.fromEntries(players.map((p) => [p.id, disponibilidadDe(p.id, inj).estado]))
+  const minimos = { ...MINIMOS_PUESTO_POR_DEFECTO, ...(getOrganizacion().minimosPuesto || {}) }
+  const huecos = profundidad(players, disp, minimos).filter((p) => p.faltan > 0 || p.total < p.minimo)
+  return (
+    <div className={`huecos${huecos.length ? '' : ' huecos--ok'}`}>
+      <strong>Necesidades de la plantilla:</strong>{' '}
+      {huecos.length === 0 ? 'todos los puestos cubiertos según los mínimos.' : huecos.map((h) => `${h.puesto} (${h.disponibles} disponibles de ${h.minimo} mínimo)`).join(' · ')}
+    </div>
+  )
+}
+
 export default function MercadoView() {
   const [refreshKey, setRefreshKey] = useState(0)
   const [editing, setEditing] = useState(null)
@@ -45,6 +63,7 @@ export default function MercadoView() {
           Añadir jugador
         </button>
       </PageHeader>
+      <HuecosPlantilla />
 
       <div className="row" style={{ gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
         <div className="field" style={{ marginBottom: 0, position: 'relative' }}>

@@ -4,8 +4,8 @@ import PageHeader from './PageHeader.jsx'
 import { PreguntarAqui } from './IaComponents.jsx'
 import catalogoRfef from '../tareasCatalogoRfef.json'
 import { BIBLIOTECA_POR_DEFECTO, FASES_JUEGO } from '../bibliotecaLocal.js'
-import { buildTaskPrompt, rankCatalog, orderLibrary } from '../taskPromptBuilder.js'
-import { getTareas, getGeneradorFavoritos, addGeneradorFavorito, removeGeneradorFavorito, updateOrganizacion, uid } from '../db.js'
+import { buildTaskPrompt, rankCatalog, orderLibrary, dividirTareas } from '../taskPromptBuilder.js'
+import { getTareas, getGeneradorFavoritos, addGeneradorFavorito, removeGeneradorFavorito, updateOrganizacion, uid, addTarea } from '../db.js'
 
 const VACIO = {
   objetivo: '', contenido: '', fase: 'AP', principio: '', jugadores: '', porteros: '2', espacio: '', duracion: '',
@@ -100,6 +100,18 @@ export default function GeneradorTareasView({ org, onOrgChange }) {
   }
 
   const canGenerate = config.objetivo.trim().length > 0
+  const [pegado, setPegado] = useState('')
+  const [guardadoMsg, setGuardadoMsg] = useState('')
+
+  // La respuesta de la IA vuelve a la biblioteca: una tarea por encabezado,
+  // marcada como generada y con el objetivo y la fase de la configuración.
+  function guardarEnBiblioteca(texto) {
+    const tareas = dividirTareas(texto)
+    const fase = FASES_JUEGO.find((f) => f.id === config.fase)?.label || ''
+    tareas.forEach((t) => addTarea({ nombre: t.nombre, descripcion: t.texto, contenido: [fase, config.contenido].filter(Boolean).join(' · '), momento: 'Principal', origen: 'generador', objetivo: config.objetivo }))
+    setGuardadoMsg(`${tareas.length} tarea${tareas.length === 1 ? '' : 's'} guardada${tareas.length === 1 ? '' : 's'} en Tareas → Biblioteca.`)
+    setTimeout(() => setGuardadoMsg(''), 4000)
+  }
 
   return (
     <div>
@@ -211,7 +223,13 @@ export default function GeneradorTareasView({ org, onOrgChange }) {
             spellCheck={false}
           />
           <p className="section-hint">Puedes editarlo aquí antes de copiarlo. Si cambias la configuración se vuelve a generar.</p>
-          {canGenerate && <PreguntarAqui prompt={prompt} etiqueta="Generar aquí" />}
+          {canGenerate && <PreguntarAqui prompt={prompt} etiqueta="Generar aquí" onGuardarRespuesta={guardarEnBiblioteca} etiquetaGuardar="Guardar en la biblioteca" />}
+          <details className="guardar-resultado">
+            <summary>¿Usaste otra IA? Pega aquí su respuesta para guardarla en la biblioteca</summary>
+            <textarea rows={5} value={pegado} onChange={(e) => setPegado(e.target.value)} placeholder="Pega la respuesta completa: si trae varias tareas con encabezados, se guardan por separado" />
+            <button type="button" className="btn btn-secondary btn-sm" disabled={!pegado.trim()} onClick={() => { guardarEnBiblioteca(pegado); setPegado('') }}>Guardar en la biblioteca</button>
+          </details>
+          {guardadoMsg && <p className="asis-ok">{guardadoMsg}</p>}
 
           <div className="ref-tasks">
             <div className="ref-tasks__title"><FileText size={14} /> Fichas de referencia incluidas ({references.length})</div>

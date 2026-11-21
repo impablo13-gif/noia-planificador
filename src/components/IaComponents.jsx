@@ -7,7 +7,7 @@ import {
 // Respuesta de la IA integrada dentro de cualquier pantalla: botón
 // «Preguntar aquí», texto que va llegando, parar y copiar. Si no hay IA
 // configurada no se muestra (queda el «Copiar» de siempre).
-export function PreguntarAqui({ prompt, etiqueta = 'Preguntar aquí', disabled }) {
+export function PreguntarAqui({ prompt, etiqueta = 'Preguntar aquí', disabled, onGuardarRespuesta, etiquetaGuardar = 'Guardar' }) {
   const [cfg] = useState(getIaConfig)
   const [respuesta, setRespuesta] = useState('')
   const [estado, setEstado] = useState('idle')
@@ -66,9 +66,12 @@ export function PreguntarAqui({ prompt, etiqueta = 'Preguntar aquí', disabled }
           {estado === 'hecho' && (
             <div className="row" style={{ justifyContent: 'space-between', gap: 8 }}>
               <span className="muted" style={{ fontSize: 12 }}>Generado por IA: revísalo antes de aplicarlo.</span>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={async () => { await navigator.clipboard.writeText(respuesta).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 1500) }}>
-                {copied ? <Check size={13} /> : <Copy size={13} />} Copiar respuesta
-              </button>
+              <span className="row" style={{ gap: 4 }}>
+                {onGuardarRespuesta && <button type="button" className="btn btn-secondary btn-sm" onClick={() => onGuardarRespuesta(respuesta)}>{etiquetaGuardar}</button>}
+                <button type="button" className="btn btn-ghost btn-sm" onClick={async () => { await navigator.clipboard.writeText(respuesta).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 1500) }}>
+                  {copied ? <Check size={13} /> : <Copy size={13} />} Copiar respuesta
+                </button>
+              </span>
             </div>
           )}
         </>
