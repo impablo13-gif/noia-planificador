@@ -95,7 +95,7 @@ datos salen del equipo. «Preguntar aquí» en asistentes, generador,
 post-partido e informes. Sin IA configurada, todo sigue con «Copiar».
 Dictado por voz en observaciones, sesiones y post-partido.
 
-**Auditoría resuelta.** AUD-001, 003, 013, 019, 024, 029, 030, contraste de
+**Auditoría resuelta.** AUD-001, 003, 006, 007 (aviso de almacenamiento lleno), 013, 019, 024, 029, 030, contraste de
 textos, confirmaciones de borrado nuevas.
 
 ## 4. Pruebas
@@ -130,7 +130,7 @@ textos, confirmaciones de borrado nuevas.
 - Metodología de cantera (etapas y objetivos por categoría).
 - Backend opcional para cuentas y sincronización (requiere decisión por
   privacidad: datos de menores, RGPD art. 9).
-- Resto de la auditoría: AUD-002 (xG), AUD-006, AUD-007/008.
+- Resto de la auditoría: AUD-002 (xG), AUD-008 (copias muy grandes) y los demás P2/P3 no tocados.
 
 ---
 
