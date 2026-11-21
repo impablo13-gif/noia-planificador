@@ -25,7 +25,7 @@ El menú es corto; lo secundario va en pestañas dentro de cada sección.
 
 | Sección | Pestañas | Qué hace |
 |---|---|---|
-| **Centro de operaciones** | Hoy · Jornada de partido (convocatoria, logística, hoja, marcas, post-partido) · Modo pista · Cuerpo técnico virtual · Informes | Portada por perfil (próximo partido y entreno, 7 días, disponibilidad, avisos, pendientes, actividad); convocatoria, mensaje de WhatsApp, logística, hoja de partido y post-partido; lista y RPE en tablet; asistentes virtuales; informes de semana, mes y temporada |
+| **Mi Nexo** (antes Centro de operaciones) | Mi Nexo · Proyectos · Estado del equipo · Jornada de partido (convocatoria, logística, hoja, marcas, post-partido) · Modo pista · Cuerpo técnico virtual · Informes · Automatizaciones | Bandeja de trabajo (tareas con relaciones, notas, decisiones, sugerencias), proyectos, panel del equipo configurable por perspectiva; | Portada por perfil (próximo partido y entreno, 7 días, disponibilidad, avisos, pendientes, actividad); convocatoria, mensaje de WhatsApp, logística, hoja de partido y post-partido; lista y RPE en tablet; asistentes virtuales; informes de semana, mes y temporada |
 | **Calendario** | — | Sin cambios funcionales (sede «sin confirmar», sin desbordes a 1280-1536 px) |
 | **Herramientas** | Todas · Pizarra · Generador de tareas · Cronómetro · Documentos · Asistente general | Atalaya V2 y Quinteto (enlaces comprobados), pizarra 2D/3D con vídeo, generador de prompts con tu biblioteca de E:, cronómetro de intervalos, archivo documental |
 | **Plantilla** | Plantilla · Movimientos entre equipos · Porteros | Tablero de gestión (profundidad por puestos, documentación, próxima temporada por edad), ficha integral del jugador (Resumen y Seguimiento), salidas y entradas con otros equipos del club con carga semanal sumada, espacio de porteros |
@@ -98,9 +98,13 @@ Dictado por voz en observaciones, sesiones y post-partido.
 **Auditoría resuelta.** AUD-001, 003, 006, 007 (aviso de almacenamiento lleno), 013, 019, 024, 029, 030, contraste de
 textos, confirmaciones de borrado nuevas.
 
+## 3 bis. Segunda evolución (personalización, IA y productividad)
+
+Ver `docs/NEXO-EVOLUCION.md`: auditoría, matriz de necesidades por perfil, análisis del entrenador que lo hace todo, catálogo priorizado y estado de cada pieza. Resumen: tema oscuro y preferencias, menú personalizable, roles múltiples y perspectivas, Mi Nexo, panel configurable, campos personalizados, asistente central con memoria y acciones confirmables (Ctrl+J), automatizaciones, notificaciones, proyectos, integración real con Atalaya, generador → biblioteca, pizarra ↔ sesión, mercado ↔ plantilla, búsqueda ampliada.
+
 ## 4. Pruebas
 
-- `npm test` (`node --test`, sin dependencias): **52/52**, sobre toda la
+- `npm test` (`node --test`, sin dependencias): **79/79**, sobre toda la
   lógica pura (pizarra, prompt del generador, búsqueda, ficha, evaluaciones,
   asistentes, jornada, sesiones, movimientos, plantilla, logística, .ics,
   informes, porteros, documentos, cronómetro).
@@ -141,7 +145,7 @@ temporada y pabellón, y si lo llevas tú solo. Después: Ajustes →
 Entrenamientos habituales (días y hora), Plantilla (jugadores) y Calendario
 (partidos).
 
-**Cada día.** Centro de operaciones → Hoy: lo urgente arriba. «Tu cuerpo
+**Cada día.** Mi Nexo: tareas del día, sugerencias y notas. Ctrl + . apunta algo desde cualquier pantalla; Ctrl + J abre el asistente; la campana avisa de lo urgente. «Tu cuerpo
 técnico virtual» dice qué falta y lleva a resolverlo.
 
 **En el entreno (tablet).** Centro de operaciones → Modo pista: «Resto

@@ -267,3 +267,51 @@ sesión, comparador, plan vs. realizado, multi-equipo, servidor, multimodal.
 
 Cada punto se valida con pruebas de lógica, build y recorrido real en el
 navegador con datos sintéticos, y se documenta en `docs/NEXO.md`.
+
+---
+
+## 7. Estado al cerrar la iteración (21/11/2026)
+
+**Implementado y verificado** (pruebas de lógica, build, recorrido en el
+navegador con datos sintéticos y revisión de las 33 pantallas sin errores de
+consola, en claro y en oscuro):
+
+| # | Pieza | Dónde | Verificación |
+|---|---|---|---|
+| 1 | Preferencias de interfaz: tema claro/oscuro/automático, densidad, tamaño, esquinas | Ajustes → Apariencia y menú | Capturas en ambos temas; corrige además una regresión del calendario a 1024 px |
+| 2 | Menú personalizable: ocultar, reordenar, favoritos | Ajustes → Apariencia y menú | Favoritos arriba, sección oculta recuperable |
+| 3 | Roles múltiples y perspectivas | Barra lateral («Trabajo como»), Ajustes | Cambio de accesos por perspectiva; permiso sanitario por cualquier función |
+| 4 | Mi Nexo: tareas con relaciones, subtareas, captura rápida (Ctrl + .), notas y decisiones, sugerencias convertibles | Mi Nexo | Migración de la agenda antigua; fecha «el lunes !alta» |
+| 5 | Panel «Estado del equipo» configurable por perspectiva | Mi Nexo → Estado del equipo | Orden por perspectiva guardado y restablecible |
+| 6 | Campos personalizados (jugador, sesión, partido) | Ajustes; ficha, sesión, post-partido | Obligatorios y resumen |
+| 7 | Asistente central con perspectivas, memoria de trabajo, respuestas directas y acciones confirmables | Botón flotante / Ctrl+J | Tubería completa con IA local simulada en streaming |
+| 8 | Automatizaciones con plantillas, prueba, historial y sin duplicados | Mi Nexo → Automatizaciones | Calendario real; segunda ejecución sin duplicar |
+| 9 | Notificaciones con preferencias, silencio y avisos del sistema | Campana; Ajustes | Sin duplicados con avisos ya gestionados |
+| 10 | Proyectos con progreso real desde las tareas | Mi Nexo → Proyectos | Plantilla «Mejora defensiva» |
+| 11 | Atalaya → Nexo: importar análisis y ver jugadas en la ficha | Herramientas → Atalaya | Formato real `longonoia-proyecto`; emparejado por dorsal y nombre |
+| 12 | Generador → biblioteca; pizarra ↔ sesión; mercado ↔ plantilla | Generador, Sesiones, Mercado | Recorridos completos |
+| 13 | Búsqueda global ampliada (tareas, notas, sesiones, documentos, observaciones) | Ctrl+K | — |
+
+Pruebas automáticas: **79/79** (`npm test`).
+
+**Propuesto, no implementado** (por prioridad): modelo de juego
+estructurado (principios ↔ tareas ↔ sesiones), plantillas de sesión dedicadas,
+comparador de jugadores, plan frente a realizado, vista tabla con columnas
+configurables en Plantilla, construcción de automatizaciones en lenguaje
+natural con la IA, espacios por equipo (multi-equipo) y servidor con cuentas.
+
+**Viabilidad investigada, no implementada**:
+- IA multimodal: PDF de texto viable en navegador (pdf.js); OCR (Tesseract.js,
+  ~10 MB) viable pero lento; transcripción local (Whisper en navegador) pesada
+  en el equipo actual; análisis automático de vídeo fuera de alcance aquí
+  (Atalaya V2 tiene su propio motor de tracking local).
+- Quinteto: ya integrado por importación de partidos. Propuesta: exportar
+  desde Nexo la convocatoria a Quinteto para no reescribirla el día del
+  partido (requiere tocar Quinteto).
+- Modo cuerpo técnico real (varias personas a la vez): exige servidor; hoy se
+  comparte por copia de seguridad.
+
+**Limitaciones**: todo vive en un navegador (los perfiles filtran la
+pantalla, no protegen datos); la IA del navegador está sin verificar en un
+Chrome visible; las automatizaciones solo corren con la app abierta; los
+avisos del sistema dependen del permiso del navegador.
