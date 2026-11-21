@@ -110,3 +110,35 @@ export function filtrarSesiones(sesiones, texto, contenido) {
     .filter((s) => !q || [s.titulo, s.objetivo, s.observaciones, ...(s.bloques || []).map((b) => b.nombre)].join(' ').toLowerCase().includes(q))
     .sort((a, b) => (a.fecha < b.fecha ? 1 : -1))
 }
+
+// Fase de carga sugerida para un entreno según los días que faltan para el
+// siguiente partido y los que han pasado desde el anterior (misma lógica que
+// el prompt de mesociclos: la sesión más cercana al partido es de
+// optimización; la primera tras el partido, de recuperación; las del medio,
+// de estimulación). Sin partido cerca, pretemporada.
+export function faseSugerida(diasAlPartido, diasDesdePartido) {
+  if (diasAlPartido === 0) return 'competitiva'
+  if (diasDesdePartido != null && diasDesdePartido <= 1) return 'recuperacion'
+  if (diasAlPartido != null && diasAlPartido <= 2) return 'optimizacion'
+  if (diasAlPartido == null || diasAlPartido > 8) return 'pretemporada'
+  return 'estimulacion'
+}
+
+// Borradores de sesión para los entrenos de los próximos días que aún no
+// tienen sesión. `entrenos`: [{ fecha }], `partidos`: fechas ISO ordenadas.
+export function planSemana(entrenos, partidos, sesiones, foco = '') {
+  const ocupadas = new Set(sesiones.map((s) => s.fecha))
+  const diff = (a, b) => {
+    const [y1, m1, d1] = a.split('-').map(Number)
+    const [y2, m2, d2] = b.split('-').map(Number)
+    return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000)
+  }
+  return entrenos
+    .filter((e) => !ocupadas.has(e.fecha))
+    .map((e) => {
+      const prox = partidos.find((p) => p >= e.fecha)
+      const prev = [...partidos].reverse().find((p) => p < e.fecha)
+      const fase = faseSugerida(prox ? diff(e.fecha, prox) : null, prev ? diff(prev, e.fecha) : null)
+      return { fecha: e.fecha, faseCarga: fase, objetivo: foco, titulo: '', estado: 'planificada', duracion: e.minutos || '', contenidos: [], etiquetas: [], bloques: [], observaciones: '' }
+    })
+}

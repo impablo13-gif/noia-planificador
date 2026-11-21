@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
-import { NotebookPen, Plus, Copy, Trash2, Save, X, Search, CalendarPlus, Flame, ChevronDown, ChevronUp } from 'lucide-react'
+import { NotebookPen, Plus, Copy, Trash2, Save, X, Search, CalendarPlus, Flame, ChevronDown, ChevronUp, CalendarRange } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
 import { DictadoBoton } from './IaComponents.jsx'
-import { getSesiones, saveSesion, removeSesion, getTareas, uid } from '../db.js'
-import { FASES_CARGA, CONTENIDOS_BASE, minutosSesion, filtrarSesiones } from '../sesionesEngine.js'
+import { getSesiones, saveSesion, removeSesion, getTareas, uid, getMatches } from '../db.js'
+import { FASES_CARGA, CONTENIDOS_BASE, minutosSesion, filtrarSesiones, planSemana } from '../sesionesEngine.js'
 import { getEventsInRange } from '../eventsEngine.js'
 import { rpeForDate } from '../bienestarStats.js'
 import { toISODate, addDays } from '../dateUtils.js'
@@ -29,7 +29,8 @@ function Editor({ inicial, tareas, onCancel, onSave }) {
 
   function guardar() {
     const bloques = s.bloques.filter((b) => b.nombre.trim() || Number(b.minutos))
-    onSave({ ...s, bloques, duracion: s.duracion === '' ? '' : Number(s.duracion) })
+    const hecha = s.estado === 'planificada' && (s.valoracion || s.observaciones.trim()) ? { estado: 'hecha' } : {}
+    onSave({ ...s, ...hecha, bloques, duracion: s.duracion === '' ? '' : Number(s.duracion) })
   }
 
   return (
@@ -125,6 +126,26 @@ export default function SesionesView() {
   }, [sesiones])
 
   const lista = filtrarSesiones(sesiones, texto, contenido)
+  const [plan, setPlan] = useState(null)
+
+  // Borradores para los entrenos de los próximos 7 días con la fase de carga
+  // sugerida y el foco del último post-partido como objetivo.
+  function prepararSemana() {
+    const hoy = new Date()
+    hoy.setHours(0, 0, 0, 0)
+    const ev = getEventsInRange(hoy, addDays(hoy, 7))
+    const entrenos = Object.entries(ev).flatMap(([iso, d]) => d.trainings.filter((t) => !t.cancelled).map(() => ({ fecha: iso }))).sort((a, b) => a.fecha.localeCompare(b.fecha))
+    const matches = getMatches().slice().sort((a, b) => a.date.localeCompare(b.date))
+    const foco = [...matches].reverse().find((m) => m.debrief?.foco?.trim())?.debrief.foco || ''
+    setPlan(planSemana(entrenos, matches.map((m) => m.date), sesiones, foco))
+  }
+
+  function confirmarPlan() {
+    let next = sesiones
+    plan.forEach((p) => { next = saveSesion(p) })
+    setSesiones(next)
+    setPlan(null)
+  }
 
   function guardar(s) {
     setSesiones(saveSesion(s))
@@ -134,8 +155,37 @@ export default function SesionesView() {
   return (
     <div>
       <PageHeader icon={NotebookPen} title="Sesiones" hint="Lo que realmente se ha entrenado: objetivo, fase de carga, tareas y contenidos. La carga se calcula con el RPE de los jugadores (RPE × minutos).">
+        <button type="button" className="btn btn-secondary btn-sm" onClick={prepararSemana}><CalendarRange size={14} /> Planificar la semana</button>
         <button type="button" className="btn btn-primary btn-sm" onClick={() => setEditando({ ...VACIA, fecha: toISODate(new Date()) })}><Plus size={14} /> Nueva sesión</button>
       </PageHeader>
+
+      {plan && (
+        <section className="card sesion-editor">
+          <div className="row spread"><h3 className="card-title" style={{ margin: 0 }}>Plan de la semana</h3><button type="button" className="btn btn-ghost btn-sm btn-icon" onClick={() => setPlan(null)} aria-label="Cerrar"><X size={14} /></button></div>
+          {plan.length === 0 ? (
+            <p className="ops-empty">No hay entrenos sin sesión en los próximos 7 días.</p>
+          ) : (
+            <>
+              <p className="section-hint">Fase de carga sugerida según la distancia al partido{plan[0].objetivo ? ' y el foco del último post-partido como objetivo' : ''}. Cámbialo aquí o después en cada sesión.</p>
+              <ul className="plan-list">
+                {plan.map((p, i) => (
+                  <li key={p.fecha}>
+                    <strong>{fechaLarga(p.fecha)}</strong>
+                    <select value={p.faseCarga} onChange={(e) => setPlan(plan.map((x, j) => (j === i ? { ...x, faseCarga: e.target.value } : x)))} aria-label="Fase de carga">
+                      {FASES_CARGA.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+                    </select>
+                    <input type="text" value={p.objetivo} onChange={(e) => setPlan(plan.map((x, j) => (j === i ? { ...x, objetivo: e.target.value } : x)))} placeholder="Objetivo de la sesión" aria-label="Objetivo" />
+                  </li>
+                ))}
+              </ul>
+              <div className="row" style={{ justifyContent: 'flex-end', gap: 8 }}>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setPlan(null)}>Cancelar</button>
+                <button type="button" className="btn btn-primary btn-sm" onClick={confirmarPlan}>Crear {plan.length} borrador{plan.length === 1 ? '' : 'es'}</button>
+              </div>
+            </>
+          )}
+        </section>
+      )}
 
       {editando && <Editor inicial={editando} tareas={tareas} onCancel={() => setEditando(null)} onSave={guardar} />}
 
@@ -181,6 +231,7 @@ export default function SesionesView() {
                   <span className="sesion-item__date">{fechaLarga(s.fecha)}</span>
                   <span className="sesion-item__title">{s.titulo || s.objetivo || 'Sesión'}</span>
                   <span className="sesion-item__tags">
+                    {s.estado === 'planificada' && <span className="tag-plan">Planificada</span>}
                     {s.faseCarga && <span className="pf-area">{FASES_CARGA.find((f) => f.id === s.faseCarga)?.label}</span>}
                     {(s.contenidos || []).slice(0, 4).map((c) => <span key={c} className="tag-soft">{etiquetaContenido(c)}</span>)}
                   </span>

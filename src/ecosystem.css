@@ -796,3 +796,8 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .rpe-btn { width: 38px; height: 40px; border-radius: 10px; border: 1px solid var(--gray-200); background: var(--white); font: inherit; font-weight: 700; cursor: pointer; color: var(--ink-700); }
 .rpe-btn.is-on { background: hsl(var(--h), 70%, 45%); border-color: transparent; color: #fff; }
 @media (max-width: 900px) { .pista-top { grid-template-columns: 1fr; } .pista-grid { grid-template-columns: 1fr; } }
+.plan-list { list-style: none; margin: 10px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.plan-list li { display: grid; grid-template-columns: 200px 190px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 13.5px; }
+.plan-list strong::first-letter { text-transform: uppercase; }
+.tag-plan { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--blue-100); color: var(--blue-600); margin-right: 4px; }
+@media (max-width: 760px) { .plan-list li { grid-template-columns: 1fr; } }

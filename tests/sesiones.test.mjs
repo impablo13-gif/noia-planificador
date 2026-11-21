@@ -38,3 +38,15 @@ test('filtro por texto (incluye bloques) y por contenido', () => {
   assert.equal(filtrarSesiones(sesiones, '', 'DP')[0].id, 2)
   assert.equal(filtrarSesiones(sesiones, '')[0].id, 2)
 })
+
+import { faseSugerida, planSemana } from '../src/sesionesEngine.js'
+
+test('fase sugerida con partido en sábado y entrenos L-M-J', () => {
+  // Sábado 21: lunes 16 (2 días después del 14), martes 17 (4 antes), jueves 19 (2 antes).
+  const plan = planSemana([{ fecha: '2026-11-16' }, { fecha: '2026-11-17' }, { fecha: '2026-11-19' }], ['2026-11-14', '2026-11-21'], [{ fecha: '2026-11-17' }], 'Balance tras pérdida')
+  assert.deepEqual(plan.map((p) => [p.fecha, p.faseCarga]), [['2026-11-16', 'estimulacion'], ['2026-11-19', 'optimizacion']])
+  assert.equal(plan[0].objetivo, 'Balance tras pérdida')
+  assert.equal(faseSugerida(3, 1), 'recuperacion')
+  assert.equal(faseSugerida(null, null), 'pretemporada')
+  assert.equal(faseSugerida(0, 6), 'competitiva')
+})
