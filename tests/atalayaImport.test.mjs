@@ -40,3 +40,12 @@ test('resume jugadas por jugador emparejado y lista los que no se encuentran', (
   assert.equal(r.totales.Corner, 1)
   assert.deepEqual(r.sinEmparejar, ['99 Desconocido'])
 })
+
+test('guarda jugadas compactas con parte cuando están marcados los inicios', () => {
+  const conPartes = { ...json, proyecto: { ...json.proyecto, npaSync: { halves: { 1: { start: 0 }, 2: { start: 35 } } } } }
+  const r = resumirAnalisis(conPartes, plantilla)
+  assert.equal(r.conPartes, true)
+  assert.deepEqual(r.eventos.map((e) => e.h), [1, 1, 1, 2, 2, 2])
+  assert.deepEqual(r.eventos[2].p, ['n7', 'n1'])
+  assert.equal(resumirAnalisis(json, plantilla).eventos[0].h, null)
+})

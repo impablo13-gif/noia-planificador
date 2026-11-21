@@ -58,8 +58,25 @@ export function resumirAnalisis(json, plantilla) {
       Object.entries(acciones).forEach(([k, n]) => { porJugador[id][k] = (porJugador[id][k] || 0) + n })
     } else sinEmparejar.push(`${j.number ? `${j.number} ` : ''}${j.name}`)
   })
+  // Jugadas compactas para los informes: etiqueta, segundo de vídeo, parte
+  // (si en Atalaya están marcados los inicios de las dos partes), equipo y
+  // jugadores ya emparejados con la plantilla de Nexo.
+  const s1 = p.npaSync?.halves?.[1]?.start
+  const s2 = p.npaSync?.halves?.[2]?.start
+  const conPartes = Number.isFinite(s1) && Number.isFinite(s2) && s2 > s1
+  const idNexo = Object.fromEntries(jugadores.map((j) => [j.id, emparejar(j, plantilla)]))
+  const eventos = (p.events || []).map((ev) => ({
+    l: ev.label || 'Sin etiqueta',
+    t: Math.round(ev.time),
+    h: conPartes ? (ev.time >= s2 ? 2 : ev.time >= s1 ? 1 : null) : null,
+    e: ev.team || null,
+    p: eventPlayerIds(ev).map((pid) => idNexo[pid]).filter(Boolean),
+  }))
+
   return {
     nombre: p.name || 'Análisis',
+    conPartes,
+    eventos,
     equipos: p.teams || {},
     jugadas: (p.events || []).length,
     totales,

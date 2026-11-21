@@ -50,6 +50,7 @@ const KEYS = {
   automatizaciones: 'noia-plan:automatizaciones',
   analisisAtalaya: 'noia-plan:analisisAtalaya',
   proyectos: 'noia-plan:proyectos',
+  informesGuardados: 'noia-plan:informesGuardados',
 }
 
 function readJSON(key, fallback) {
@@ -1254,7 +1255,7 @@ const AREA_POR_CLAVE = {
   organizacion: 'Organización', disponibilidad: 'Disponibilidad', pizarraAcciones: 'Pizarra táctica',
   trainingOverrides: 'Entrenamientos', preseasonTrainings: 'Entrenamientos', trainingRule: 'Entrenamientos',
   agendaClub: 'Agenda del club', agendaPersonal: 'Recordatorios', generadorFavoritos: 'Generador de tareas',
-  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente', automatizaciones: 'Automatizaciones', analisisAtalaya: 'Análisis de Atalaya', proyectos: 'Proyectos',
+  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente', automatizaciones: 'Automatizaciones', analisisAtalaya: 'Análisis de Atalaya', proyectos: 'Proyectos', informesGuardados: 'Informes',
 }
 
 function registrarActividad(storageKey) {
@@ -1603,6 +1604,12 @@ export function addAnalisisAtalaya(resumen) {
   return next
 }
 
+export function updateAnalisisAtalaya(id, patch) {
+  const next = getAnalisisAtalaya().map((a) => (a.id === id ? { ...a, ...patch } : a))
+  writeJSON(KEYS.analisisAtalaya, next)
+  return next
+}
+
 export function removeAnalisisAtalaya(id) {
   const next = getAnalisisAtalaya().filter((a) => a.id !== id)
   writeJSON(KEYS.analisisAtalaya, next)
@@ -1627,5 +1634,24 @@ export function removeProyecto(id) {
   writeJSON(KEYS.pendientes, getPendientes().map((t) => (t.relacion?.tipo === 'proyecto' && t.relacion.id === id ? { ...t, relacion: null } : t)))
   const next = getProyectos().filter((x) => x.id !== id)
   writeJSON(KEYS.proyectos, next)
+  return next
+}
+
+// ---------- Informes guardados (constructor) ----------
+
+export function getInformesGuardados() {
+  return readJSON(KEYS.informesGuardados, [])
+}
+
+export function saveInformeGuardado(inf) {
+  const list = getInformesGuardados()
+  const next = inf.id && list.some((x) => x.id === inf.id) ? list.map((x) => (x.id === inf.id ? { ...x, ...inf } : x)) : [{ ...inf, id: uid(), creado: new Date().toISOString() }, ...list]
+  writeJSON(KEYS.informesGuardados, next)
+  return next
+}
+
+export function removeInformeGuardado(id) {
+  const next = getInformesGuardados().filter((x) => x.id !== id)
+  writeJSON(KEYS.informesGuardados, next)
   return next
 }

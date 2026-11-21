@@ -181,6 +181,13 @@ export async function syncNpaExport(data) {
       startTime: m.startTime,
       players: m.players || [],
       goalEvents: m.goalEvents || [],
+      // Desglose por parte, rotaciones y faltas de equipo (Quinteto): permiten
+      // informes por parte y +/- en pista. Los partidos antiguos no los traen.
+      halves: m.halves || [],
+      rotations: m.rotations || [],
+      overtimeLength: m.overtimeLength || null,
+      teamFouls: m.teamFouls || null,
+      competition: m.competition || null,
       convocados: m.convocados || null,
       reportHtml: m.reportHtml || null,
       reportGeneratedAt: m.reportGeneratedAt || null,
@@ -293,6 +300,11 @@ export async function syncNpaMatchExport(data) {
     startTime: m.startTime,
     players: m.players || [],
     goalEvents: m.goalEvents || [],
+    halves: m.halves || [],
+    rotations: m.rotations || [],
+    overtimeLength: m.overtimeLength || null,
+    teamFouls: m.teamFouls || null,
+    competition: m.competition || null,
     convocados: m.convocados || null,
     reportHtml: null,
     reportGeneratedAt: m.reportGeneratedAt || null,
@@ -387,6 +399,8 @@ export async function applyNpaMatchImport(preview, { equipo, assignments }) {
   const patchedPartido = {
     ...m,
     players: (m.players || []).map((p) => ({ ...p, name: renombra(p.name) })),
+    halves: (m.halves || []).map((h) => ({ ...h, players: (h.players || []).map((p) => ({ ...p, name: renombra(p.name) })) })),
+    rotations: (m.rotations || []).map((r) => ({ ...r, playerName: renombra(r.playerName) })),
     goalEvents: (m.goalEvents || []).map((ev) => ({
       ...ev,
       authorName: renombra(ev.authorName),

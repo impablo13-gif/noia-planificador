@@ -36,6 +36,7 @@ export const NAV_GROUPS = [
       { id: 'estadisticas', label: 'Estadísticas', icon: BarChart3 },
       { id: 'analisis', label: 'Vídeo', icon: Video },
       { id: 'rivales', label: 'Rivales', icon: ShieldHalf },
+      { id: 'informes', label: 'Informes', icon: FileBarChart },
     ],
   },
   {
@@ -58,12 +59,15 @@ export const SUBSECCIONES = {
     { id: 'jornada', label: 'Jornada de partido', icon: Trophy },
     { id: 'pista', label: 'Modo pista', icon: Tablet },
     { id: 'asistentes', label: 'Cuerpo técnico virtual', icon: Bot },
-    { id: 'informes', label: 'Informes', icon: FileBarChart },
     { id: 'automatizaciones', label: 'Automatizaciones', icon: Zap },
   ],
   bienestar: [
     { id: 'bienestar', label: 'Bienestar y carga', icon: HeartPulse },
     { id: 'evaluaciones', label: 'Evaluaciones físicas', icon: Timer },
+  ],
+  informes: [
+    { id: 'informes', label: 'Constructor', icon: FileBarChart },
+    { id: 'informes-periodo', label: 'Resumen de periodo', icon: CalendarDays },
   ],
   plantilla: [
     { id: 'plantilla', label: 'Plantilla', icon: Users },

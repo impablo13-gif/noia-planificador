@@ -39,6 +39,7 @@ import ContenidosView from './components/ContenidosView.jsx'
 import CronometroView from './components/CronometroView.jsx'
 import MovimientosView from './components/MovimientosView.jsx'
 import InformeView from './components/InformeView.jsx'
+import InformesConstructorView from './components/InformesConstructorView.jsx'
 import DocumentosView from './components/DocumentosView.jsx'
 import PorterosView from './components/PorterosView.jsx'
 import PistaView from './components/PistaView.jsx'
@@ -294,7 +295,8 @@ export default function App() {
           {tab === 'minexo' && <MiNexoView onNavigate={setTab} />}
           {tab === 'hoy' && <OperacionesView perfil={perfil} org={org} onNavigate={setTab} onGoToRival={goToOpponent} />}
           {tab === 'asistentes' && <AsistentesView org={org} onNavigate={setTab} onOrgChange={setOrg} />}
-          {tab === 'informes' && <InformeView org={org} />}
+          {tab === 'informes' && <InformesConstructorView />}
+          {tab === 'informes-periodo' && <InformeView org={org} />}
           {tab === 'automatizaciones' && <AutomatizacionesView />}
           {tab === 'proyectos' && <ProyectosView />}
           {tab === 'jornada' && <JornadaView org={org} onOrgChange={setOrg} />}
