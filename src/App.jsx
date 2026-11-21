@@ -42,6 +42,7 @@ import InformeView from './components/InformeView.jsx'
 import DocumentosView from './components/DocumentosView.jsx'
 import PorterosView from './components/PorterosView.jsx'
 import PistaView from './components/PistaView.jsx'
+import MiNexoView from './components/MiNexoView.jsx'
 
 const SECTION_IDS = new Set(ALL_SECTIONS.map((s) => s.id))
 
@@ -49,7 +50,7 @@ const SECTION_IDS = new Set(ALL_SECTIONS.map((s) => s.id))
 // la portada y cada pantalla se puede guardar como favorito del navegador.
 function sectionFromHash() {
   const id = window.location.hash.replace(/^#\/?/, '').split('?')[0]
-  return SECTION_IDS.has(id) ? id : 'hoy'
+  return SECTION_IDS.has(id) ? id : 'minexo'
 }
 
 function applyBrandColor(org) {
@@ -113,6 +114,12 @@ export default function App() {
         e.preventDefault()
         setShowSearch(true)
       }
+      // Ctrl + . : apuntar algo en Mi Nexo desde cualquier pantalla.
+      if ((e.ctrlKey || e.metaKey) && e.key === '.') {
+        e.preventDefault()
+        if (window.location.hash !== '#/minexo') window.location.hash = '/minexo'
+        setTimeout(() => document.getElementById('captura-rapida')?.focus(), 80)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -145,7 +152,7 @@ export default function App() {
         onListo={() => {
           setOrg(getOrganizacion())
           setListo(true)
-          window.location.hash = '/hoy'
+          window.location.hash = '/minexo'
         }}
       />
     )
@@ -243,6 +250,7 @@ export default function App() {
               ))}
             </nav>
           )}
+          {tab === 'minexo' && <MiNexoView onNavigate={setTab} />}
           {tab === 'hoy' && <OperacionesView perfil={perfil} org={org} onNavigate={setTab} onGoToRival={goToOpponent} />}
           {tab === 'asistentes' && <AsistentesView org={org} onNavigate={setTab} onOrgChange={setOrg} />}
           {tab === 'informes' && <InformeView org={org} />}

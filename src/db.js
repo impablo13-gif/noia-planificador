@@ -43,6 +43,9 @@ const KEYS = {
   jugadoresExternos: 'noia-plan:jugadoresExternos',
   movimientos: 'noia-plan:movimientos',
   documentos: 'noia-plan:documentos',
+  pendientes: 'noia-plan:pendientes',
+  notas: 'noia-plan:notas',
+  avisosOcultos: 'noia-plan:avisosOcultos',
 }
 
 function readJSON(key, fallback) {
@@ -326,29 +329,53 @@ export function setPlayerConcepto(playerId, conceptoId, estado) {
 
 // ---------- Agendas (club y personal, independientes) ----------
 
-function makeAgendaApi(key) {
+// La agenda antigua (club y recordatorios) es ahora una vista del centro de
+// tareas (`pendientes`) filtrada por etiqueta: las pantallas que la usaban
+// siguen funcionando y todo aparece también en Mi Nexo.
+// Mueve al centro de tareas lo que haya en la agenda antigua y la vacía. Sin
+// marca de «ya migrado»: así también entra lo que traiga una copia de
+// seguridad anterior al restaurarla.
+function migrarAgendas() {
+  const hayLegado = [KEYS.agendaClub, KEYS.agendaPersonal].some((k) => readJSON(k, []).length > 0)
+  if (!hayLegado) return
+  const actuales = readJSON(KEYS.pendientes, [])
+  const nuevas = []
+  ;[[KEYS.agendaClub, 'club'], [KEYS.agendaPersonal, 'personal']].forEach(([k, etiqueta]) => {
+    readJSON(k, []).forEach((t) => {
+      if (actuales.some((x) => x.id === t.id)) return
+      nuevas.push({ id: t.id, titulo: t.text, notas: '', estado: t.done ? 'hecha' : 'pendiente', prioridad: 'media', fecha: t.dueDate || '', etiquetas: [etiqueta], relacion: null, subtareas: [], origen: 'agenda', creado: new Date().toISOString() })
+    })
+  })
+  if (nuevas.length) localStorage.setItem(KEYS.pendientes, JSON.stringify([...nuevas, ...actuales]))
+  localStorage.setItem(KEYS.agendaClub, '[]')
+  localStorage.setItem(KEYS.agendaPersonal, '[]')
+}
+
+function makeAgendaApi(etiqueta) {
+  const listar = () => {
+    migrarAgendas()
+    return readJSON(KEYS.pendientes, []).filter((t) => (t.etiquetas || []).includes(etiqueta)).map((t) => ({ id: t.id, text: t.titulo, done: t.estado === 'hecha', dueDate: t.fecha || null }))
+  }
   return {
-    get: () => readJSON(key, []),
+    get: listar,
     add: (text, dueDate) => {
-      const next = [{ id: uid(), text, done: false, dueDate: dueDate || null }, ...readJSON(key, [])]
-      writeJSON(key, next)
-      return next
+      addPendiente({ titulo: text, fecha: dueDate || '', etiquetas: [etiqueta] })
+      return listar()
     },
     toggle: (id) => {
-      const next = readJSON(key, []).map((t) => (t.id === id ? { ...t, done: !t.done } : t))
-      writeJSON(key, next)
-      return next
+      const t = getPendientes().find((x) => x.id === id)
+      if (t) updatePendiente(id, { estado: t.estado === 'hecha' ? 'pendiente' : 'hecha' })
+      return listar()
     },
     remove: (id) => {
-      const next = readJSON(key, []).filter((t) => t.id !== id)
-      writeJSON(key, next)
-      return next
+      removePendiente(id)
+      return listar()
     },
   }
 }
 
-export const agendaClub = makeAgendaApi(KEYS.agendaClub)
-export const agendaPersonal = makeAgendaApi(KEYS.agendaPersonal)
+export const agendaClub = makeAgendaApi('club')
+export const agendaPersonal = makeAgendaApi('personal')
 
 // ---------- Lesiones ----------
 
@@ -1223,7 +1250,7 @@ const AREA_POR_CLAVE = {
   organizacion: 'Organización', disponibilidad: 'Disponibilidad', pizarraAcciones: 'Pizarra táctica',
   trainingOverrides: 'Entrenamientos', preseasonTrainings: 'Entrenamientos', trainingRule: 'Entrenamientos',
   agendaClub: 'Agenda del club', agendaPersonal: 'Recordatorios', generadorFavoritos: 'Generador de tareas',
-  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos',
+  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones',
 }
 
 function registrarActividad(storageKey) {
@@ -1452,4 +1479,71 @@ export function removeDocumento(id) {
   const next = getDocumentos().filter((d) => d.id !== id)
   writeJSON(KEYS.documentos, next)
   return next
+}
+
+// ---------- Centro de tareas (pendientes) ----------
+
+export function getPendientes() {
+  migrarAgendas()
+  return readJSON(KEYS.pendientes, [])
+}
+
+export function addPendiente(t) {
+  const perfil = getPerfilActivo()
+  const nueva = {
+    id: uid(), titulo: '', notas: '', estado: 'pendiente', prioridad: 'media', fecha: '', etiquetas: [], relacion: null, subtareas: [],
+    origen: 'manual', responsable: perfil.staffId || null, autorRol: perfil.rol, creado: new Date().toISOString(), ...t,
+  }
+  writeJSON(KEYS.pendientes, [nueva, ...getPendientes()])
+  return nueva
+}
+
+export function updatePendiente(id, patch) {
+  const next = getPendientes().map((t) => {
+    if (t.id !== id) return t
+    const cambia = patch.estado && patch.estado !== t.estado
+    return { ...t, ...patch, ...(cambia ? { completado: patch.estado === 'hecha' ? new Date().toISOString() : null } : {}) }
+  })
+  writeJSON(KEYS.pendientes, next)
+  return next
+}
+
+export function removePendiente(id) {
+  const next = getPendientes().filter((t) => t.id !== id)
+  writeJSON(KEYS.pendientes, next)
+  return next
+}
+
+// ---------- Notas y decisiones ----------
+
+export function getNotas() {
+  return readJSON(KEYS.notas, [])
+}
+
+export function saveNota(n) {
+  const list = getNotas()
+  const perfil = getPerfilActivo()
+  const ahora = new Date().toISOString()
+  const next = n.id && list.some((x) => x.id === n.id)
+    ? list.map((x) => (x.id === n.id ? { ...x, ...n, actualizado: ahora } : x))
+    : [{ titulo: '', texto: '', tipo: 'nota', etiquetas: [], relacion: null, fijada: false, autorRol: perfil.rol, autorStaffId: perfil.staffId || null, ...n, id: uid(), creado: ahora, actualizado: ahora }, ...list]
+  writeJSON(KEYS.notas, next)
+  return next
+}
+
+export function removeNota(id) {
+  const next = getNotas().filter((x) => x.id !== id)
+  writeJSON(KEYS.notas, next)
+  return next
+}
+
+// ---------- Avisos de los asistentes descartados o aplazados ----------
+
+export function getAvisosOcultos() {
+  return readJSON(KEYS.avisosOcultos, {})
+}
+
+// hasta = fecha ISO hasta la que no se muestra (aplazar) o '9999-12-31' (descartar).
+export function ocultarAviso(clave, hasta) {
+  writeJSON(KEYS.avisosOcultos, { ...getAvisosOcultos(), [clave]: hasta })
 }

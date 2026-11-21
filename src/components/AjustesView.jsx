@@ -99,7 +99,7 @@ function AparienciaYMenu() {
                   <button type="button" className={`btn btn-ghost btn-sm btn-icon${fav ? ' is-fav' : ''}`} onClick={() => toggle('favoritos', item.id)} aria-label={fav ? `Quitar ${item.label} de favoritos` : `Marcar ${item.label} como favorito`} aria-pressed={fav}>★</button>
                   <button type="button" className="btn btn-ghost btn-sm btn-icon" onClick={() => mover(item, -1)} disabled={idx === 0} aria-label={`Subir ${item.label}`}>↑</button>
                   <button type="button" className="btn btn-ghost btn-sm btn-icon" onClick={() => mover(item, 1)} disabled={idx === arr.length - 1} aria-label={`Bajar ${item.label}`}>↓</button>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => toggle('ocultas', item.id)} disabled={item.id === 'hoy'}>{oculta ? 'Mostrar' : 'Ocultar'}</button>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => toggle('ocultas', item.id)} disabled={item.id === 'minexo'}>{oculta ? 'Mostrar' : 'Ocultar'}</button>
                 </div>
               )
             })}

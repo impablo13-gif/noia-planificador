@@ -4,7 +4,10 @@
 // registros; la semántica queda como mejora futura.
 import {
   getPlayers, getOpponents, getMatches, getTareas, getPlaybookJugadas, getMercadoJugadores, getPizarraAcciones, getInjuries,
+  getPendientes, getNotas, getSesiones, getDocumentos, getPerfilActivo,
 } from './db.js'
+import { puedeVer } from './playerProfile.js'
+import { ROLES_SANITARIOS } from './db.js'
 import { formatDateShort, parseISODate } from './dateUtils.js'
 
 export function normalize(text) {
@@ -51,6 +54,16 @@ export function buildSearchIndex(sections = []) {
       const p = players.find((pl) => pl.id === i.playerId)
       if (p) items.push({ kind: 'Baja', title: p.nombre, subtitle: i.estado, target: { section: 'lesiones' } })
     })
+
+  getPendientes().filter((t) => t.estado !== 'hecha').forEach((t) => items.push({ kind: 'Pendiente', title: t.titulo, subtitle: [t.fecha, t.relacion?.etiqueta].filter(Boolean).join(' · '), extra: t.notas, target: { section: 'minexo' } }))
+  getNotas().forEach((n) => items.push({ kind: n.tipo === 'decision' ? 'Decisión' : 'Nota', title: n.titulo || n.texto.slice(0, 60), subtitle: (n.creado || '').slice(0, 10), extra: `${n.texto} ${(n.etiquetas || []).join(' ')}`, target: { section: 'minexo' } }))
+  getSesiones().forEach((s) => items.push({ kind: 'Sesión', title: s.titulo || s.objetivo || 'Sesión', subtitle: s.fecha, extra: [s.objetivo, s.observaciones, ...(s.bloques || []).map((b) => b.nombre), ...(s.etiquetas || [])].join(' '), target: { section: 'sesiones' } }))
+  getDocumentos().forEach((d) => items.push({ kind: 'Documento', title: d.nombre, subtitle: d.carpeta, extra: `${d.notas || ''} ${(d.etiquetas || []).join(' ')}`, target: { section: 'documentos' } }))
+  // Observaciones de los jugadores, respetando su visibilidad.
+  const perfil = getPerfilActivo()
+  players.forEach((p) => (p.observaciones || []).filter((o) => puedeVer(o, perfil, ROLES_SANITARIOS)).forEach((o) => {
+    items.push({ kind: 'Observación', title: `${p.nombre}: ${o.texto.slice(0, 70)}`, subtitle: o.area, extra: o.texto, target: { section: 'plantilla' } })
+  }))
 
   return items
     .filter((it) => it.title)

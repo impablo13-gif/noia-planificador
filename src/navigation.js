@@ -1,6 +1,6 @@
 import {
   CalendarDays, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
-  FolderKanban, Dumbbell, UserSearch, Gauge, Wrench, Settings, Wand2, Presentation, Timer, Bot, Trophy, NotebookPen, PieChart, ArrowLeftRight, FileBarChart, FolderOpen, Hand, Tablet,
+  FolderKanban, Dumbbell, UserSearch, Gauge, Wrench, Settings, Wand2, Presentation, Timer, Bot, Trophy, NotebookPen, PieChart, ArrowLeftRight, FileBarChart, FolderOpen, Hand, Tablet, Inbox,
 } from 'lucide-react'
 
 // Menú lateral corto, agrupado por áreas. Las funciones de apoyo no ocupan
@@ -10,7 +10,7 @@ export const NAV_GROUPS = [
   {
     label: 'Operaciones',
     items: [
-      { id: 'hoy', label: 'Centro de operaciones', icon: Gauge },
+      { id: 'minexo', label: 'Mi Nexo', icon: Inbox },
       { id: 'calendario', label: 'Calendario', icon: CalendarDays },
       { id: 'herramientas', label: 'Herramientas', icon: Wrench },
     ],
@@ -51,8 +51,9 @@ export const NAV_GROUPS = [
 
 // Pestañas dentro de una sección principal. La primera es la propia sección.
 export const SUBSECCIONES = {
-  hoy: [
-    { id: 'hoy', label: 'Hoy', icon: Gauge },
+  minexo: [
+    { id: 'minexo', label: 'Mi Nexo', icon: Inbox },
+    { id: 'hoy', label: 'Estado del equipo', icon: Gauge },
     { id: 'jornada', label: 'Jornada de partido', icon: Trophy },
     { id: 'pista', label: 'Modo pista', icon: Tablet },
     { id: 'asistentes', label: 'Cuerpo técnico virtual', icon: Bot },
