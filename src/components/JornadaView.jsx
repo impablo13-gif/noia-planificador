@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
-import { Trophy, Copy, Check, Printer, Star, Wand2, AlertTriangle, ClipboardPen, Users, FileText, House, Plane, Luggage } from 'lucide-react'
+import { Trophy, Copy, Check, Printer, Star, Wand2, AlertTriangle, ClipboardPen, Users, FileText, House, Plane, Luggage, Timer, UserRoundPlus } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
 import { PreguntarAqui, DictadoBoton } from './IaComponents.jsx'
 import LogisticaPanel from './LogisticaPanel.jsx'
+import MarcasPanel from './MarcasPanel.jsx'
 import { EstadoPill } from './DisponibilidadPanel.jsx'
 import { getMatches, getOpponents, getPlayers, getPartidosNpa, getInjuries, updateMatch, disponibilidadDe, getJugadoresExternos } from '../db.js'
 import { EQUIPOS_CLUB_POR_DEFECTO } from '../movimientos.js'
@@ -113,6 +114,18 @@ export default function JornadaView({ org, onOrgChange }) {
     guardar({ debrief: { ...debrief, ...patch } })
   }
 
+  // Plan B: quienes pueden jugar y no están convocados, porteros primero si
+  // la convocatoria tiene menos de dos, y después por minutos.
+  const porterosConv = conv.jugadores.filter((id) => players.find((p) => p.id === id)?.posicion === 'Portero').length
+  const suplentes = filas.filas
+    .filter((f) => !conv.jugadores.includes(f.id) && f.disp.estado !== 'no_disponible')
+    .sort((a, b) => {
+      const pa = a.player.posicion === 'Portero' && porterosConv < 2 ? 0 : 1
+      const pb = b.player.posicion === 'Portero' && porterosConv < 2 ? 0 : 1
+      return pa - pb || b.minutos - a.minutos
+    })
+  const avisoUltimaHora = (p) => `Hola ${p.nombre.split(' ')[0]}, estás convocado para el partido contra ${rival?.name || 'el rival'} del ${fechaLarga(match.date)}${match.horaCitacion ? `. Citación a las ${match.horaCitacion}` : ''}${sede?.nombre ? ` en ${sede.nombre}` : ''}. ¿Puedes confirmarme?`
+
   const enRiesgo = filas.filas.filter((f) => f.tarjetas.aUnaDeSancion || f.tarjetas.cicloCumplido || f.tarjetas.rojas > 0)
 
   return (
@@ -136,6 +149,7 @@ export default function JornadaView({ org, onOrgChange }) {
           <button type="button" className={tab === 'convocatoria' ? 'is-active' : ''} onClick={() => setTab('convocatoria')}><Users size={13} /> Convocatoria</button>
           <button type="button" className={tab === 'logistica' ? 'is-active' : ''} onClick={() => setTab('logistica')}><Luggage size={13} /> Logística</button>
           <button type="button" className={tab === 'hoja' ? 'is-active' : ''} onClick={() => setTab('hoja')}><FileText size={13} /> Hoja de partido</button>
+          <button type="button" className={tab === 'marcas' ? 'is-active' : ''} onClick={() => setTab('marcas')}><Timer size={13} /> Marcas</button>
           <button type="button" className={tab === 'post' ? 'is-active' : ''} onClick={() => setTab('post')}><ClipboardPen size={13} /> Post-partido{debriefCompleto(match.debrief) ? ' ✓' : ''}</button>
         </div>
       </div>
@@ -190,6 +204,22 @@ export default function JornadaView({ org, onOrgChange }) {
               </table>
             </div>
             {filas.filas.length === 0 && <p className="ops-empty">Da de alta la plantilla para convocar.</p>}
+            {conv.jugadores.length > 0 && suplentes.length > 0 && (
+              <div className="convoc-externos">
+                <span className="field__label"><UserRoundPlus size={13} style={{ verticalAlign: -2 }} /> Plan B (por orden, si hay una baja de última hora)</span>
+                <ol className="planb">
+                  {suplentes.slice(0, 4).map((f) => (
+                    <li key={f.id}>
+                      <span>{f.player.nombre} <span className="muted">{f.player.posicion} · {f.minutos}'</span></span>
+                      <span className="row" style={{ gap: 4 }}>
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => copiar(avisoUltimaHora(f.player))} title="Copia un mensaje de aviso para enviárselo">Copiar aviso</button>
+                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => toggleConvocado(f.id)}>Convocar</button>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
             <div className="convoc-externos">
               <span className="field__label">Jugadores de otros equipos</span>
               <div className="chip-group">
@@ -232,6 +262,8 @@ export default function JornadaView({ org, onOrgChange }) {
           </section>
         </div>
       )}
+
+      {tab === 'marcas' && <MarcasPanel match={match} onMatchPatch={guardar} />}
 
       {tab === 'logistica' && <LogisticaPanel match={match} org={org} onOrgChange={onOrgChange} onMatchPatch={guardar} />}
 
