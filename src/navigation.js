@@ -1,5 +1,5 @@
 import {
-  CalendarDays, Settings2, UploadCloud, Activity, CalendarCog, Medal, ShieldPlus, TrendingUp, CalendarSync, Package, BookHeart, Clapperboard, MessagesSquare, ArrowUpRight, ScanSearch, GitCompareArrows, Network, BookOpenCheck, Scale, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
+  CalendarDays, Settings2, UploadCloud, MonitorPlay, Activity, CalendarCog, Medal, ShieldPlus, TrendingUp, CalendarSync, Package, BookHeart, Clapperboard, MessagesSquare, ArrowUpRight, ScanSearch, GitCompareArrows, Network, BookOpenCheck, Scale, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
   FolderKanban, Dumbbell, UserSearch, Gauge, Wrench, Settings, Wand2, Presentation, Timer, Bot, Trophy, NotebookPen, PieChart, ArrowLeftRight, FileBarChart, FolderOpen, Hand, Tablet, Inbox, Zap,
 } from 'lucide-react'
 
@@ -68,6 +68,7 @@ export const SUBSECCIONES = {
     { id: 'analisis', label: 'Vídeo', icon: Video },
     { id: 'clips', label: 'Clips para la charla', icon: Clapperboard },
     { id: 'juego', label: 'Análisis de juego', icon: Activity },
+    { id: 'video-partido', label: 'Vídeo del partido', icon: MonitorPlay },
   ],
   rivales: [
     { id: 'rivales', label: 'Rivales', icon: ShieldHalf },

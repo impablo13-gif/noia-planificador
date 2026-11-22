@@ -12,7 +12,7 @@ export const GRUPOS = {
   // Análisis propio (sin depender de otras apps)
   analisis: ['informes', 'memoria', 'comparar', 'rival-ficha', 'tendencias', 'plan-real', 'competencias', 'analisis'],
   // Lo que necesita partidos de Quinteto
-  quinteto: ['estadisticas', 'juego', 'reparto', 'relaciones', 'liga'],
+  quinteto: ['estadisticas', 'juego', 'video-partido', 'reparto', 'relaciones', 'liga'],
   // Lo que necesita vídeo de Atalaya
   atalaya: ['clips'],
   // Cuerpo técnico virtual y utilidades extra

@@ -1,4 +1,5 @@
 import { EDICIONES, edicionActual, setEdicion } from '../ediciones.js'
+import AppDispositivos from './AppDispositivos.jsx'
 import { useState } from 'react'
 import { Settings, Building2, Users, ShieldAlert, Plus, Trash2, Palette, Bot, UsersRound } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
@@ -207,6 +208,7 @@ export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
         </div>
       </section>
 
+      <AppDispositivos />
       <AparienciaYMenu />
 
       <NotificacionesAjustes />

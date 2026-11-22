@@ -11,7 +11,7 @@ const PUBLICO = process.env.NEXO_PUBLICO === '1'
 const SUSTITUTOS = {
   'seedData.js': 'src/publico/seedData.js',
   'bibliotecaLocal.js': 'src/publico/bibliotecaLocal.js',
-  'tareasCatalogoRfef.json': 'src/publico/tareasCatalogoRfef.json',
+  // Las tareas (catálogo de 200 ejercicios) SÍ van en la versión pública.
   'assistantPrompt.md': 'src/publico/assistantPrompt.md',
   'mesocicloPrompt.md': 'src/publico/mesocicloPrompt.md',
 }
@@ -30,7 +30,8 @@ function sinDatosPersonales() {
 }
 
 export default defineConfig(({ command }) => ({
-  base: command === 'build' ? (PUBLICO ? process.env.NEXO_BASE || '/nexo/' : '/noia-planificador/') : '/',
+  // NEXO_BASE manda si se da (p. ej. '/' para la app local instalable).
+  base: command === 'build' ? (process.env.NEXO_BASE || (PUBLICO ? '/nexo/' : '/noia-planificador/')) : '/',
   plugins: [react(), ...(PUBLICO ? [sinDatosPersonales()] : [])],
   define: { 'import.meta.env.NEXO_PUBLICO': JSON.stringify(PUBLICO) },
 }))

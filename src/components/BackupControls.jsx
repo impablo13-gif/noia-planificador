@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Download, Upload, Loader2, FolderSync } from 'lucide-react'
-import { downloadBackup, restoreBackup, isBackupFile, getLastBackupAt, soportaCarpeta, elegirCarpetaCopias, estadoCopiaAuto, copiaEnCarpeta, quitarCarpetaCopias } from '../backup.js'
+import { downloadBackup, restoreBackup, isBackupFile, getLastBackupAt, soportaCarpeta, elegirCarpetaCopias, estadoCopiaAuto, copiaEnCarpeta, quitarCarpetaCopias, fusionarCopia, fusionarUltimaDeCarpeta } from '../backup.js'
 
 function timeAgo(iso) {
   if (!iso) return 'nunca'
@@ -103,6 +103,13 @@ export default function BackupControls() {
           Restaurar
           <input type="file" accept="application/json,.json" onChange={handleImportFile} disabled={busy} style={{ display: 'none' }} />
         </label>
+      </div>
+      <div style={{ fontSize: 11, lineHeight: 1.35 }}>
+        <label style={{ color: '#fff', cursor: 'pointer', textDecoration: 'underline', fontSize: 11.5 }} title="Junta los cambios de otro dispositivo (tablet, otro ordenador) sin borrar los de este">
+          Sincronizar con otra copia (fusionar)
+          <input type="file" accept="application/json,.json" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; setBusy(true); try { const r = await fusionarCopia(JSON.parse(await f.text())); setMsg(`Fusionado: ${r.nuevos} nuevos, ${r.actualizados} actualizados, ${r.archivos} archivos. Recargando…`); setTimeout(() => window.location.reload(), 1200) } catch (err) { setMsg(`No se pudo fusionar: ${err.message}`); setBusy(false) } }} />
+        </label>
+        {auto && <button type="button" onClick={async () => { setBusy(true); try { const r = await fusionarUltimaDeCarpeta(); setMsg(`Fusionada ${r.archivo}: ${r.nuevos} nuevos, ${r.actualizados} actualizados. Recargando…`); setTimeout(() => window.location.reload(), 1200) } catch (err) { setMsg(err.message); setBusy(false) } }} style={{ appearance: 'none', border: 'none', background: 'transparent', color: 'rgba(255,255,255,0.75)', cursor: 'pointer', fontSize: 11, display: 'block', padding: '2px 0', textDecoration: 'underline' }}>Fusionar la última copia de la carpeta</button>}
       </div>
       {soportaCarpeta() && (
         <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.75)', lineHeight: 1.35 }}>

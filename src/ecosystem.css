@@ -1299,3 +1299,13 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 
 .ediciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-bottom: 14px; }
 .edicion-aviso { max-width: 620px; }
+
+/* ---------- Vídeo del partido ---------- */
+.vp-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 14px; align-items: start; }
+.vp-video { width: 100%; max-height: 70vh; background: #000; border-radius: 10px; }
+.vp-vacio { aspect-ratio: 16 / 9; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--gray-100); border-radius: 10px; color: var(--ink-500); }
+.vp-acciones { list-style: none; margin: 8px 0 0; padding: 0; max-height: 60vh; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+.vp-acciones button { width: 100%; text-align: left; border: 1px solid var(--hairline); background: var(--surface); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 13px; cursor: pointer; color: var(--ink-900); }
+.vp-acciones button.is-on { border-color: var(--accent-500); background: color-mix(in srgb, var(--accent-500) 8%, var(--surface)); }
+.vp-acciones button:disabled { opacity: .55; cursor: default; }
+@media (max-width: 1000px) { .vp-layout { grid-template-columns: 1fr; } }

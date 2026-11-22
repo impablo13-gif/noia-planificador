@@ -54,6 +54,7 @@ const KEYS = {
   diario: 'noia-plan:diario',
   material: 'noia-plan:material',
   gastos: 'noia-plan:gastos',
+  videoInicios: 'noia-plan:videoInicios',
 }
 
 function readJSON(key, fallback) {
@@ -1258,7 +1259,7 @@ const AREA_POR_CLAVE = {
   organizacion: 'Organización', disponibilidad: 'Disponibilidad', pizarraAcciones: 'Pizarra táctica',
   trainingOverrides: 'Entrenamientos', preseasonTrainings: 'Entrenamientos', trainingRule: 'Entrenamientos',
   agendaClub: 'Agenda del club', agendaPersonal: 'Recordatorios', generadorFavoritos: 'Generador de tareas',
-  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente', automatizaciones: 'Automatizaciones', analisisAtalaya: 'Análisis de Atalaya', proyectos: 'Proyectos', informesGuardados: 'Informes', diario: 'Diario del entrenador', material: 'Material', gastos: 'Gastos',
+  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente', automatizaciones: 'Automatizaciones', analisisAtalaya: 'Análisis de Atalaya', proyectos: 'Proyectos', informesGuardados: 'Informes', diario: 'Diario del entrenador', material: 'Material', gastos: 'Gastos', videoInicios: 'Vídeo de partidos',
 }
 
 function registrarActividad(storageKey) {
@@ -1709,4 +1710,14 @@ export function getGastos() {
 export function saveGastos(list) {
   writeJSON(KEYS.gastos, list)
   return list
+}
+
+// ---------- Vídeo del partido: segundo del vídeo en que empieza cada parte ----------
+export function getVideoInicios() {
+  return readJSON(KEYS.videoInicios, {})
+}
+export function setVideoInicios(partidoId, inicios) {
+  const next = { ...getVideoInicios(), [partidoId]: { ...(getVideoInicios()[partidoId] || {}), ...inicios } }
+  writeJSON(KEYS.videoInicios, next)
+  return next
 }

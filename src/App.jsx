@@ -62,6 +62,8 @@ import LigaView from './components/LigaView.jsx'
 import CompetenciasView from './components/CompetenciasView.jsx'
 import PrevencionView from './components/PrevencionView.jsx'
 import TendenciasView from './components/TendenciasView.jsx'
+import VideoPartidoView from './components/VideoPartidoView.jsx'
+import { programarAvisosApp } from './components/AppDispositivos.jsx'
 import InformesConstructorView from './components/InformesConstructorView.jsx'
 import DocumentosView from './components/DocumentosView.jsx'
 import ImportarDocumentacionView from './components/ImportarDocumentacionView.jsx'
@@ -123,7 +125,7 @@ export default function App() {
   // Preferencias de interfaz del dispositivo: se aplican al arrancar, cuando
   // cambian en Ajustes y cuando el sistema cambia de claro a oscuro.
   // Copia diaria en carpeta, solo si el entrenador la activó (en segundo plano).
-  useEffect(() => { copiaAutomaticaSiToca() }, [])
+  useEffect(() => { copiaAutomaticaSiToca(); programarAvisosApp().catch(() => {}) }, [])
   // Uso de cada pantalla (solo en este dispositivo) para el menú esencial.
   useEffect(() => { registrarUso(tab) }, [tab])
   const [verMasMenu, setVerMasMenu] = useState(false)
@@ -385,6 +387,7 @@ export default function App() {
           {tab === 'competencias' && <CompetenciasView />}
           {tab === 'prevencion' && <PrevencionView />}
           {tab === 'tendencias' && <TendenciasView />}
+          {tab === 'video-partido' && <VideoPartidoView />}
           {tab === 'plan-real' && <PlanRealView onNavigate={setTab} />}
           {tab === 'automatizaciones' && <AutomatizacionesView />}
           {tab === 'proyectos' && <ProyectosView />}

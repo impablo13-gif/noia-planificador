@@ -175,3 +175,42 @@ export async function copiaAutomaticaSiToca() {
   if (e.ultima && Date.now() - new Date(e.ultima).getTime() < 20 * 3600 * 1000) return null
   try { return await copiaEnCarpeta() } catch { return null }
 }
+
+// ---------- Sincronizar entre dispositivos (fusionar en vez de sustituir) ----------
+import { fusionarAlmacen } from './sincronizar.js'
+
+export async function fusionarCopia(data) {
+  if (!isBackupFile(data)) throw new Error('ese archivo no parece una copia de seguridad de Nexo')
+  const claves = allStorageKeys()
+  const local = {}
+  Object.values(claves).forEach((k) => { const v = localStorage.getItem(k); if (v != null) local[k] = v })
+  const { almacen, stats } = fusionarAlmacen(local, data.localStorage || {}, { ignorar: [LAST_BACKUP_KEY] })
+  Object.entries(almacen).forEach(([k, v]) => { if (local[k] !== v) localStorage.setItem(k, v) })
+  const existentes = new Set((await getAllFiles()).map((f) => f.id))
+  let archivos = 0
+  for (const f of data.files || []) {
+    if (existentes.has(f.id)) continue
+    await putFileWithId(f.id, await dataUriToBlob(f.dataUri), f.name, f.type, f.createdAt)
+    archivos++
+  }
+  return { ...stats, archivos, exportedAt: data.exportedAt }
+}
+
+// Lee la copia más reciente de la carpeta de copias (otro dispositivo pudo
+// dejarla en la misma carpeta de Drive) y la fusiona.
+export async function fusionarUltimaDeCarpeta() {
+  const h = await leerHandle()
+  if (!h) throw new Error('no hay carpeta de copias configurada')
+  let perm = await h.queryPermission?.({ mode: 'readwrite' })
+  if (perm !== 'granted') perm = await h.requestPermission?.({ mode: 'readwrite' })
+  if (perm !== 'granted') throw new Error('sin permiso para leer la carpeta')
+  const nombres = []
+  for await (const [n, e] of h.entries()) if (e.kind === 'file' && /\.json$/i.test(n)) nombres.push(n)
+  if (!nombres.length) throw new Error('no hay copias en la carpeta')
+  let mejor = null
+  for (const n of nombres) {
+    const f = await (await h.getFileHandle(n)).getFile()
+    if (!mejor || f.lastModified > mejor.lastModified) mejor = f
+  }
+  return { archivo: mejor.name, ...(await fusionarCopia(JSON.parse(await mejor.text()))) }
+}
