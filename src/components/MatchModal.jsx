@@ -35,7 +35,7 @@ function HeaderRpe({ fecha }) {
 }
 
 // Abre en una pestaña nueva el informe completo (HTML con fotos, mapas de
-// calor, etc.) que NPA Stats generó y que la sincronización adjuntó solo.
+// calor, etc.) que Quinteto generó y que la sincronización adjuntó solo.
 function NpaReportLink({ fileId }) {
   const [url, setUrl] = useState(null)
 
@@ -64,7 +64,7 @@ function NpaReportLink({ fileId }) {
       style={{ pointerEvents: url ? 'auto' : 'none', opacity: url ? 1 : 0.6 }}
     >
       <FileText size={13} />
-      Ver informe completo (NPA Stats)
+      Ver informe completo (Quinteto)
       <ExternalLink size={11} />
     </a>
   )
@@ -78,7 +78,7 @@ function NpaSummary({ npaMatch }) {
   return (
     <div className="banner banner-info" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
       <div className="row spread">
-        <strong style={{ fontSize: 13 }}>Datos sincronizados de NPA Stats</strong>
+        <strong style={{ fontSize: 13 }}>Datos sincronizados de Quinteto</strong>
         <span className="badge badge-red">{nombreNuestro()} {npaMatch.teamGoals} - {npaMatch.rivalScore}</span>
       </div>
       <div className="row" style={{ gap: 14, fontSize: 12.5 }}>

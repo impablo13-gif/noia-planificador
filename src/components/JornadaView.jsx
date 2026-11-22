@@ -1,3 +1,4 @@
+import { esNuestroEquipo } from '../marca.js'
 import { useMemo, useState } from 'react'
 import { Trophy, Copy, Check, Printer, Star, Wand2, AlertTriangle, ClipboardPen, Users, FileText, House, Plane, Luggage, Timer, UserRoundPlus } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
@@ -53,7 +54,7 @@ export default function JornadaView({ org, onOrgChange }) {
   const equiposClub = org.equiposClub?.length ? org.equiposClub : EQUIPOS_CLUB_POR_DEFECTO
   const filas = useMemo(() => {
     const injuries = getInjuries()
-    const npa = getPartidosNpa().filter((m) => /juvenil/i.test(m.equipo || ''))
+    const npa = getPartidosNpa().filter((m) => esNuestroEquipo(m.equipo || ''))
     const base = players.map((p) => {
       const agg = computePlayerStats(npa, p.nombre).agg
       const yellow = agg.partidos > 0 ? agg.yellow : p.stats?.amarillas || 0
@@ -140,7 +141,7 @@ export default function JornadaView({ org, onOrgChange }) {
   const avisosConv = conv.jugadores.length ? avisosConvocatoria({
     fecha: match.date, convocados: conv.jugadores, players,
     movs: listaMovimientos({ asistencia: getAsistencia(), manuales: getMovimientosManuales(), matches }),
-    partidosNpa: npaTodos.filter((m) => !m.equipo || /juvenil/i.test(m.equipo)),
+    partidosNpa: npaTodos.filter((m) => !m.equipo || esNuestroEquipo(m.equipo)),
     dispPorId: Object.fromEntries(filas.filas.map((f) => [f.id, f.disp])),
     tarjetasPorId: Object.fromEntries(filas.filas.map((f) => [f.id, f.tarjetas])),
   }).filter((a) => !/amarilla de sanción/.test(a.texto)) : []

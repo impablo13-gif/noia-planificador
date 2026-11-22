@@ -8,3 +8,16 @@ export function nombreNuestro() {
   if (!import.meta.env.NEXO_PUBLICO && /noia/i.test(org.clubNombre || '')) return 'Noia'
   return org.clubCorto || org.equipoCorto || 'Nosotros'
 }
+
+// ¿Es este equipo (de un partido o jugador importado de Quinteto) el nuestro?
+// En tu versión se mantiene el criterio de siempre (el Juvenil); en la
+// comercial cuenta todo: cada equipo tiene su propio perfil.
+export function esNuestroEquipo(equipo) {
+  if (!import.meta.env.NEXO_PUBLICO) return /juvenil/i.test(equipo || '')
+  return true
+}
+
+export function equipoPorDefecto(equipos = []) {
+  const org = getOrganizacion()
+  return equipos.find((eq) => eq === org.equipo) || (!import.meta.env.NEXO_PUBLICO && equipos.find((eq) => /juvenil/i.test(eq))) || equipos[0] || null
+}

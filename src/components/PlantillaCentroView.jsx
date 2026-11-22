@@ -1,3 +1,4 @@
+import { equipoPorDefecto } from '../marca.js'
 import { useMemo, useState } from 'react'
 import { Users, LayoutGrid, Rows3, Table2, UserPlus, ExternalLink, ArrowLeftRight, Bandage, CalendarCheck, Timer, Goal, Search, X, Activity } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
@@ -127,7 +128,7 @@ export default function PlantillaCentroView() {
   const players = getPlayers()
   const equipos = [...new Set(players.map((p) => p.equipo).filter(Boolean))]
   const org = getOrganizacion()
-  const equipoDef = equipos.find((eq) => eq === org.equipo) || equipos.find((eq) => /juvenil/i.test(eq)) || equipos[0] || null
+  const equipoDef = equipos.find((eq) => eq === org.equipo) || equipoPorDefecto(equipos)
   const [equipo, setEquipo] = useState(null)
   const equipoAct = equipo && equipos.includes(equipo) ? equipo : equipoDef
   const campos = definicionesDe('jugador').filter((c) => c.visible)

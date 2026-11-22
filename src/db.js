@@ -422,7 +422,7 @@ export function removeInjury(id) {
   return next
 }
 
-// ---------- Partidos importados de NPA Stats (relojes/rotaciones) ----------
+// ---------- Partidos importados de Quinteto (relojes/rotaciones) ----------
 
 export function getPartidosNpa() {
   return readJSON(KEYS.partidosNpa, [])
@@ -433,7 +433,7 @@ export function savePartidosNpa(list) {
 }
 
 // Upsert por id (clave estable derivada de equipo+fecha del propio export de
-// NPA Stats) para que reimportar el mismo archivo no duplique partidos.
+// Quinteto) para que reimportar el mismo archivo no duplique partidos.
 export function upsertPartidosNpa(nuevos) {
   const current = getPartidosNpa()
   const byId = new Map(current.map((m) => [m.id, m]))
@@ -455,7 +455,7 @@ export function removePartidoNpa(id) {
 }
 
 // Corrige a mano un dato de un jugador en un partido concreto ya importado
-// de NPA Stats (por si el dato llegó mal, o Pablo quiere ajustarlo) — solo
+// de Quinteto (por si el dato llegó mal, o Pablo quiere ajustarlo) — solo
 // tiene sentido sobre un partido concreto, nunca sobre un agregado de varios.
 export function updatePartidoNpaPlayer(matchId, playerName, patch) {
   const next = getPartidosNpa().map((m) => {
@@ -475,7 +475,7 @@ export function updatePartidoNpa(matchId, patch) {
   return next
 }
 
-// Añade a mano un jugador a un partido ya importado (por si NPA Stats no lo
+// Añade a mano un jugador a un partido ya importado (por si Quinteto no lo
 // trajo — un despiste al pasar lista, un jugador citado a última hora…), con
 // sus datos a cero para ir corrigiéndolos desde la propia tabla editable.
 export function addPartidoNpaPlayer(matchId, playerName) {
@@ -500,7 +500,7 @@ export function removePartidoNpaPlayer(matchId, playerName) {
   return next
 }
 
-// Corrige a mano la fase (u otro campo) de un gol ya importado -- NPA Stats
+// Corrige a mano la fase (u otro campo) de un gol ya importado -- Quinteto
 // etiqueta la fase en directo y a veces se equivoca o se queda "Sin
 // especificar"; solo tiene sentido sobre un partido concreto.
 export function updatePartidoGoalEvent(matchId, eventId, patch) {
@@ -513,7 +513,7 @@ export function updatePartidoGoalEvent(matchId, eventId, patch) {
   return next
 }
 
-// Añade a mano un gol que NPA Stats no registró (fallo de conexión durante
+// Añade a mano un gol que Quinteto no registró (fallo de conexión durante
 // el partido, gol en propia que se les pasó…), con la fase que se indique;
 // autor y jugadores en pista se pueden completar luego editando el evento.
 export function addPartidoGoalEvent(matchId, { type, phase }) {
@@ -537,7 +537,7 @@ export function removePartidoGoalEvent(matchId, eventId) {
 }
 
 // Alias nombre-de-NPA-Stats → jugador y equipo-de-NPA-Stats → equipo de la
-// Plantilla: el nombre/equipo que Pablo escribe en NPA Stats casi nunca
+// Plantilla: el nombre/equipo que Pablo escribe en Quinteto casi nunca
 // coincide letra por letra con la Plantilla (motes, acentos, "NOIA PORTUS
 // APOSTOLI" contra "Juvenil División de Honor"…), así que una vez que los
 // empareja a mano en el aviso de revisión al subir un informe, queda

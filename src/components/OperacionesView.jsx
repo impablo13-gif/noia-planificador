@@ -1,3 +1,4 @@
+import { esNuestroEquipo } from '../marca.js'
 import { useMemo, useState } from 'react'
 import {
   Gauge, CalendarDays, Trophy, HeartPulse, ListTodo, History, ArrowRight, House, Plane, HelpCircle, Dumbbell, BarChart3,
@@ -127,7 +128,7 @@ export default function OperacionesView({ perfil, org, onNavigate, onGoToRival }
     const proximoEntreno = semana.find((e) => e.tipo === 'entreno') || null
 
     const riesgo = teamRiskPlayers(players).filter((r) => r.enRiesgo)
-    const temporada = summarize(getPartidosNpa().filter((m) => /juvenil/i.test(m.equipo || '')))
+    const temporada = summarize(getPartidosNpa().filter((m) => esNuestroEquipo(m.equipo || '')))
     const mercado = getMercadoJugadores()
     const mercadoPorEstado = MERCADO_ESTADOS.map((e) => ({ ...e, n: mercado.filter((j) => j.estado === e.id).length })).filter((e) => e.n > 0)
     const porPuesto = players.reduce((acc, p) => ({ ...acc, [p.posicion || 'Sin puesto']: (acc[p.posicion || 'Sin puesto'] || 0) + 1 }), {})

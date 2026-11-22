@@ -1,3 +1,4 @@
+import { esNuestroEquipo } from '../marca.js'
 import { useMemo, useState } from 'react'
 import { FileBarChart, Printer, Copy, Check, Trophy, ClipboardCheck, Dumbbell, HeartPulse } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
@@ -19,7 +20,7 @@ export default function InformeView({ org }) {
     const { desde, hasta } = rangoPeriodo(tipo, hoy)
     return construirInforme({
       desde, hasta,
-      partidosNpa: getPartidosNpa().filter((m) => /juvenil/i.test(m.equipo || '')),
+      partidosNpa: getPartidosNpa().filter((m) => esNuestroEquipo(m.equipo || '')),
       matches: getMatches(), opponents: getOpponents(), asistencia: getAsistencia(), sesiones: getSesiones(), injuries: getInjuries(), players: getPlayers(),
     })
   }, [tipo, hoy])

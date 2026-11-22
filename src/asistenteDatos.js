@@ -1,6 +1,7 @@
 // Datos para el asistente central: respuestas directas (sin IA) a las
 // peticiones habituales y contexto por perspectiva para la IA. Lee los
 // almacenes; la lógica pura está en asistenteCentral.js.
+import { esNuestroEquipo } from './marca.js'
 import { buildSnapshot, contextoAsistente } from './asistentesData.js'
 import { calcularAvisos, fechaCorta, cuando } from './asistentesEngine.js'
 import { getPendientes, getOrganizacion, getPartidosNpa, getMatches, getOpponents, getAsistencia, getSesiones, getInjuries, getPlayers, getMercadoJugadores, getNotas, getMemoria, DISPONIBILIDAD_ESTADOS } from './db.js'
@@ -34,7 +35,7 @@ export function respuestaDirecta(intencion) {
   }
   if (intencion === 'resumen_semana') {
     const { desde, hasta } = rangoPeriodo('semana', hoy)
-    const inf = construirInforme({ desde, hasta, partidosNpa: getPartidosNpa().filter((m) => /juvenil/i.test(m.equipo || '')), matches: getMatches(), opponents: getOpponents(), asistencia: getAsistencia(), sesiones: getSesiones(), injuries: getInjuries(), players: getPlayers() })
+    const inf = construirInforme({ desde, hasta, partidosNpa: getPartidosNpa().filter((m) => esNuestroEquipo(m.equipo || '')), matches: getMatches(), opponents: getOpponents(), asistencia: getAsistencia(), sesiones: getSesiones(), injuries: getInjuries(), players: getPlayers() })
     return informeATexto(inf, { titulo: 'Resumen de la semana', equipo: org.equipoCorto || org.equipo }) + FUENTE
   }
   if (intencion === 'pendientes') {

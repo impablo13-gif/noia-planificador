@@ -2,6 +2,7 @@
 // asistentes (asistentesEngine.js), más el resumen de datos que cada
 // asistente mete en su prompt. Separado del motor para que el motor siga
 // siendo puro y comprobable.
+import { esNuestroEquipo } from './marca.js'
 import {
   getPlayers, getInjuries, getMatches, getOpponents, getPartidosNpa, getAsistencia, getEvaluacionSesiones, getEvaluacionTests,
   getWeeklyGoals, getModeloJuego, getTareas, disponibilidadDe, DISPONIBILIDAD_ESTADOS,
@@ -66,7 +67,7 @@ export function buildSnapshot() {
     .filter((m) => m.date < hoy && diffDias(m.date, hoy) <= 21 && !m.resultText && !m.npaMatchId)
     .map((m) => ({ fecha: m.date, rival: opponents.find((o) => o.id === m.opponentId)?.name || 'rival' }))
 
-  const npa = getPartidosNpa().filter((m) => /juvenil/i.test(m.equipo || '')).sort((a, b) => (a.date < b.date ? 1 : -1))
+  const npa = getPartidosNpa().filter((m) => esNuestroEquipo(m.equipo || '')).sort((a, b) => (a.date < b.date ? 1 : -1))
   const ultimosResultados = npa.slice(0, 5).map((m) => ((m.teamGoals || 0) > (m.rivalScore || 0) ? 'V' : (m.teamGoals || 0) < (m.rivalScore || 0) ? 'D' : 'E'))
 
   const sesionesEval = getEvaluacionSesiones()
@@ -81,7 +82,7 @@ export function buildSnapshot() {
   // temporada y última entrevista individual de cada jugador.
   const hace28 = toISODate(addDays(today, -28))
   const asis28 = Object.fromEntries(Object.entries(asistencia).filter(([f]) => f >= hace28 && f <= hoy))
-  const npaJuv = getPartidosNpa().filter((m) => /juvenil/i.test(m.equipo || ''))
+  const npaJuv = getPartidosNpa().filter((m) => esNuestroEquipo(m.equipo || ''))
   const minutos = players.map((p) => Math.round(computePlayerStats(npaJuv, p.nombre).agg.seconds / 60))
   const mediaMin = minutos.filter((m) => m > 0).reduce((a, b, _, arr) => a + b / arr.length, 0)
   const jugadoresSeguimiento = players.map((p, i) => {
@@ -164,7 +165,7 @@ export function contextoAsistente(id, s) {
     if (modelo.conceptos?.trim()) L.push(`- Conceptos de juego: ${modelo.conceptos.trim()}`)
   }
   if (id === 'analista') {
-    const npa = getPartidosNpa().filter((m) => /juvenil/i.test(m.equipo || ''))
+    const npa = getPartidosNpa().filter((m) => esNuestroEquipo(m.equipo || ''))
     const t = summarize(npa)
     if (t.partidos) L.push(`- Temporada (partidos importados): ${t.partidos} PJ, ${t.victorias}V ${t.empates}E ${t.derrotas}D, ${t.goles} GF / ${t.encajados} GC.`)
     if (s.ultimosResultados.length) L.push(`- Últimos resultados (más reciente primero): ${s.ultimosResultados.join(' ')}.`)

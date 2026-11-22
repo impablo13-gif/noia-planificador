@@ -5,7 +5,7 @@ import { applyNpaMatchImport } from '../npaSync.js'
 import { getPlayers } from '../db.js'
 
 // Paso de revisión entre "leer el archivo" y "aplicarlo de verdad", para el
-// export de un solo partido de NPA Stats ("Descargar datos (JSON)" del
+// export de un solo partido de Quinteto ("Descargar datos (JSON)" del
 // informe). Antes se aplicaba directo: si el nombre del equipo o de algún
 // jugador no coincidía letra por letra con la Plantilla, el partido se
 // guardaba igual pero quedaba sin equipo reconocible y sin nadie casado —
@@ -67,7 +67,7 @@ export default function NpaMatchReviewModal({ preview, onClose, onApplied }) {
     >
       <div className="stack">
         <p className="section-hint" style={{ marginTop: 0 }}>
-          NPA Stats trajo el equipo "{preview.npaEquipo || 'sin nombre'}" y {preview.playerRows.length} jugador{preview.playerRows.length === 1 ? '' : 'es'}.
+          Quinteto trajo el equipo "{preview.npaEquipo || 'sin nombre'}" y {preview.playerRows.length} jugador{preview.playerRows.length === 1 ? '' : 'es'}.
           Confirma a qué equipo de la Plantilla pertenece y quién es cada uno — lo que elijas aquí se recuerda para
           siempre, así las próximas subidas de este mismo equipo/jugadores ya no preguntan.
         </p>

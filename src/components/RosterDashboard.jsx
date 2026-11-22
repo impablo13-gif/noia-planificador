@@ -217,7 +217,7 @@ function TarjetasCard({ players, npaFor }) {
         <h4 style={{ fontSize: 14 }}>Tarjetas acumuladas</h4>
       </div>
       {ranked.length === 0 ? (
-        <p className="text-muted" style={{ fontSize: 12.5 }}>Sin tarjetas importadas de NPA Stats todavía.</p>
+        <p className="text-muted" style={{ fontSize: 12.5 }}>Sin tarjetas importadas de Quinteto todavía.</p>
       ) : (
         <div className="stack" style={{ gap: 11 }}>
           {ranked.map(({ p, yellow, red }) => (
@@ -303,7 +303,7 @@ export default function RosterDashboard({ players }) {
         barColor="linear-gradient(90deg, var(--accent-700), var(--accent-500))"
         players={players}
         getValue={(p) => npaFor(p).goles}
-        emptyText="Aún no hay goles importados de NPA Stats."
+        emptyText="Aún no hay goles importados de Quinteto."
       />
       <LeaderboardCard
         title="Más asistencias"
@@ -312,7 +312,7 @@ export default function RosterDashboard({ players }) {
         barColor="linear-gradient(90deg, var(--blue-700), var(--blue-500))"
         players={players}
         getValue={(p) => npaFor(p).asistencias}
-        emptyText="Aún no hay asistencias importadas de NPA Stats."
+        emptyText="Aún no hay asistencias importadas de Quinteto."
       />
       <LeaderboardCard
         title="Más minutos"
@@ -322,7 +322,7 @@ export default function RosterDashboard({ players }) {
         players={players.filter((p) => p.posicion !== 'Portero')}
         getValue={(p) => Math.round(npaFor(p).seconds / 60)}
         unit="'"
-        emptyText="Aún no hay minutos importados de NPA Stats."
+        emptyText="Aún no hay minutos importados de Quinteto."
       />
       <LeaderboardCard
         title="RPE medio por jugador"
@@ -341,7 +341,7 @@ export default function RosterDashboard({ players }) {
         barColor="linear-gradient(90deg, var(--blue-700), var(--blue-500))"
         players={players.filter((p) => p.posicion === 'Portero')}
         getValue={(p) => npaFor(p).saves}
-        emptyText="Aún no hay paradas importadas de NPA Stats."
+        emptyText="Aún no hay paradas importadas de Quinteto."
       />
       <TarjetasCard players={players} npaFor={npaFor} />
       <EquipoRadarCard players={players} />

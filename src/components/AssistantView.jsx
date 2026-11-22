@@ -73,7 +73,7 @@ function buildDataSummary() {
       return acc
     }, {})
     lines.push(`- Por posición: ${Object.entries(porPosicion).map(([k, v]) => `${k}: ${v}`).join(', ')}`)
-    // Las tarjetas reales vienen de los partidos importados de NPA Stats; el
+    // Las tarjetas reales vienen de los partidos importados de Quinteto; el
     // campo manual `p.stats` (solo se rellena al importar un JSON de plantilla)
     // se usa únicamente si ese jugador aún no tiene ningún partido importado,
     // para no contar dos veces las mismas tarjetas.

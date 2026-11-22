@@ -1,3 +1,4 @@
+import { equipoPorDefecto } from '../marca.js'
 import { useState } from 'react'
 import { UserPlus, Users, FileJson, Bandage, ClipboardPaste } from 'lucide-react'
 import { getPlayers, savePlayers, uid, PUESTOS, getInjuries, getPartidosNpa, getOrganizacion } from '../db.js'
@@ -51,7 +52,7 @@ export default function RosterView() {
   const [equipoFilter, setEquipoFilter] = useState(null)
   const players = getPlayers()
   const equipos = [...new Set(players.map((p) => p.equipo).filter(Boolean))]
-  const defaultEquipo = equipos.find((eq) => /juvenil/i.test(eq)) || equipos[0] || null
+  const defaultEquipo = equipoPorDefecto(equipos)
   const activeEquipo = equipoFilter && equipos.includes(equipoFilter) ? equipoFilter : defaultEquipo
   const visiblePlayers = activeEquipo ? players.filter((p) => p.equipo === activeEquipo) : players
 
@@ -85,7 +86,7 @@ export default function RosterView() {
         if (isNpaExport(data)) {
           setImportMsg('Sincronizando jugadores, fotos y partidos…')
           const r = await syncNpaExport(data)
-          setImportMsg(`NPA Stats: ${r.playersAdded} jugador${r.playersAdded === 1 ? '' : 'es'} nuevo${r.playersAdded === 1 ? '' : 's'}, ${r.playersUpdated} actualizado${r.playersUpdated === 1 ? '' : 's'} · ${r.matchesAdded} partido${r.matchesAdded === 1 ? '' : 's'} nuevo${r.matchesAdded === 1 ? '' : 's'}, ${r.matchesUpdated} actualizado${r.matchesUpdated === 1 ? '' : 's'} · calendario: ${r.calendarMatchesLinked} enlazado${r.calendarMatchesLinked === 1 ? '' : 's'}, ${r.calendarMatchesCreated} creado${r.calendarMatchesCreated === 1 ? '' : 's'}${r.reportsSynced ? ` · ${r.reportsSynced} informe${r.reportsSynced === 1 ? '' : 's'} de partido recogido${r.reportsSynced === 1 ? '' : 's'}` : ''}.`)
+          setImportMsg(`Quinteto: ${r.playersAdded} jugador${r.playersAdded === 1 ? '' : 'es'} nuevo${r.playersAdded === 1 ? '' : 's'}, ${r.playersUpdated} actualizado${r.playersUpdated === 1 ? '' : 's'} · ${r.matchesAdded} partido${r.matchesAdded === 1 ? '' : 's'} nuevo${r.matchesAdded === 1 ? '' : 's'}, ${r.matchesUpdated} actualizado${r.matchesUpdated === 1 ? '' : 's'} · calendario: ${r.calendarMatchesLinked} enlazado${r.calendarMatchesLinked === 1 ? '' : 's'}, ${r.calendarMatchesCreated} creado${r.calendarMatchesCreated === 1 ? '' : 's'}${r.reportsSynced ? ` · ${r.reportsSynced} informe${r.reportsSynced === 1 ? '' : 's'} de partido recogido${r.reportsSynced === 1 ? '' : 's'}` : ''}.`)
         } else if (Array.isArray(data)) {
           const normalized = data.map(normalizeImportedPlayer)
           const imported = normalized.filter(Boolean)
@@ -142,7 +143,7 @@ export default function RosterView() {
   }
 ]`}
         </pre>
-        <p className="field__help">Solo "nombre" es obligatorio; el resto de campos son opcionales y se rellenan a 0/vacío si faltan. "posicion" debe ser Portero, Cierre, Ala o Pívot. También puedes arrastrar directamente un export de NPA Stats (relojes/rotaciones): importa cada equipo con sus jugadores y fotos automáticamente.</p>
+        <p className="field__help">Solo "nombre" es obligatorio; el resto de campos son opcionales y se rellenan a 0/vacío si faltan. "posicion" debe ser Portero, Cierre, Ala o Pívot. También puedes arrastrar directamente un export de Quinteto (relojes/rotaciones): importa cada equipo con sus jugadores y fotos automáticamente.</p>
       </details>
 
       {equipos.length > 1 && (

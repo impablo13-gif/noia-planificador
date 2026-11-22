@@ -32,8 +32,8 @@ export default function PlayerStatsPanel({ nombre }) {
     return (
       <div className="empty-state">
         <Target size={32} />
-        <h3>Sin datos de NPA Stats todavía</h3>
-        <p>En cuanto subas un informe con "Subir informe (NPA Stats)" en la pestaña Estadísticas, aquí aparecerán las estadísticas individuales de {nombre}.</p>
+        <h3>Sin datos de Quinteto todavía</h3>
+        <p>En cuanto subas un informe con "Subir informe (Quinteto)" en la pestaña Estadísticas, aquí aparecerán las estadísticas individuales de {nombre}.</p>
       </div>
     )
   }

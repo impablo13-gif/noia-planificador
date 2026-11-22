@@ -112,7 +112,7 @@ export default function InformesConstructorView() {
   const csv = tablaACsv(tabla, cfg.titulo)
   const ordenarPor = (id) => set({ orden: { id, dir: cfg.orden?.id === id && cfg.orden.dir === 'desc' ? 'asc' : 'desc' } })
   const metricasPorFuente = [
-    ['quinteto', 'Partidos (Quinteto / NPA)'],
+    ['quinteto', 'Partidos (Quinteto)'],
     ['atalaya', 'Vídeo (Atalaya)'],
     ['asistencia', 'Asistencia'],
     ['bienestar', 'Bienestar'],

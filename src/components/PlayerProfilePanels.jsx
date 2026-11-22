@@ -111,7 +111,7 @@ export function PlayerResumenPanel({ player, onGoTab }) {
       <section className="pf-block">
         <div className="pf-block__title"><Trophy size={15} /> Competición <span className="muted">(partidos importados)</span></div>
         {npa.agg.partidos === 0 ? (
-          <p className="ops-empty">Sin partidos importados de Quinteto / NPA Stats con este nombre.</p>
+          <p className="ops-empty">Sin partidos importados de Quinteto con este nombre.</p>
         ) : (
           <div className="pf-stats">
             <Stat label="Partidos" value={npa.agg.partidos} />

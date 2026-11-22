@@ -52,7 +52,7 @@ export default function StatsDashboard({ matches, players, onChanged }) {
       <div className="empty-state">
         <PieChart size={36} />
         <h3>Todavía no hay partidos importados</h3>
-        <p>Pulsa "Subir informe (NPA Stats)" y selecciona el archivo para traer los datos de los partidos.</p>
+        <p>Pulsa "Subir informe (Quinteto)" y selecciona el archivo para traer los datos de los partidos.</p>
       </div>
     )
   }

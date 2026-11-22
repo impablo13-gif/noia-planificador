@@ -1,4 +1,4 @@
-import { nombreNuestro } from '../marca.js'
+import { esNuestroEquipo, nombreNuestro } from '../marca.js'
 import { useState } from 'react'
 import { Upload, ChevronRight, ArrowLeft, BarChart3, ListOrdered, Trash2 } from 'lucide-react'
 import { getPartidosNpa, getPlayers, getMatches, removeMatch, updateMatch, removePartidoNpa } from '../db.js'
@@ -22,10 +22,10 @@ export default function EstadisticasView() {
 
   const players = getPlayers()
   // Esta pantalla es solo para el Juvenil (el único equipo del que Pablo
-  // sube partidos de NPA Stats aquí) — cualquier partido importado con otro
+  // sube partidos de Quinteto aquí) — cualquier partido importado con otro
   // nombre de equipo (pruebas, "1º Equipo", el nombre de club tal cual sin
   // corregir…) queda fuera sin más, no aparece ni como chip ni como opción.
-  const allMatches = getPartidosNpa().filter((m) => /juvenil/i.test(m.equipo || ''))
+  const allMatches = getPartidosNpa().filter((m) => esNuestroEquipo(m.equipo || ''))
   const competitionByNpaId = new Map(getMatches().filter((cm) => cm.npaMatchId).map((cm) => [cm.npaMatchId, cm.competition]))
   const matchesByCompetition = filterByCompetition(allMatches, competitionByNpaId, competicionFilter)
   const rivales = [...new Set(allMatches.map((m) => m.rivalName).filter(Boolean))].sort((a, b) => a.localeCompare(b))
@@ -87,7 +87,7 @@ export default function EstadisticasView() {
   }
 
   // Mismo criterio que ya usa MatchModal para borrar un partido enlazado:
-  // si el Calendario lo creó el propio import de NPA Stats (id "npa-…"), se
+  // si el Calendario lo creó el propio import de Quinteto (id "npa-…"), se
   // borra entero con él; si ya existía antes (una jornada de liga sembrada a
   // la que solo se le enganchó el resultado), se desengancha en vez de
   // borrar el partido del Calendario, que Pablo puso a mano.
@@ -129,16 +129,16 @@ export default function EstadisticasView() {
         </>
       ) : (
         <>
-          <PageHeader icon={BarChart3} title="Estadísticas" hint="Datos de partido del Juvenil importados de NPA Stats">
+          <PageHeader icon={BarChart3} title="Estadísticas" hint="Datos de partido del Juvenil importados de Quinteto">
             <label className="btn btn-primary" style={{ cursor: 'pointer' }}>
               <Upload size={15} />
-              Subir informe (NPA Stats)
+              Subir informe (Quinteto)
               <input type="file" accept="application/json,.json" onChange={handleUpdateFile} style={{ display: 'none' }} />
             </label>
           </PageHeader>
 
           <p className="field__help" style={{ marginTop: -10, marginBottom: 16 }}>
-            Sube el JSON de "Descargar datos (JSON)" del informe de un partido, o la "Copia de seguridad" completa de NPA Stats — no el PDF, que es una imagen y no lleva los datos por dentro. Al subirlo se actualizan Estadísticas, Plantilla, la ficha del partido en el Calendario y la Asistencia de esa fecha. Solo se muestran aquí los partidos del Juvenil.
+            Sube el JSON de "Descargar datos (JSON)" del informe de un partido, o la "Copia de seguridad" completa de Quinteto — no el PDF, que es una imagen y no lleva los datos por dentro. Al subirlo se actualizan Estadísticas, Plantilla, la ficha del partido en el Calendario y la Asistencia de esa fecha. Solo se muestran aquí los partidos del Juvenil.
           </p>
 
           {syncMsg && <div className="banner banner-info" style={{ marginBottom: 16 }}>{syncMsg}</div>}

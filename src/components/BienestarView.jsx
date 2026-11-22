@@ -1,3 +1,4 @@
+import { equipoPorDefecto } from '../marca.js'
 import { useState } from 'react'
 import { Flame, HeartPulse, Moon, Zap, Bone, BatteryMedium, Gauge, MapPin, TrendingUp, ChevronLeft, ChevronRight, Filter, X, ShieldAlert } from 'lucide-react'
 import { getPlayers } from '../db.js'
@@ -165,7 +166,7 @@ export default function BienestarView() {
 
   const players = getPlayers()
   const equipos = [...new Set(players.map((p) => p.equipo).filter(Boolean))]
-  const defaultEquipo = equipos.find((eq) => /juvenil/i.test(eq)) || equipos[0] || null
+  const defaultEquipo = equipoPorDefecto(equipos)
   const activeEquipo = equipoFilter && equipos.includes(equipoFilter) ? equipoFilter : defaultEquipo
   const equipoPlayers = activeEquipo ? players.filter((p) => p.equipo === activeEquipo) : players
   // Jugadores que sí cuentan para las medias/tendencias — los paneles de

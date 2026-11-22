@@ -1,7 +1,7 @@
 // Marcador de "fases de gol" de la temporada, al estilo del informe de
 // Emanuel Santoro: donuts + barras de comparación + tabla coloreada por
 // categoría (a favor / en contra, fila de TOTALES y una fila por partido).
-// Todo sale de goalEvents[].phase, que NPA Stats ya etiqueta gol a gol -- no
+// Todo sale de goalEvents[].phase, que Quinteto ya etiqueta gol a gol -- no
 // hace falta teclear nada aparte, solo tener los partidos importados.
 import { useState } from 'react'
 import { FileSpreadsheet, PieChart, Search, Pencil, Plus, Trash2, Goal, ShieldAlert } from 'lucide-react'

@@ -1,3 +1,4 @@
+import { esNuestroEquipo } from '../marca.js'
 import { useMemo } from 'react'
 import { Hand, Target, Dumbbell, Wand2, MessageSquare } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
@@ -16,7 +17,7 @@ export default function PorterosView({ onNavigate }) {
   const players = useMemo(() => getPlayers(), [])
   const porteros = players.filter((p) => p.posicion === 'Portero')
   const data = useMemo(() => {
-    const npa = getPartidosNpa().filter((m) => /juvenil/i.test(m.equipo || ''))
+    const npa = getPartidosNpa().filter((m) => esNuestroEquipo(m.equipo || ''))
     const inj = getInjuries()
     const nombres = porteros.map((p) => p.nombre)
     return porteros.map((p) => ({ p, s: statsPortero(npa, p, nombres), d: disponibilidadDe(p.id, inj) }))
