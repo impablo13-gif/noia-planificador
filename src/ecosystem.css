@@ -1335,3 +1335,15 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .chip-cuenta__mail { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip-cuenta button { border: none; background: rgba(255,255,255,.08); color: #fff; border-radius: 6px; padding: 4px; cursor: pointer; display: inline-flex; }
 .chip-cuenta button:hover { background: rgba(255,255,255,.18); }
+
+/* ---------- Configuración rápida ---------- */
+.cr-pasos { list-style: none; display: flex; gap: 6px; padding: 0; margin: 0 0 16px; flex-wrap: wrap; }
+.cr-pasos li { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-500); padding: 5px 10px; border-radius: 999px; background: var(--gray-50); }
+.cr-pasos li span { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--hairline); font-size: 11px; font-weight: 700; }
+.cr-pasos li.is-actual { color: var(--ink-900); background: color-mix(in srgb, var(--accent-500) 14%, transparent); font-weight: 600; }
+.cr-pasos li.is-actual span, .cr-pasos li.is-hecho span { background: var(--accent-500); color: #fff; }
+.cr-partidos { margin-top: 10px; max-height: 300px; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
+.cr-partido { display: grid; grid-template-columns: 34px 140px 96px 84px 1fr 32px; gap: 6px; align-items: center; }
+@media (max-width: 760px) { .cr-partido { grid-template-columns: 30px 1fr 1fr; } }
+.cr-dia { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--hairline); background: var(--surface); font-weight: 700; cursor: pointer; color: var(--ink-700); }
+.cr-dia.is-on { background: var(--accent-500); border-color: var(--accent-500); color: #fff; }

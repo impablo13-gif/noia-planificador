@@ -535,3 +535,37 @@ partidos antiguos para tenerlas).
   Pack completo (+ cuerpo técnico virtual y utilidades). Cada pantalla tiene
   su grupo; lo no incluido se oculta del menú y muestra «Disponible en…». Sin
   cuentas ni pagos: lo fijará la licencia cuando se comercialice.
+
+## 14. App instalable, dos versiones, perfiles, cuenta y configuración rápida (22/11/2026)
+
+- **App instalable (PWA)**: manifest, iconos y service worker (navegación
+  red-primero, recursos caché-primero). Tu versión vive en
+  Documents/Nexo-app (servidor local 127.0.0.1:5196 + acceso directo del
+  escritorio que abre Chrome en modo app; «Actualizar-Nexo.cmd» la reconstruye).
+- **Dos versiones**: la tuya (local, con tus datos, prompts y biblioteca) y la
+  comercial (`NEXO_PUBLICO=1`: el plugin de vite cambia seedData,
+  bibliotecaLocal, prompts y nubeConfig por los de src/publico). El catálogo
+  de tareas RFEF sí va en la comercial. En la comercial no queda ningún
+  texto visible del Noia (NPA Stats → Quinteto; filtros por «juvenil» →
+  equipo configurable, src/marca.js).
+- **Mismos datos en móvil/tablet**: fusión de copias (sincronizar.js) y
+  **cuenta opcional** (Firebase del proyecto de Aurel): sesión que se queda
+  iniciada en cada dispositivo, primera sincronización por fusión, subida de
+  cambios cada 4 s y aviso en tiempo real cuando otro dispositivo cambia algo.
+  Archivos de más de 1,5 MB (vídeos) no se suben.
+- **Vídeo dentro de Nexo** (pestaña Vídeo del partido) sincronizado con los
+  eventos de Quinteto.
+- **Avisos a hora fija con la app cerrada**: .ics con alarmas para el
+  calendario del móvil/ordenador (+ periodicSync donde exista).
+- **Perfiles por equipo** (espacios.js): cada equipo con sus datos aparte;
+  selector en la barra lateral.
+- **Configuración rápida de un equipo nuevo** (configRapida.js +
+  ConfiguracionRapida.jsx), en 4 pasos, todo saltable: club/equipo/categoría/
+  temporada/pabellón/modo de trabajo → federación (RFEF y las 19 territoriales
+  con su web, botón para abrirla y búsqueda del calendario de la competición)
+  → calendario pegado tal cual de la web o del PDF de la federación (o .ics):
+  detecta jornadas, fechas, horas, casa/fuera y rival, con revisión editable
+  → días/hora de entreno, convocados, ciclo de amarillas y plantilla pegada
+  (dorsal, nombre y puesto). Crea rivales, partidos, jugadores y la regla de
+  entrenos. Nexo no lee la web de la federación por sí mismo (el navegador
+  no lo permite sin servidor): el entrenador abre, copia y pega.
