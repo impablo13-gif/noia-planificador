@@ -1309,3 +1309,17 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .vp-acciones button.is-on { border-color: var(--accent-500); background: color-mix(in srgb, var(--accent-500) 8%, var(--surface)); }
 .vp-acciones button:disabled { opacity: .55; cursor: default; }
 @media (max-width: 1000px) { .vp-layout { grid-template-columns: 1fr; } }
+
+/* ---------- Perfiles por equipo ---------- */
+.equipo-sel-wrap { position: relative; margin: 0 10px 8px; }
+.equipo-sel { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 6px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #fff; border-radius: 9px; padding: 6px 10px; font: inherit; font-size: 12.5px; cursor: pointer; text-align: left; }
+.equipo-sel span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.equipo-sel--min { width: auto; margin: 0 10px 8px; border-style: dashed; color: rgba(255,255,255,.7); font-size: 11.5px; padding: 3px 8px; }
+.equipo-sel__menu { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 60; background: var(--surface); color: var(--ink-900); border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.3); padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+.equipo-sel__fila { display: flex; align-items: center; gap: 2px; }
+.equipo-sel__fila > button:first-child { flex: 1; display: flex; gap: 6px; align-items: center; border: none; background: transparent; font: inherit; font-size: 13px; padding: 7px 8px; border-radius: 8px; cursor: pointer; text-align: left; color: var(--ink-900); }
+.equipo-sel__fila > button:first-child:hover { background: var(--gray-50); }
+.equipo-sel__mini { border: none; background: transparent; color: var(--ink-500); cursor: pointer; padding: 5px; border-radius: 6px; }
+.equipo-sel__mini:hover { background: var(--gray-100); }
+.equipo-sel__nuevo { display: flex; gap: 6px; align-items: center; border: 1px dashed var(--hairline); background: transparent; font: inherit; font-size: 13px; padding: 7px 8px; border-radius: 8px; cursor: pointer; color: var(--accent-700); margin-top: 4px; }
+.equipo-sel__nota { font-size: 11px; color: var(--ink-500); margin: 4px 4px 0; }

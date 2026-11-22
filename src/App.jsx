@@ -28,6 +28,7 @@ import QuickWhiteboardModal from './components/QuickWhiteboardModal.jsx'
 import ClubCrest from './components/ClubCrest.jsx'
 import { copiaAutomaticaSiToca } from './backup.js'
 import BackupControls from './components/BackupControls.jsx'
+import EquipoSelector from './components/EquipoSelector.jsx'
 import { seedIfNeeded } from './seedData.js'
 import { getOrganizacion, getPerfilActivo, setPerfilActivo, isSeeded, esSanitario, setPerspectiva, rolLabel } from './db.js'
 import BienvenidaView from './components/BienvenidaView.jsx'
@@ -249,6 +250,7 @@ export default function App() {
             <div className="app-header__subtitle" title={org.clubNombre}>{subtitle || 'Configura tu organización'}</div>
           </div>
         </div>
+        <EquipoSelector nombreActual={[org.equipoCorto || org.equipo, org.temporada].filter(Boolean).join(' · ')} />
 
         <button type="button" className="sidebar-search" onClick={() => setShowSearch(true)}>
           <Search size={14} />

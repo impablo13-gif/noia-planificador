@@ -4,6 +4,7 @@
 import { toISODate } from './dateUtils.js'
 import { TESTS_POR_DEFECTO } from './evaluaciones.js'
 import { EQUIPOS_CLUB_POR_DEFECTO } from './movimientos.js'
+import { prefijoEspacio } from './espacios.js'
 
 const KEYS = {
   seeded: 'noia-plan:seeded',
@@ -55,6 +56,13 @@ const KEYS = {
   material: 'noia-plan:material',
   gastos: 'noia-plan:gastos',
   videoInicios: 'noia-plan:videoInicios',
+}
+
+// Perfiles por equipo: fuera del equipo principal, cada clave lleva el
+// prefijo de su espacio (los datos del principal no se mueven).
+{
+  const pref = typeof localStorage !== 'undefined' ? prefijoEspacio() : ''
+  if (pref) Object.keys(KEYS).forEach((k) => { KEYS[k] = pref + KEYS[k] })
 }
 
 function readJSON(key, fallback) {
