@@ -55,7 +55,18 @@ export function tablaEquipo(sesiones, test, players) {
     })
     .filter(Boolean)
   const orden = [...filas].sort((a, b) => (test.mejor === 'menor' ? a.ultimo.valor - b.ultimo.valor : b.ultimo.valor - a.ultimo.valor))
-  if (test.mejor !== 'neutro') orden.forEach((f, i) => { f.posicion = i + 1 })
+  if (test.mejor !== 'neutro') {
+    orden.forEach((f, i) => { f.posicion = i + 1 })
+    // Percentil dentro del grupo y objetivo orientativo: el valor del cuartil
+    // superior del equipo, o mejorar un 2% si ya está ahí.
+    const n = orden.length
+    const q = orden[Math.max(0, Math.floor((n - 1) * 0.25))]?.ultimo.valor
+    orden.forEach((f, i) => {
+      f.percentil = n > 1 ? Math.round(((n - 1 - i) / (n - 1)) * 100) : null
+      const yaArriba = test.mejor === 'menor' ? f.ultimo.valor <= q : f.ultimo.valor >= q
+      f.objetivo = n >= 4 ? (yaArriba ? +(f.ultimo.valor * (test.mejor === 'menor' ? 0.98 : 1.02)).toFixed(2) : q) : null
+    })
+  }
   return orden
 }
 

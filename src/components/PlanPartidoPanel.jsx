@@ -4,6 +4,8 @@ import { updateMatch, getPlayers, getPlaybookJugadas, getPartidosNpa } from '../
 import { docxPlanPartido } from '../hojas.js'
 import { MIME_DOCX } from '../docxWriter.js'
 import { ZONAS_PLAN } from '../utilidades.js'
+import { quintetos } from '../futsalPro.js'
+import PaseAbp from './PaseAbp.jsx'
 
 const CAMPOS = [
   ['sistemaOf', 'Sistema ofensivo', 'input'], ['sistemaDef', 'Sistema defensivo', 'input'],
@@ -42,7 +44,17 @@ export default function PlanPartidoPanel({ match, rival, org, onGuardado }) {
     inicial: (conv.inicial || []).map(nombre).filter(Boolean),
     convocados: (conv.jugadores || []).filter((id) => !(conv.inicial || []).includes(id)).map(nombre).filter(Boolean),
     precedentes,
+    situaciones: Object.entries(plan.situaciones || {}).filter(([, v]) => v && v.trim()).map(([k, v]) => `${k}: ${v}`),
   })
+
+  const SITUACIONES = ['Defender ventaja', 'Remontar', 'Portero-jugador (5x4)', 'Defensa del 5x4 (4x5)', 'Finales de parte']
+  const convocadosNombres = (conv.jugadores || []).map((id) => players.find((x) => x.id === id)).filter(Boolean)
+  const mejores = quintetos(npa).filter((q) => q.minutos >= 8 && q.jugadores.every((n) => convocadosNombres.some((p) => p.nombre.trim().toLowerCase() === n.trim().toLowerCase())))
+  const sugerido = (sit) => {
+    const orden = sit.startsWith('Defender') || sit.startsWith('Defensa') ? [...mejores].sort((a, b) => a.gcPor40 - b.gcPor40) : [...mejores].sort((a, b) => b.gfPor40 - a.gfPor40)
+    return orden[0]?.jugadores || []
+  }
+  const [verPase, setVerPase] = useState(false)
 
   function descargar() {
     guardar()
@@ -94,6 +106,20 @@ export default function PlanPartidoPanel({ match, rival, org, onGuardado }) {
           </tbody>
         </table>
       </details>
+      <details className="plan-partido" open={Object.keys(plan.situaciones || {}).length > 0}>
+        <summary className="link-btn">Quintetos por situación (opcional)</summary>
+        <div className="grid cols-2" style={{ marginTop: 8 }}>
+          {SITUACIONES.map((sit) => (
+            <div key={sit} className="field">
+              <label className="field__label">{sit}</label>
+              <input value={plan.situaciones?.[sit] || ''} onChange={(e) => set({ situaciones: { ...(plan.situaciones || {}), [sit]: e.target.value } })} onBlur={guardar} placeholder="Ej. Gus, Ana, Bea, Cris, Dani" />
+              {sugerido(sit).length > 0 && !plan.situaciones?.[sit] && <button type="button" className="link-btn" style={{ fontSize: 12 }} onClick={() => { set({ situaciones: { ...(plan.situaciones || {}), [sit]: sugerido(sit).join(', ') } }) }}>Sugerencia por datos: {sugerido(sit).join(', ')}</button>}
+            </div>
+          ))}
+        </div>
+      </details>
+      {(match.plan?.abp || []).length > 0 && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setVerPase(true)}>Pase de ABP para el vestuario ({match.plan.abp.length})</button>}
+      {verPase && <PaseAbp ids={match.plan.abp} onCerrar={() => setVerPase(false)} />}
       <p className="muted" style={{ fontSize: 12 }}>ABP a favor: {(match.plan?.abp || []).length ? completo().abpFavor.join(', ') : 'elígelas en «Hoja de partido → plan de partido»'} · Cinco inicial y convocados: de la pestaña Convocatoria{precedentes.length ? ` · Precedentes: ${precedentes.join(', ')}` : ''}.</p>
     </section>
   )

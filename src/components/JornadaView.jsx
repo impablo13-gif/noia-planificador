@@ -12,6 +12,7 @@ import { getMatches, getOpponents, getPlayers, getPartidosNpa, getInjuries, upda
 import { EQUIPOS_CLUB_POR_DEFECTO, listaMovimientos } from '../movimientos.js'
 import { avisosConvocatoria } from '../analisisEquipo.js'
 import { compararMinutos } from '../utilidades.js'
+import PostPartidoAnalista from './PostPartidoAnalista.jsx'
 import { computePlayerStats } from '../statsEngine.js'
 import { situacionTarjetas, repartoMinutos, mensajeConvocatoria, fechaLarga, DEBRIEF_VACIO, debriefCompleto } from '../matchday.js'
 import { toISODate } from '../dateUtils.js'
@@ -408,6 +409,7 @@ export default function JornadaView({ org, onOrgChange }) {
                   </div>
                 )
               })()}
+              <PostPartidoAnalista match={match} rival={rival} org={org} onCambio={(patch) => guardar(patch)} />
               {(match.banquillo?.notas || []).length > 0 && (
                 <div className="aviso" style={{ marginBottom: 10 }}>
                   <div className="aviso__body">

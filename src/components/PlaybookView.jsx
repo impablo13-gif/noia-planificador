@@ -6,6 +6,7 @@ import PlaybookJugadaModal from './PlaybookJugadaModal.jsx'
 import SugerenciasPanel from './SugerenciasPanel.jsx'
 import { getSesiones, getMatches } from '../db.js'
 import { usoPlaybook, sugerenciasPlaybook } from '../utilidades.js'
+import { eficaciaAbp } from '../futsalPro.js'
 import { toISODate } from '../dateUtils.js'
 import VideoDrawOverlay from './VideoDrawOverlay.jsx'
 
@@ -143,6 +144,10 @@ export default function PlaybookView({ onNavigate }) {
         return (
           <>
             <SugerenciasPanel modulo="playbook" titulo="Uso del Playbook" items={sugerenciasPlaybook(uso, hoy)} />
+            {(() => {
+              const ef = eficaciaAbp(getMatches(), getPlaybookJugadas()).filter((x) => x.lanzadas > 0)
+              return ef.length > 0 && <p className="muted" style={{ fontSize: 12.5, margin: '0 0 6px' }}>Eficacia en partido: {ef.slice(0, 6).map((x) => `${x.jugada.nombre} ${x.lanzadas} lanz. · ${x.pctRemate}% remate · ${x.goles} gol${x.goles === 1 ? '' : 'es'}`).join(' | ')}</p>
+            })()}
             {top.length > 0 && <p className="muted" style={{ fontSize: 12.5, margin: '0 0 10px' }}>Más trabajadas: {top.map((u) => `${u.jugada.nombre} (${u.entrenada} ses.${u.partidos ? `, ${u.partidos} part.` : ''})`).join(' · ')}</p>}
           </>
         )

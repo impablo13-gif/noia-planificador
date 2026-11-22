@@ -4,6 +4,8 @@ import { getTareas, getSesiones, saveSesion, getMatches, getDiario, getPlayers, 
 import { getEventsInRange } from '../eventsEngine.js'
 import { addDays } from '../dateUtils.js'
 import { semanaEnUnClic, focoActual } from '../utilidades.js'
+import { diaMicrociclo } from '../futsalPro.js'
+import { FASES_CARGA } from '../sesionesEngine.js'
 import { fechaLarga } from '../matchday.js'
 import { datosStaff, semaforo } from './staffDatos.js'
 
@@ -29,13 +31,18 @@ export default function SemanaClic({ onHecho, onCerrar }) {
     }
   }, [])
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const dias = useMemo(() => semanaEnUnClic({ ...ctx, sesiones: getSesiones(), tareas: getTareas() }), [ctx, semilla])
+  const micro = getOrganizacion().microciclo
+  const dias = useMemo(() => semanaEnUnClic({ ...ctx, sesiones: getSesiones(), tareas: getTareas() }).map((d) => {
+    const md = micro ? diaMicrociclo(d.fecha, ctx.fechasPartido) : null
+    const ref = md && micro[md]
+    return ref ? { ...d, md, fase: ref.fase || d.fase, faseLabel: `${md} · ${FASES_CARGA.find((f) => f.id === ref.fase)?.label || d.faseLabel}`, objetivoDia: ref.objetivo, duracionObj: ref.duracion } : d
+  }), [ctx, semilla]) // eslint-disable-line react-hooks/exhaustive-deps
   const elegidos = dias.filter((d) => !quitar.includes(d.fecha))
 
   function crear() {
     elegidos.forEach((d) => saveSesion({
-      fecha: d.fecha, hora: d.hora, estado: 'planificada', faseCarga: d.fase, objetivo: ctx.foco, titulo: `${d.faseLabel}${ctx.foco ? ` · ${ctx.foco}` : ''}`,
-      contenidos: [...new Set(d.tareas.map((t) => t.contenido).filter(Boolean))], etiquetas: [], observaciones: '', valoracion: '', duracion: '',
+      fecha: d.fecha, hora: d.hora, estado: 'planificada', faseCarga: d.fase, objetivo: [d.objetivoDia, ctx.foco].filter(Boolean).join(' · '), duracion: d.duracionObj || '', titulo: `${d.faseLabel}${ctx.foco ? ` · ${ctx.foco}` : ''}`,
+      contenidos: [...new Set(d.tareas.map((t) => t.contenido).filter(Boolean))], etiquetas: [], observaciones: '', valoracion: '',
       gestionCargas: ctx.cargados.length ? `Vigilar carga: ${ctx.cargados.join(', ')}` : '',
       bloques: d.tareas.map((t) => ({ id: uid(), nombre: t.nombre, tareaId: t.id, minutos: t.duracion || '', contenido: t.contenido || '', momento: t.momento || 'Principal', objetivo: t.objetivo || '', espacio: t.espacio || '', equipos: '', pautas: t.pautas?.length ? t.pautas : String(t.descripcion || '').split('\n').filter(Boolean), observaciones: '' })),
     }))

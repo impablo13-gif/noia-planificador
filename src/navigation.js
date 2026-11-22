@@ -1,5 +1,5 @@
 import {
-  CalendarDays, Settings2, UploadCloud, CalendarSync, Package, BookHeart, Clapperboard, MessagesSquare, ArrowUpRight, ScanSearch, GitCompareArrows, Network, BookOpenCheck, Scale, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
+  CalendarDays, Settings2, UploadCloud, Activity, CalendarCog, Medal, ShieldPlus, TrendingUp, CalendarSync, Package, BookHeart, Clapperboard, MessagesSquare, ArrowUpRight, ScanSearch, GitCompareArrows, Network, BookOpenCheck, Scale, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
   FolderKanban, Dumbbell, UserSearch, Gauge, Wrench, Settings, Wand2, Presentation, Timer, Bot, Trophy, NotebookPen, PieChart, ArrowLeftRight, FileBarChart, FolderOpen, Hand, Tablet, Inbox, Zap,
 } from 'lucide-react'
 
@@ -67,22 +67,26 @@ export const SUBSECCIONES = {
   analisis: [
     { id: 'analisis', label: 'Vídeo', icon: Video },
     { id: 'clips', label: 'Clips para la charla', icon: Clapperboard },
+    { id: 'juego', label: 'Análisis de juego', icon: Activity },
   ],
   rivales: [
     { id: 'rivales', label: 'Rivales', icon: ShieldHalf },
     { id: 'rival-ficha', label: 'Ficha automática', icon: ScanSearch },
+    { id: 'tendencias', label: 'Tendencias de la liga', icon: TrendingUp },
   ],
   bienestar: [
     { id: 'bienestar', label: 'Bienestar y carga', icon: HeartPulse },
     { id: 'evaluaciones', label: 'Evaluaciones físicas', icon: Timer },
 
     { id: 'carga', label: 'Semáforo de carga', icon: Gauge },
+    { id: 'prevencion', label: 'Prevención y readaptación', icon: ShieldPlus },
   ],
   informes: [
     { id: 'informes', label: 'Constructor', icon: FileBarChart },
     { id: 'informes-periodo', label: 'Resumen de periodo', icon: CalendarDays },
     { id: 'relaciones', label: 'Trabajo y resultados', icon: Network },
     { id: 'memoria', label: 'Memoria de temporada', icon: BookOpenCheck },
+    { id: 'liga', label: 'Liga y objetivos', icon: Trophy },
   ],
   plantilla: [
     { id: 'plantilla', label: 'Plantilla', icon: Users },
@@ -90,6 +94,7 @@ export const SUBSECCIONES = {
     { id: 'comparar', label: 'Comparar', icon: Scale },
     { id: 'cesiones', label: '¿Ceder o subir?', icon: ArrowUpRight },
     { id: 'reparto', label: 'Reparto de minutos', icon: PieChart },
+    { id: 'competencias', label: 'Competencias', icon: Medal },
     { id: 'movimientos', label: 'Movimientos entre equipos', icon: ArrowLeftRight },
     { id: 'porteros', label: 'Porteros', icon: Hand },
   ],
@@ -98,6 +103,7 @@ export const SUBSECCIONES = {
     { id: 'sesiones', label: 'Sesiones', icon: NotebookPen },
     { id: 'contenidos', label: 'Control de contenidos', icon: PieChart },
     { id: 'plan-real', label: 'Plan vs hecho', icon: GitCompareArrows },
+    { id: 'microciclo', label: 'Microciclo tipo', icon: CalendarCog },
   ],
   herramientas: [
     { id: 'herramientas', label: 'Todas', icon: Wrench },

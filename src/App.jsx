@@ -54,6 +54,12 @@ import DiarioView from './components/DiarioView.jsx'
 import RevisionSemanalView from './components/RevisionSemanalView.jsx'
 import RepartoMinutosView from './components/RepartoMinutosView.jsx'
 import MaterialView from './components/MaterialView.jsx'
+import AnalisisJuegoView from './components/AnalisisJuegoView.jsx'
+import MicrocicloView from './components/MicrocicloView.jsx'
+import LigaView from './components/LigaView.jsx'
+import CompetenciasView from './components/CompetenciasView.jsx'
+import PrevencionView from './components/PrevencionView.jsx'
+import TendenciasView from './components/TendenciasView.jsx'
 import InformesConstructorView from './components/InformesConstructorView.jsx'
 import DocumentosView from './components/DocumentosView.jsx'
 import ImportarDocumentacionView from './components/ImportarDocumentacionView.jsx'
@@ -327,6 +333,12 @@ export default function App() {
           {tab === 'revision' && <RevisionSemanalView />}
           {tab === 'reparto' && <RepartoMinutosView />}
           {tab === 'material' && <MaterialView />}
+          {tab === 'juego' && <AnalisisJuegoView />}
+          {tab === 'microciclo' && <MicrocicloView />}
+          {tab === 'liga' && <LigaView />}
+          {tab === 'competencias' && <CompetenciasView />}
+          {tab === 'prevencion' && <PrevencionView />}
+          {tab === 'tendencias' && <TendenciasView />}
           {tab === 'plan-real' && <PlanRealView onNavigate={setTab} />}
           {tab === 'automatizaciones' && <AutomatizacionesView />}
           {tab === 'proyectos' && <ProyectosView />}

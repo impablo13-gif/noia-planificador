@@ -163,7 +163,7 @@ export default function EvaluacionesView() {
           <div className="table-scroll">
             <table className="eval-table">
               <thead>
-                <tr><th>#</th><th>Jugador</th><th>Último</th><th>Anterior</th><th>Cambio</th><th>Mejor marca</th><th>Evolución</th></tr>
+                <tr><th>#</th><th>Jugador</th><th>Último</th><th>Anterior</th><th>Cambio</th><th>Mejor marca</th><th title="Posición dentro del grupo (100 = el mejor)">Percentil</th><th title="Orientativo: cuartil superior del grupo o +2%">Objetivo</th><th>Evolución</th></tr>
               </thead>
               <tbody>
                 {filas.map((f) => (
@@ -181,6 +181,8 @@ export default function EvaluacionesView() {
                       )}
                     </td>
                     <td>{fmt(f.mejorMarca, test.unidad)}</td>
+                    <td>{f.percentil != null ? `P${f.percentil}` : '—'}</td>
+                    <td className="muted">{f.objetivo != null ? fmt(f.objetivo, test.unidad) : '—'}</td>
                     <td><Evolucion historial={f.historial} test={test} /></td>
                   </tr>
                 ))}

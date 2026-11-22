@@ -3,6 +3,7 @@ import { Minus, Plus, Hand, StickyNote, Trash2, Lightbulb } from 'lucide-react'
 import { getMatches, updateMatch } from '../db.js'
 import { DictadoBoton, PreguntarAqui } from './IaComponents.jsx'
 import { ideasDescanso } from '../utilidades.js'
+import BanquilloPista from './BanquilloPista.jsx'
 
 const VACIO = { faltas: { 1: 0, 2: 0 }, tm: { 1: false, 2: false }, notas: [], marcador: { f: 0, c: 0 } }
 
@@ -15,6 +16,7 @@ export default function BanquilloPanel({ matchId }) {
   const [parte, setParte] = useState(1)
   const [nota, setNota] = useState('')
   const [verIdeas, setVerIdeas] = useState(false)
+  const [verPista, setVerPista] = useState(false)
   if (!match) return null
   const b = { ...VACIO, ...(match.banquillo || {}) }
   const guardar = (patch) => {
@@ -29,6 +31,21 @@ export default function BanquilloPanel({ matchId }) {
   }
   return (
     <section className="banq">
+      {(() => {
+        const claves = [...String(match.plan?.claves || '').split('\n'), ...String(match.planPartido?.clavesOf || '').split('\n'), ...String(match.planPartido?.clavesDef || '').split('\n')].map((x) => x.trim()).filter(Boolean).slice(0, 6)
+        if (!claves.length) return null
+        return (
+          <div className="banq__claves">
+            <small className="muted">Claves del plan · ¿se cumplen?</small>
+            {claves.map((c) => {
+              const v = b.claves?.[c]
+              return <button key={c} type="button" className={`chip chip--xs${v === true ? ' is-active' : ''}`} style={v === false ? { borderColor: 'var(--danger-600)', color: 'var(--danger-600)' } : undefined} onClick={() => guardar({ claves: { ...(b.claves || {}), [c]: v === true ? false : v === false ? undefined : true } })}>{v === true ? '✓ ' : v === false ? '✗ ' : ''}{c}</button>
+            })}
+          </div>
+        )
+      })()}
+      <button type="button" className={`btn btn-sm ${verPista ? 'btn-secondary' : 'btn-ghost'}`} onClick={() => setVerPista((v) => !v)}>{verPista ? 'Ocultar control de pista' : 'Control de pista: turnos y cambios (opcional)'}</button>
+      {verPista && <div style={{ width: '100%' }}><BanquilloPista matchId={match.id} /></div>}
       <div className="segmented">
         {[1, 2].map((p) => <button key={p} type="button" className={parte === p ? 'is-active' : ''} onClick={() => setParte(p)}>{p}ª parte</button>)}
       </div>

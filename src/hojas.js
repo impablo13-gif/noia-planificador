@@ -120,6 +120,10 @@ export function docxPlanPartido(plan, ctx = {}) {
     [{ ...bloque('Inicio de partido / de cada parte', plan.inicio), w: 5270 }, { ...bloque('Finales de parte (últimos 5\')', plan.finales), w: 5270 }],
     [{ ...bloque('Superioridad / 5x4 (portero-jugador)', plan.superioridad), w: 5270 }, { ...bloque('Inferioridad / defensa del 5x4', plan.inferioridad), w: 5270 }],
   ], { anchos: [5270, 5270], ancho: ANCHO }))
+  if (lista(plan.situaciones).length) {
+    x.push(p([{ t: 'QUINTETOS POR SITUACIÓN', b: true, color: AZUL, size: 11 }], { before: 140, after: 40 }))
+    lista(plan.situaciones).forEach((t) => x.push(p([{ t, size: 10 }], { bullet: true, after: 10 })))
+  }
   x.push(p([{ t: 'CONVOCATORIA', b: true, color: AZUL, size: 11 }], { before: 140, after: 40 }))
   x.push(tabla([[
     { w: 3500, c: [p([{ t: 'CINCO INICIAL', b: true, size: 8, color: GRIS }], { after: 20 }), ...(lista(plan.inicial).length ? lista(plan.inicial).map((t) => p([{ t, size: 10 }], { bullet: true, after: 0 })) : [p(' ')])] },
@@ -156,5 +160,43 @@ export function docxScouting(info, ctx = {}) {
   ], { anchos: [5270, 5270], ancho: ANCHO }))
   x.push(p([{ t: 'CONCLUSIONES PARA EL PLAN DE PARTIDO', b: true, color: AZUL, size: 11 }], { before: 140, after: 40 }))
   x.push(tabla([[{ w: ANCHO, c: lista(info.conclusiones).length ? lista(info.conclusiones).map((t) => p([{ t, size: 10 }], { bullet: true })) : [p(' '), p(' '), p(' ')] }]], { anchos: [ANCHO], ancho: ANCHO }))
+  return doc.generar(x.join(''))
+}
+
+// Informe del partido en una página. info: { rival, fecha, marcador,
+// competicion, kpis [[etq, valor]], goles [texto], zonas {zona: n},
+// jugadores [[nombre, min, g, a, tiros, rec, perd, +/-]], claves [texto], notas }
+export function docxInformePartido(info, ctx = {}) {
+  const doc = crearDocumento()
+  const x = []
+  const lista = (v) => (Array.isArray(v) ? v : String(v || '').split('\n')).filter((t) => t && String(t).trim())
+  x.push(tabla([[
+    { w: 7340, fill: AZUL, vAlign: 'center', c: [p([{ t: 'INFORME DE PARTIDO', b: true, color: 'FFFFFF', size: 9 }], { after: 0 }), p([{ t: `${ctx.equipo || 'Nosotros'} ${info.marcador || ''} ${info.rival || ''}`.trim(), b: true, color: 'FFFFFF', size: 16 }], { after: 0 })] },
+    { w: 3200, fill: AZUL, vAlign: 'center', c: [p([{ t: info.competicion || '', color: 'FFFFFF', size: 9 }], { align: 'right', after: 0 }), p([{ t: fechaLarga(info.fecha), color: 'FFFFFF', size: 9 }], { align: 'right', after: 0 })] },
+  ]], { anchos: [7340, 3200], ancho: ANCHO, borde: AZUL }))
+  if ((info.kpis || []).length) {
+    const w = Math.floor(ANCHO / info.kpis.length)
+    x.push(tabla([info.kpis.map(([e, v]) => ({ w, c: [p([{ t: String(v), b: true, size: 14 }], { align: 'center', after: 0 }), p([{ t: e, size: 8, color: GRIS }], { align: 'center' })] }))], { anchos: info.kpis.map(() => w), ancho: ANCHO }))
+  }
+  const zonas = info.zonas || {}
+  const filasZ = [['ataque-izq', 'ataque-centro', 'ataque-der'], ['medio-izq', 'medio-centro', 'medio-der'], ['def-izq', 'def-centro', 'def-der']]
+  const maxZ = Math.max(1, ...Object.values(zonas))
+  const tono = (n) => { const k = Math.round(255 - (n / maxZ) * 150); return `${k.toString(16).padStart(2, '0')}${(k + 10 > 255 ? 255 : k + 10).toString(16).padStart(2, '0')}FF` }
+  x.push(p([{ t: 'GOLES Y OCASIONES', b: true, color: AZUL, size: 11 }], { before: 120, after: 40 }))
+  x.push(tabla([[
+    { w: 5600, c: lista(info.goles).length ? lista(info.goles).map((t) => p([{ t, size: 9.5 }], { bullet: true, after: 10 })) : [p([{ t: 'Sin goles con detalle', size: 9.5, color: GRIS }])] },
+    { w: 4940, c: [p([{ t: 'Ocasiones por zona (arriba, portería rival)', size: 8, color: GRIS }]), tabla(filasZ.map((f) => f.map((z) => ({ w: 1560, fill: tono(zonas[z] || 0), c: [p([{ t: String(zonas[z] || 0), b: true, size: 11 }], { align: 'center', after: 0 })] }))), { anchos: [1560, 1560, 1560], ancho: 4680 })] },
+  ]], { anchos: [5600, 4940], ancho: ANCHO }))
+  if ((info.jugadores || []).length) {
+    x.push(p([{ t: 'JUGADORES', b: true, color: AZUL, size: 11 }], { before: 120, after: 40 }))
+    const cab = ['Jugador', "Min", 'G', 'A', 'Tiros', 'Rec', 'Pérd', '+/−']
+    const an = [3000, 1080, 920, 920, 1160, 1160, 1160, 1140]
+    x.push(tabla([cab.map((c, i) => ({ w: an[i], fill: AZUL_SUAVE, c: [p([{ t: c, b: true, size: 8.5, color: AZUL }], { align: i ? 'center' : 'left', after: 0 })] })), ...info.jugadores.map((f) => f.map((v, i) => ({ w: an[i], c: [p([{ t: String(v), size: 9 }], { align: i ? 'center' : 'left', after: 0 })] })))], { anchos: an, ancho: ANCHO }))
+  }
+  if (lista(info.claves).length || info.notas) {
+    x.push(p([{ t: 'VALORACIÓN', b: true, color: AZUL, size: 11 }], { before: 120, after: 40 }))
+    lista(info.claves).forEach((t) => x.push(p([{ t, size: 9.5 }], { bullet: true, after: 10 })))
+    if (info.notas) x.push(p([{ t: info.notas, size: 9.5 }]))
+  }
   return doc.generar(x.join(''))
 }

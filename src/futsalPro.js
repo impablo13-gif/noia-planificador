@@ -406,3 +406,20 @@ export function tendenciasRivales(rivales = [], partidos = []) {
     return { rival: r, partidos: contra.length, sistema: sp.sistema || r.scouting?.sistemaJuego || '', salida: sp.salidaPresion || '', abp: sp.abpFavor || r.scouting?.abp || '', golesNos: Object.entries(fasesContra).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ') }
   }).filter((x) => x.partidos || x.sistema || x.salida || x.abp)
 }
+
+// ---------- Eficacia por jugada de ABP ----------
+// match.abpUso = { [jugadaId]: { lanzadas, remates, goles } } (contadores
+// opcionales del post-partido) + goles de ABP asignados a una jugada.
+export function eficaciaAbp(matches = [], jugadas = []) {
+  const acc = {}
+  matches.forEach((m) => {
+    Object.entries(m.abpUso || {}).forEach(([id, u]) => {
+      const x = (acc[id] = acc[id] || { lanzadas: 0, remates: 0, goles: 0, partidos: 0 })
+      x.lanzadas += Number(u.lanzadas) || 0
+      x.remates += Number(u.remates) || 0
+      x.goles += Number(u.goles) || 0
+      x.partidos++
+    })
+  })
+  return Object.entries(acc).map(([id, x]) => ({ jugada: jugadas.find((j) => j.id === id) || { id, nombre: '¿?' }, ...x, pctRemate: x.lanzadas ? Math.round((x.remates / x.lanzadas) * 100) : null, pctGol: x.lanzadas ? Math.round((x.goles / x.lanzadas) * 100) : null })).sort((a, b) => b.lanzadas - a.lanzadas)
+}

@@ -478,3 +478,38 @@ B.L., B.M., B.C., esquina, 5x4) en el Plan de partido y su Word · informe de
 scouting estructurado en Word (Rivales → Ficha automática) · informe del
 partido redactado por la IA con las estadísticas de Quinteto (post-partido) ·
 uso del Playbook: ABP llevadas a partidos que no se entrenan.
+
+## 12. Fútbol sala profesional: entrenador, segundo, preparador físico y analista (22/11/2026)
+
+Todo como utilidad opcional. Nexo ahora conserva de Quinteto las acciones con
+zona y minuto y las faltas/tarjetas con minuto (hay que reimportar los
+partidos antiguos para tenerlas).
+
+- **Análisis de juego** (Análisis → Análisis de juego): patrones de gol a
+  favor/en contra (fase, tramo de 5', marcador, quién estaba en pista) y de
+  **ocasiones** (por zona con % de conversión, por tramo, por jugador, en
+  contra); mapa de zonas por acción y jugador; quintetos (minutos juntos, +/−
+  por 40'); turnos en pista (duración y goles encajados según duración);
+  superioridades 5x4/4x5/4x3/3x4 según marcador y finales; faltas (por
+  jugador y minuto de la 5ª).
+- **Segundo entrenador**: control de pista en directo en el banquillo (reloj,
+  turno y total de cada jugador, aviso suave según su duración habitual,
+  cambios con dos toques), claves del plan con ✓/✗, quintetos por situación
+  (con sugerencia por datos) en el plan de partido y su Word, pase de ABP a
+  pantalla completa para el vestuario.
+- **Preparador físico**: microciclo tipo editable (MD+1…MD-1 con RPE y
+  minutos objetivo; Semana en un clic lo usa), monotonía y strain + calendario
+  de carga de 4 semanas con días de otro equipo, percentil y objetivo en los
+  test físicos, prevención individual según historial con «hecha hoy»,
+  readaptación por 4 fases con criterios de paso.
+- **Analista**: minuto de cada gol/ocasión/pérdida en el vídeo de Atalaya
+  (análisis vinculado con inicios de parte), informe de partido en Word de una
+  página (KPIs, goles, mapa de ocasiones, jugadores, valoración), tendencias
+  de la liga (Rivales → Tendencias).
+- **Entrenador**: eficacia por jugada de ABP (contadores en el post-partido,
+  resumen en el Playbook), liga y objetivos (proyección, puntos que faltan,
+  rivales directos con la clasificación pegada), competencias del puesto
+  (rúbrica 1-5, radar, perfil ideal, evolución) y «cerca de dar el salto»,
+  clips de Atalaya por principio del modelo.
+- Reparto de tareas del staff: lo cubre «Cuerpo técnico virtual» (cada
+  departamento persona real / asistente virtual / apagado).
