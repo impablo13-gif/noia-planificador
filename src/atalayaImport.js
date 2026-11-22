@@ -78,6 +78,7 @@ export function resumirAnalisis(json, plantilla) {
   return {
     nombre: p.name || 'Análisis',
     conPartes,
+    inicios: conPartes ? { 1: s1, 2: s2 } : null,
     eventos,
     equipos: p.teams || {},
     jugadas: (p.events || []).length,

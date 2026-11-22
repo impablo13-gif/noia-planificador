@@ -187,6 +187,11 @@ export async function syncNpaExport(data) {
       rotations: m.rotations || [],
       overtimeLength: m.overtimeLength || null,
       teamFouls: m.teamFouls || null,
+      rivalTeamFouls: m.rivalTeamFouls || null,
+      // Acciones con zona y minuto (tiros, pérdidas, recuperaciones) y faltas
+      // y tarjetas con minuto: mapas de calor y patrones de ocasiones.
+      zonedEvents: m.zonedEvents || [],
+      disciplineEvents: m.disciplineEvents || [],
       competition: m.competition || null,
       convocados: m.convocados || null,
       reportHtml: m.reportHtml || null,
@@ -304,6 +309,9 @@ export async function syncNpaMatchExport(data) {
     rotations: m.rotations || [],
     overtimeLength: m.overtimeLength || null,
     teamFouls: m.teamFouls || null,
+    rivalTeamFouls: m.rivalTeamFouls || null,
+    zonedEvents: m.zonedEvents || [],
+    disciplineEvents: m.disciplineEvents || [],
     competition: m.competition || null,
     convocados: m.convocados || null,
     reportHtml: null,
@@ -401,6 +409,8 @@ export async function applyNpaMatchImport(preview, { equipo, assignments }) {
     players: (m.players || []).map((p) => ({ ...p, name: renombra(p.name) })),
     halves: (m.halves || []).map((h) => ({ ...h, players: (h.players || []).map((p) => ({ ...p, name: renombra(p.name) })) })),
     rotations: (m.rotations || []).map((r) => ({ ...r, playerName: renombra(r.playerName) })),
+    zonedEvents: (m.zonedEvents || []).map((ev) => ({ ...ev, playerName: renombra(ev.playerName) })),
+    disciplineEvents: (m.disciplineEvents || []).map((ev) => ({ ...ev, playerName: renombra(ev.playerName) })),
     goalEvents: (m.goalEvents || []).map((ev) => ({
       ...ev,
       authorName: renombra(ev.authorName),
