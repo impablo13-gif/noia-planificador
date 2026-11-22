@@ -58,7 +58,7 @@ function buildDataSummary() {
   ].filter(([, v]) => v?.trim())
   if (modeloLines.length > 0) {
     lines.push('')
-    lines.push('### Modelo de Juego del club (definido por Pablo, no lo inventes)')
+    lines.push('### Modelo de Juego del club (definido por el entrenador, no lo inventes)')
     modeloLines.forEach(([label, v]) => lines.push(`- ${label}: ${v.trim()}`))
   }
 
@@ -129,9 +129,9 @@ export default function AssistantView() {
   const fullPrompt = useMemo(() => {
     const parts = [assistantPrompt, dataSummary]
     if (question.trim()) {
-      parts.push(`## Pregunta de Pablo\n\n${question.trim()}`)
+      parts.push(`## Pregunta del entrenador\n\n${question.trim()}`)
     } else {
-      parts.push('## Pregunta de Pablo\n\nDame tu valoración y recomendaciones para esta semana.')
+      parts.push('## Pregunta del entrenador\n\nDame tu valoración y recomendaciones para esta semana.')
     }
     return parts.join('\n\n')
   }, [dataSummary, question])

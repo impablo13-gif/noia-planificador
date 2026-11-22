@@ -1,11 +1,36 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import path from 'node:path'
 
-// La base con subruta solo hace falta para el build de producción que se
-// publica en GitHub Pages (sirve desde /noia-planificador/); en local
-// (`npm run dev`) se mantiene en la raíz para no romper el enlace de
-// siempre, http://localhost:5182.
+// Dos builds:
+//  - la de siempre (Segundo Cerebro en GitHub Pages, /noia-planificador/);
+//  - la PÚBLICA de Nexo (NEXO_PUBLICO=1): sin datos de ningún club ni rutas
+//    de un disco concreto (se sustituyen por src/publico/*) y con su propia
+//    base (NEXO_BASE, por defecto /nexo/).
+const PUBLICO = process.env.NEXO_PUBLICO === '1'
+const SUSTITUTOS = {
+  'seedData.js': 'src/publico/seedData.js',
+  'bibliotecaLocal.js': 'src/publico/bibliotecaLocal.js',
+  'tareasCatalogoRfef.json': 'src/publico/tareasCatalogoRfef.json',
+  'assistantPrompt.md': 'src/publico/assistantPrompt.md',
+  'mesocicloPrompt.md': 'src/publico/mesocicloPrompt.md',
+}
+
+function sinDatosPersonales() {
+  return {
+    name: 'nexo-sin-datos-personales',
+    enforce: 'pre',
+    async resolveId(source, importer, options) {
+      const [ruta, query] = source.split('?')
+      const nombre = path.basename(ruta)
+      if (!SUSTITUTOS[nombre] || !importer || importer.includes(`${path.sep}publico${path.sep}`) || importer.includes('/publico/')) return null
+      return path.resolve(SUSTITUTOS[nombre]) + (query ? `?${query}` : '')
+    },
+  }
+}
+
 export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/noia-planificador/' : '/',
-  plugins: [react()],
+  base: command === 'build' ? (PUBLICO ? process.env.NEXO_BASE || '/nexo/' : '/noia-planificador/') : '/',
+  plugins: [react(), ...(PUBLICO ? [sinDatosPersonales()] : [])],
+  define: { 'import.meta.env.NEXO_PUBLICO': JSON.stringify(PUBLICO) },
 }))

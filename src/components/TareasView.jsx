@@ -42,6 +42,7 @@ function TareaThumb({ fileId }) {
 // sin ninguna acción extra, no depende de tener los PDF a mano.
 function ImportCatalogoButton({ onImported }) {
   const [msg, setMsg] = useState('')
+  if (!catalogoRfef.length) return null
 
   function handleImport() {
     const { added, skipped } = addTareasBulk(catalogoRfef)

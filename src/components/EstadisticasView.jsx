@@ -1,3 +1,4 @@
+import { nombreNuestro } from '../marca.js'
 import { useState } from 'react'
 import { Upload, ChevronRight, ArrowLeft, BarChart3, ListOrdered, Trash2 } from 'lucide-react'
 import { getPartidosNpa, getPlayers, getMatches, removeMatch, updateMatch, removePartidoNpa } from '../db.js'
@@ -117,7 +118,7 @@ export default function EstadisticasView() {
             hint={`${formatDateLong(parseISODate(openMatch.date.slice(0, 10)))}${openMatch.venue ? ` · ${openMatch.venue}` : ''}`}
           >
             <span className="badge badge-red" style={{ fontSize: 15, padding: '8px 16px' }}>
-              Noia {openMatch.teamGoals} - {openMatch.rivalScore} {openMatch.rivalName}
+              {nombreNuestro()} {openMatch.teamGoals} - {openMatch.rivalScore} {openMatch.rivalName}
             </span>
             <button type="button" className="btn btn-danger" onClick={() => handleRemoveMatch(openMatch)}>
               <Trash2 size={14} />

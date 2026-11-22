@@ -3,7 +3,7 @@
 // biblioteca y el catálogo, y devuelve las tareas de referencia elegidas y
 // el texto final.
 import { normalize } from './searchIndex.js'
-import { FASES_JUEGO } from './bibliotecaLocal.js'
+import { FASES_JUEGO, BIBLIOTECA_POR_DEFECTO } from './bibliotecaLocal.js'
 
 const STOP = new Set(['de', 'la', 'el', 'en', 'y', 'a', 'con', 'para', 'por', 'los', 'las', 'del', 'un', 'una', 'al', 'o', 'que', 'sin', 'se'])
 
@@ -104,7 +104,8 @@ export function buildTaskPrompt(config, library, references, org = {}) {
     out.push('### Fichas concretas que parecen relacionadas (empieza leyendo estas)')
     out.push('Seleccionadas por coincidencia de palabras con el objetivo; ábrelas y descarta las que no encajen:')
     references.forEach((t) => {
-      const ruta = t.pdfFilename ? `E:\\METODOLOGÍA\\TAREAS\\${t.pdfFilename}` : 'biblioteca de Tareas de la app'
+      const base = BIBLIOTECA_POR_DEFECTO.find((b) => b.id === 'tareas-rfef')?.ruta
+      const ruta = t.pdfFilename ? (base ? `${base}\\${t.pdfFilename}` : t.pdfFilename) : 'biblioteca de Tareas de la app'
       const resumen = (t.descripcion || '').replace(/\s+/g, ' ').slice(0, 220)
       out.push(`- **${t.nombre}** (\`${ruta}\`)${resumen ? ` — ${resumen}${(t.descripcion || '').length > 220 ? '…' : ''}` : ''}`)
     })

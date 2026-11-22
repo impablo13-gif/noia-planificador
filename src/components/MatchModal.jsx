@@ -1,3 +1,4 @@
+import { nombreNuestro } from '../marca.js'
 import { useEffect, useState } from 'react'
 import { Save, Trash2, House, Plane, ShieldHalf, Goal, ShieldAlert, FileText, ExternalLink, Flame, ClipboardList, Timer } from 'lucide-react'
 import Modal from './Modal.jsx'
@@ -78,7 +79,7 @@ function NpaSummary({ npaMatch }) {
     <div className="banner banner-info" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
       <div className="row spread">
         <strong style={{ fontSize: 13 }}>Datos sincronizados de NPA Stats</strong>
-        <span className="badge badge-red">Noia {npaMatch.teamGoals} - {npaMatch.rivalScore}</span>
+        <span className="badge badge-red">{nombreNuestro()} {npaMatch.teamGoals} - {npaMatch.rivalScore}</span>
       </div>
       <div className="row" style={{ gap: 14, fontSize: 12.5 }}>
         <span>{shotsOn} tiros a puerta</span>
@@ -403,7 +404,7 @@ export default function MatchModal({ match, opponents, onClose, onSaved, onGoToR
 
         <div className="field">
           <label className="field__label">Resultado</label>
-          <input type="text" value={resultText} onChange={(e) => setResultText(e.target.value)} placeholder="Ej. Noia 4 - 2 Rival" />
+          <input type="text" value={resultText} onChange={(e) => setResultText(e.target.value)} placeholder={`Ej. ${nombreNuestro()} 4 - 2 Rival`} />
         </div>
 
         <div className="field">

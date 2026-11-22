@@ -78,11 +78,11 @@ export default function BienvenidaView({ onListo }) {
                 <strong>Restaurar una copia de seguridad</strong>
                 <span>Trae todos tus datos desde otro ordenador o navegador.</span>
               </button>
-              <button type="button" className="mode-option" onClick={cargarIncluidos}>
+              {ORGANIZACION_SEED && <button type="button" className="mode-option" onClick={cargarIncluidos}>
                 <CalendarCheck size={22} />
                 <strong>Cargar el calendario incluido</strong>
                 <span>{ORGANIZACION_SEED.clubNombre} · {ORGANIZACION_SEED.equipo} {ORGANIZACION_SEED.temporada}: calendario oficial, rivales y pretemporada.</span>
-              </button>
+              </button>}
             </div>
             <input ref={fileRef} type="file" accept="application/json,.json" onChange={restaurar} style={{ display: 'none' }} />
             {error && <p className="aviso aviso--alta" style={{ marginTop: 12 }}>{error}</p>}

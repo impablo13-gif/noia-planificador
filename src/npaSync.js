@@ -5,6 +5,7 @@
 // pisa fecha de nacimiento/lateralidad/notas/stats editadas a mano), y los
 // partidos se upsertean por una clave estable equipo+fecha.
 
+import { nombreNuestro } from './marca.js'
 import {
   getPlayers, savePlayers, addPlayer, uid, saveFile,
   getClubCrestFileId, setClubCrestFileId, upsertPartidosNpa,
@@ -219,7 +220,7 @@ async function applyParsedMatches(parsedMatches, players) {
   const calendarMatches = getMatches()
   for (const pm of parsedMatches) {
     const dayISO = pm.date.slice(0, 10)
-    const resultText = `Noia ${pm.teamGoals} - ${pm.rivalScore} ${pm.rivalName}`
+    const resultText = `${nombreNuestro()} ${pm.teamGoals} - ${pm.rivalScore} ${pm.rivalName}`
 
     // Asistencia: se rellena solo con quien apareció en ese partido —
     // convocatoria si Pablo la hizo en NPA Stats (cuenta también al que se
