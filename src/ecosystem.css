@@ -1323,3 +1323,15 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .equipo-sel__mini:hover { background: var(--gray-100); }
 .equipo-sel__nuevo { display: flex; gap: 6px; align-items: center; border: 1px dashed var(--hairline); background: transparent; font: inherit; font-size: 13px; padding: 7px 8px; border-radius: 8px; cursor: pointer; color: var(--accent-700); margin-top: 4px; }
 .equipo-sel__nota { font-size: 11px; color: var(--ink-500); margin: 4px 4px 0; }
+
+/* ---------- Cuenta ---------- */
+.acceso { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent-500) 14%, var(--bg, #f4f6fb)), var(--bg, #f4f6fb)); }
+.acceso__caja { width: min(420px, 100%); background: var(--surface); border-radius: 18px; padding: 26px; box-shadow: 0 20px 60px rgba(15, 23, 42, .15); display: flex; flex-direction: column; gap: 6px; }
+.acceso__caja h2 { margin: 12px 0 4px; }
+.acceso__marca { display: flex; gap: 10px; align-items: center; }
+.acceso__marca > div { display: flex; flex-direction: column; }
+.acceso__logo { width: 40px; height: 40px; border-radius: 11px; background: var(--accent-500); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; }
+.chip-cuenta { display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,.85); font-size: 11.5px; padding: 4px 2px; }
+.chip-cuenta__mail { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip-cuenta button { border: none; background: rgba(255,255,255,.08); color: #fff; border-radius: 6px; padding: 4px; cursor: pointer; display: inline-flex; }
+.chip-cuenta button:hover { background: rgba(255,255,255,.18); }

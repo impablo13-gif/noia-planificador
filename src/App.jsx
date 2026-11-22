@@ -29,6 +29,8 @@ import ClubCrest from './components/ClubCrest.jsx'
 import { copiaAutomaticaSiToca } from './backup.js'
 import BackupControls from './components/BackupControls.jsx'
 import EquipoSelector from './components/EquipoSelector.jsx'
+import { AccesoNube, ChipCuenta } from './components/CuentaNube.jsx'
+import { nubeDisponible, observarSesion, iniciarSincronizacion, alLlegarDatos } from './nube.js'
 import { seedIfNeeded } from './seedData.js'
 import { getOrganizacion, getPerfilActivo, setPerfilActivo, isSeeded, esSanitario, setPerspectiva, rolLabel } from './db.js'
 import BienvenidaView from './components/BienvenidaView.jsx'
@@ -112,6 +114,26 @@ export default function App() {
   const [tab, setTabState] = useState(sectionFromHash)
   const [org, setOrg] = useState(getOrganizacion)
   const [perfilVersion, setPerfilVersion] = useState(0)
+  // Cuenta (opcional): undefined = comprobando, null = sin sesión.
+  const [cuenta, setCuenta] = useState(nubeDisponible() ? undefined : null)
+  const [sinCuenta, setSinCuenta] = useState(() => { try { return localStorage.getItem('nexo:sinCuenta') === '1' } catch { return false } })
+  const [datosVersion, setDatosVersion] = useState(0)
+  useEffect(() => {
+    if (!nubeDisponible()) return undefined
+    let off = () => {}
+    observarSesion((u) => setCuenta(u)).then((f) => { off = f })
+    return () => off()
+  }, [])
+  useEffect(() => {
+    if (!cuenta) return undefined
+    const off = alLlegarDatos(() => {
+      setOrg(getOrganizacion())
+      if (isSeeded()) setListo(true)
+      setDatosVersion((v) => v + 1)
+    })
+    iniciarSincronizacion()
+    return off
+  }, [cuenta?.uid]) // eslint-disable-line react-hooks/exhaustive-deps
   // El perfil depende de la organización (en modo entrenador único siempre es
   // el entrenador), así que se recalcula cuando cambia cualquiera de los dos.
   const perfil = useMemo(() => getPerfilActivo(), [org, perfilVersion])
@@ -226,6 +248,11 @@ export default function App() {
     setTab('analisis')
   }
 
+  if (nubeDisponible() && cuenta === undefined) return <div className="acceso"><p className="muted">Abriendo Nexo…</p></div>
+  if (nubeDisponible() && cuenta === null && !sinCuenta) {
+    return <AccesoNube onSinCuenta={() => { try { localStorage.setItem('nexo:sinCuenta', '1') } catch { /* nada */ } setSinCuenta(true) }} />
+  }
+
   if (!listo) {
     return (
       <BienvenidaView
@@ -325,12 +352,13 @@ export default function App() {
               <Settings size={15} />
             </button>
           </div>
+          {cuenta ? <ChipCuenta usuario={cuenta} /> : nubeDisponible() && <button type="button" className="sidebar-nav__modo" onClick={() => { try { localStorage.removeItem('nexo:sinCuenta') } catch { /* nada */ } setSinCuenta(false) }}>Entrar con mi cuenta (sincronizar dispositivos)</button>}
           <BackupControls />
         </div>
       </aside>
 
       <div className="app-content">
-        <main className="app-main">
+        <main className="app-main" key={datosVersion}>
           {PADRE[tab] && (() => {
             const subs = filtrarSubsecciones(SUBSECCIONES, edicion)[PADRE[tab]] || []
             const r = ui.modoMenu === 'completo' ? { visibles: subs, mas: [] } : pestanasEsenciales(subs, { uso: leerUso(), hoy: new Date().toISOString().slice(0, 10), actual: tab, fijadas: ui.menu.fijadas || [] })

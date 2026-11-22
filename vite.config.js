@@ -14,6 +14,7 @@ const SUSTITUTOS = {
   // Las tareas (catálogo de 200 ejercicios) SÍ van en la versión pública.
   'assistantPrompt.md': 'src/publico/assistantPrompt.md',
   'mesocicloPrompt.md': 'src/publico/mesocicloPrompt.md',
+  'nubeConfig.js': 'src/publico/nubeConfig.js',
 }
 
 function sinDatosPersonales() {
