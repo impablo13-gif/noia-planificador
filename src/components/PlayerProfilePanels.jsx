@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Activity, ClipboardCheck, Trophy, HeartPulse, Target, MessageSquare, Lock, Trash2, Plus, Bandage, Printer } from 'lucide-react'
 import SugerenciasPanel from './SugerenciasPanel.jsx'
+import { tieneFuncion } from '../ediciones.js'
 import { construirTabla } from '../informesEngine.js'
 import { objetivosSugeridos } from '../analisisEquipo.js'
 import { guionConversacion } from '../utilidades.js'
@@ -135,7 +136,7 @@ export function PlayerResumenPanel({ player, onGoTab }) {
         )}
       </section>
 
-      <VideoAtalaya playerId={player.id} />
+      {tieneFuncion('atalaya') && <VideoAtalaya playerId={player.id} />}
 
       <div className="pf-two">
         <section className="pf-block">

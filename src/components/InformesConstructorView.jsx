@@ -1,3 +1,4 @@
+import { tieneFuncion } from '../ediciones.js'
 import { useMemo, useState } from 'react'
 import { FileBarChart, Save, Download, Printer, Copy, Check, Trash2, ChevronDown, ChevronUp, Users, Film, Database, SlidersHorizontal, LayoutTemplate } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
@@ -163,7 +164,7 @@ export default function InformesConstructorView() {
             <span className="muted" style={{ fontSize: 12 }}>Sin marcar ninguno = todos los del filtro.</span>
           </Seccion>
 
-          <Seccion titulo="Vídeo (Atalaya)" icon={Film} abierta={false} extra={<span className="muted" style={{ fontSize: 11.5 }}>{cfg.analisis.length || (datos.analisis.length ? 'todos' : '0')}</span>}>
+          {tieneFuncion('atalaya') && <Seccion titulo="Vídeo (Atalaya)" icon={Film} abierta={false} extra={<span className="muted" style={{ fontSize: 11.5 }}>{cfg.analisis.length || (datos.analisis.length ? 'todos' : '0')}</span>}>
             {datos.analisis.length === 0 && <p className="muted" style={{ fontSize: 12 }}>Importa la copia (.json) de un análisis de Atalaya en Herramientas.</p>}
             {datos.analisis.map((a) => (
               <div key={a.id} className="ib-analisis">
@@ -178,7 +179,7 @@ export default function InformesConstructorView() {
               </div>
             ))}
             <span className="muted" style={{ fontSize: 12 }}>Vincula cada análisis a su partido para filtrarlo por fechas/rival y verlo en las vistas por partido. Sin marcar = todos los del filtro.</span>
-          </Seccion>
+          </Seccion>}
 
           <Seccion titulo="Partes" icon={SlidersHorizontal}>
             <div className="chip-group">

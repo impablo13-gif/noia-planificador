@@ -1287,3 +1287,15 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .post-abp__cont { display: inline-flex; align-items: center; gap: 2px; }
 .post-abp__cont small { color: var(--ink-500); margin-right: 2px; }
 @media (max-width: 1100px) { .micro-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .readap__fases { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Menú esencial ---------- */
+.sidebar-nav__mas, .sidebar-nav__modo { display: block; width: 100%; text-align: left; border: none; background: transparent; color: rgba(255,255,255,.75); font: inherit; font-size: 12.5px; padding: 6px 12px; cursor: pointer; border-radius: 8px; }
+.sidebar-nav__mas:hover, .sidebar-nav__modo:hover { background: rgba(255,255,255,.08); color: #fff; }
+.sidebar-nav__modo { font-size: 11.5px; opacity: .8; text-decoration: underline; }
+.section-tabs__mas { position: relative; display: inline-flex; }
+.section-tabs__menu { position: absolute; top: calc(100% + 4px); left: 0; z-index: 40; background: var(--surface); border: 1px solid var(--hairline); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.15); padding: 4px; display: flex; flex-direction: column; min-width: 220px; }
+.section-tabs__menu button { display: flex; gap: 8px; align-items: center; border: none; background: transparent; font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 8px; cursor: pointer; text-align: left; color: var(--ink-900); }
+.section-tabs__menu button:hover { background: var(--gray-50); }
+
+.ediciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.edicion-aviso { max-width: 620px; }

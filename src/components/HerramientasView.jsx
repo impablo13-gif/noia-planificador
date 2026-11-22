@@ -1,3 +1,4 @@
+import { tieneFuncion } from '../ediciones.js'
 import { useEffect, useState } from 'react'
 import { Wrench, Telescope, Timer, Presentation, Wand2, Sparkles, AlarmClock, ExternalLink, Pencil, Plus, Trash2, Link2, Check, X } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
@@ -133,7 +134,7 @@ function ExternalCard({ tool, url, onSaveUrl }) {
         <p className="tool-card__desc">{tool.descripcion}</p>
         <p className="tool-card__integration"><Link2 size={12} /> {tool.integracion}</p>
         <p className="tool-card__note">{tool.nota}</p>
-        {tool.id === 'atalaya' && <ImportarAtalaya />}
+        {tool.id === 'atalaya' && (tieneFuncion('atalaya') ? <ImportarAtalaya /> : <p className="muted" style={{ fontSize: 12.5 }}>La integración con Atalaya está en las ediciones Completo y Pack completo.</p>)}
         {editing ? (
           <UrlEditor value={url} onCancel={() => setEditing(false)} onSave={(v) => { onSaveUrl(v); setEditing(false) }} />
         ) : (

@@ -513,3 +513,25 @@ partidos antiguos para tenerlas).
   clips de Atalaya por principio del modelo.
 - Reparto de tareas del staff: lo cubre «Cuerpo técnico virtual» (cada
   departamento persona real / asistente virtual / apagado).
+
+## 13. Menú esencial, asistente que conoce todo Nexo y ediciones (22/11/2026)
+
+- **Menú esencial** (por defecto, cambiable en Ajustes o con «Ver todo el
+  menú» en la barra lateral): muestra lo básico, las favoritas y lo usado en
+  los últimos 30 días; el resto queda en «Más secciones» y, en cada sección,
+  en «Más (N)». El uso se registra solo en este dispositivo. Nada se borra.
+- **Asistente con todo Nexo** (Ctrl+J): la consulta lleva el contexto
+  relevante según la pregunta (goles, ocasiones, quintetos, carga,
+  disponibilidad, rival, sesiones, superioridades, faltas, minutos, diario,
+  jugador nombrado), compacto para modelos pequeños de Ollama. Respuestas al
+  momento sin IA para «¿cómo nos han marcado…?», «¿cómo marcamos?», «¿qué
+  quintetos funcionan?», «¿quién va más cargado?». «Prepárame la semana (con
+  menos carga para X / los más cargados)» propone las sesiones y las crea al
+  confirmar. Nuevas acciones confirmables: crear_sesiones, crear_sesion,
+  abrir pantalla.
+- **Ediciones comerciales** (src/ediciones.js; vista previa en Ajustes →
+  Edición; por defecto Pack completo): Esencial (núcleo), Completo (núcleo +
+  análisis + Quinteto + Atalaya), Completo sin Atalaya, Completo sin Quinteto,
+  Pack completo (+ cuerpo técnico virtual y utilidades). Cada pantalla tiene
+  su grupo; lo no incluido se oculta del menú y muestra «Disponible en…». Sin
+  cuentas ni pagos: lo fijará la licencia cuando se comercialice.

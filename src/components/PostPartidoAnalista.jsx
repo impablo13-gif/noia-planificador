@@ -5,6 +5,7 @@ import { tiemposVideo, mapaZonas, golesConContexto, nombreZona, zonaGruesa } fro
 import { construirTabla } from '../informesEngine.js'
 import { docxInformePartido } from '../hojas.js'
 import { MIME_DOCX } from '../docxWriter.js'
+import { tieneFuncion } from '../ediciones.js'
 
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`
 
@@ -52,7 +53,7 @@ export default function PostPartidoAnalista({ match, rival, org, onCambio }) {
     <div className="post-analista">
       <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
         {real && <button type="button" className="btn btn-secondary btn-sm" onClick={informe}><FileDown size={13} /> Informe de partido (Word, 1 página)</button>}
-        {real && analisis && <button type="button" className={`btn btn-sm ${verVideo ? 'btn-secondary' : 'btn-ghost'}`} onClick={() => setVerVideo((v) => !v)}><Film size={13} /> Acciones en el vídeo</button>}
+        {real && analisis && tieneFuncion('atalaya') && <button type="button" className={`btn btn-sm ${verVideo ? 'btn-secondary' : 'btn-ghost'}`} onClick={() => setVerVideo((v) => !v)}><Film size={13} /> Acciones en el vídeo</button>}
         <button type="button" className={`btn btn-sm ${verAbp ? 'btn-secondary' : 'btn-ghost'}`} onClick={() => setVerAbp((v) => !v)}><Target size={13} /> ABP por jugada</button>
       </div>
       {!real && <p className="muted" style={{ fontSize: 12 }}>Importa este partido desde Quinteto para el informe y el vídeo.</p>}

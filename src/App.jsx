@@ -33,7 +33,9 @@ import { getOrganizacion, getPerfilActivo, setPerfilActivo, isSeeded, esSanitari
 import BienvenidaView from './components/BienvenidaView.jsx'
 import { BRAND } from './brand.js'
 import { NAV_GROUPS, ALL_SECTIONS, SUBSECCIONES, PADRE } from './navigation.js'
-import { getUiPrefs, aplicarUi, aplicarMenu } from './uiPrefs.js'
+import { getUiPrefs, setUiPrefs, aplicarUi, aplicarMenu } from './uiPrefs.js'
+import { menuEsencial, pestanasEsenciales, registrarUso, leerUso } from './menuAdaptativo.js'
+import { edicionActual, disponible, edicionMinima, filtrarNavegacion, filtrarSubsecciones } from './ediciones.js'
 import JornadaView from './components/JornadaView.jsx'
 import SesionesView from './components/SesionesView.jsx'
 import ContenidosView from './components/ContenidosView.jsx'
@@ -122,6 +124,16 @@ export default function App() {
   // cambian en Ajustes y cuando el sistema cambia de claro a oscuro.
   // Copia diaria en carpeta, solo si el entrenador la activó (en segundo plano).
   useEffect(() => { copiaAutomaticaSiToca() }, [])
+  // Uso de cada pantalla (solo en este dispositivo) para el menú esencial.
+  useEffect(() => { registrarUso(tab) }, [tab])
+  const [verMasMenu, setVerMasMenu] = useState(false)
+  const [edicion, setEdicionState] = useState(edicionActual)
+  useEffect(() => {
+    const on = () => setEdicionState(edicionActual())
+    window.addEventListener('nexo:edicion', on)
+    return () => window.removeEventListener('nexo:edicion', on)
+  }, [])
+  const [verMasTabs, setVerMasTabs] = useState(false)
   useEffect(() => {
     aplicarUi(ui)
     const onUi = (e) => setUi(e.detail)
@@ -243,12 +255,17 @@ export default function App() {
         </button>
 
         <nav className="sidebar-nav" aria-label="Secciones">
-          {[
-            ...(ui.menu.favoritos?.length
-              ? [{ label: 'Favoritos', items: ui.menu.favoritos.map((id) => ALL_SECTIONS.find((s) => s.id === id)).filter(Boolean) }]
-              : []),
-            ...aplicarMenu(NAV_GROUPS, ui.menu),
-          ].map((g) => (
+          {(() => {
+            const hoyMenu = new Date().toISOString().slice(0, 10)
+            const base = aplicarMenu(filtrarNavegacion(NAV_GROUPS, edicion), ui.menu)
+            const modo = ui.modoMenu === 'completo' ? null : menuEsencial(base, { uso: leerUso(), hoy: hoyMenu, actual: tab, padreActual: PADRE[tab] || '', fijadas: [...(ui.menu.fijadas || []), ...(ui.menu.favoritos || [])] })
+            window.__nexoMenuMas = modo ? modo.mas : []
+            return [
+              ...(ui.menu.favoritos?.length ? [{ label: 'Favoritos', items: ui.menu.favoritos.map((id) => ALL_SECTIONS.find((s) => s.id === id)).filter(Boolean) }] : []),
+              ...(modo ? modo.visibles : base),
+              ...(modo && verMasMenu && modo.mas.length ? [{ label: 'Más secciones', items: modo.mas }] : []),
+            ]
+          })().map((g) => (
             <div key={g.label} className="sidebar-nav__group">
               <div className="sidebar-nav__group-label">{g.label}</div>
               {g.items.map(({ id, label, icon: Icon }) => (
@@ -264,6 +281,10 @@ export default function App() {
               ))}
             </div>
           ))}
+          {ui.modoMenu !== 'completo' && (window.__nexoMenuMas || []).length > 0 && (
+            <button type="button" className="sidebar-nav__mas" onClick={() => setVerMasMenu((v) => !v)}>{verMasMenu ? 'Menos secciones' : `Más secciones (${window.__nexoMenuMas.length})`}</button>
+          )}
+          <button type="button" className="sidebar-nav__modo" onClick={() => setUiPrefs({ modoMenu: ui.modoMenu === 'completo' ? 'esencial' : 'completo' })} title="Esencial: lo básico y lo que has usado en el último mes; el resto a un clic">{ui.modoMenu === 'completo' ? 'Menú esencial' : 'Ver todo el menú'}</button>
         </nav>
 
         <div className="app-sidebar__footer">
@@ -306,16 +327,41 @@ export default function App() {
 
       <div className="app-content">
         <main className="app-main">
-          {PADRE[tab] && (
-            <nav className="section-tabs" aria-label="Opciones de la sección">
-              {SUBSECCIONES[PADRE[tab]].map(({ id, label, icon: Icon }) => (
-                <button key={id} type="button" className={`section-tab${tab === id ? ' is-active' : ''}`} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
-                  <Icon size={14} />
-                  {label}
-                </button>
-              ))}
-            </nav>
+          {PADRE[tab] && (() => {
+            const subs = filtrarSubsecciones(SUBSECCIONES, edicion)[PADRE[tab]] || []
+            const r = ui.modoMenu === 'completo' ? { visibles: subs, mas: [] } : pestanasEsenciales(subs, { uso: leerUso(), hoy: new Date().toISOString().slice(0, 10), actual: tab, fijadas: ui.menu.fijadas || [] })
+            return (
+              <nav className="section-tabs" aria-label="Opciones de la sección">
+                {r.visibles.map(({ id, label, icon: Icon }) => (
+                  <button key={id} type="button" className={`section-tab${tab === id ? ' is-active' : ''}`} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+                    <Icon size={14} />
+                    {label}
+                  </button>
+                ))}
+                {r.mas.length > 0 && (
+                  <span className="section-tabs__mas">
+                    <button type="button" className={`section-tab${verMasTabs ? ' is-active' : ''}`} onClick={() => setVerMasTabs((v) => !v)} aria-expanded={verMasTabs}>Más ({r.mas.length}) ▾</button>
+                    {verMasTabs && (
+                      <span className="section-tabs__menu" onMouseLeave={() => setVerMasTabs(false)}>
+                        {r.mas.map(({ id, label, icon: Icon }) => (
+                          <button key={id} type="button" onClick={() => { setVerMasTabs(false); setTab(id) }}><Icon size={14} /> {label}</button>
+                        ))}
+                      </span>
+                    )}
+                  </span>
+                )}
+              </nav>
+            )
+          })()}
+          {!disponible(tab, edicion) && (
+            <section className="card edicion-aviso">
+              <h3 className="card-title">Disponible en la edición «{edicionMinima(tab).label}»</h3>
+              <p className="muted">{edicionMinima(tab).texto}</p>
+              <p className="muted" style={{ fontSize: 12.5 }}>Estás viendo la edición «{edicion.label}». Puedes cambiar la vista previa en Ajustes → Edición.</p>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setTab('minexo')}>Volver a Mi Nexo</button>
+            </section>
           )}
+          {disponible(tab, edicion) && <>
           {tab === 'minexo' && <MiNexoView onNavigate={setTab} />}
           {tab === 'hoy' && <OperacionesView perfil={perfil} org={org} onNavigate={setTab} onGoToRival={goToOpponent} />}
           {tab === 'asistentes' && <AsistentesView org={org} onNavigate={setTab} onOrgChange={setOrg} />}
@@ -379,6 +425,7 @@ export default function App() {
           {tab === 'importar-docs' && <ImportarDocumentacionView onNavigate={setTab} />}
           {tab === 'generador' && <GeneradorTareasView org={org} onOrgChange={setOrg} />}
           {tab === 'ajustes' && <AjustesView org={org} onChange={setOrg} perfil={perfil} onPerfilChange={changePerfil} />}
+                  </>}
         </main>
       </div>
 

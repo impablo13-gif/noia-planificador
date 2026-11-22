@@ -18,9 +18,9 @@ export const PERSPECTIVAS_IA = [
 ]
 
 export const PETICIONES_RAPIDAS = {
-  entrenador: ['¿Qué me falta para preparar el partido?', 'Resume la semana', 'Prepara la sesión del próximo entreno con los contenidos de las últimas semanas', '¿Quién no está disponible?'],
-  analista: ['¿Qué me falta para preparar el partido?', 'Analiza los últimos partidos importados', 'Prepara un informe del próximo rival con lo que hay guardado'],
-  fisico: ['¿Quién no está disponible?', '¿Quién va más cargado esta semana?', 'Propón la distribución de carga de la semana'],
+  entrenador: ['¿Qué me falta para preparar el partido?', 'Prepárame la semana', '¿Cómo nos han marcado los últimos 5 partidos?', '¿Quién no está disponible?', 'Resume la semana'],
+  analista: ['¿Cómo nos han marcado los últimos 5 partidos?', '¿Cómo marcamos?', '¿Qué quintetos funcionan mejor?', 'Prepara un informe del próximo rival con lo que hay guardado'],
+  fisico: ['¿Quién va más cargado esta semana?', 'Prepárame la semana con menos carga para los más cargados', '¿Quién no está disponible?'],
   metodologia: ['¿Qué contenidos llevamos tiempo sin trabajar?', 'Propón una progresión para trabajar lo que menos se ha entrenado'],
   porteros: ['¿Cómo están los porteros?', 'Propón tres tareas para los porteros esta semana'],
   scouting: ['¿Qué puestos necesitan refuerzo?', 'Resume el estado del mercado'],
@@ -49,6 +49,9 @@ export function detectarIntencion(texto) {
 }
 
 export const TIPOS_ACCION = {
+  crear_sesiones: 'Crear sesiones planificadas',
+  crear_sesion: 'Crear una sesión planificada',
+  abrir: 'Abrir pantalla',
   crear_tarea: 'Crear tarea',
   crear_nota: 'Guardar nota',
   crear_decision: 'Registrar decisión',
@@ -97,6 +100,8 @@ export function construirPrompt({ perspectivas, pregunta, contexto, memoria = []
   L.push('  ACCION: {"tipo":"crear_nota","texto":"…"}')
   L.push('  ACCION: {"tipo":"crear_decision","texto":"…"}')
   L.push('  ACCION: {"tipo":"crear_observacion","jugador":"nombre","area":"Técnica|Táctica|Física|General","texto":"…"}')
+  L.push('  ACCION: {"tipo":"crear_sesion","fecha":"AAAA-MM-DD","titulo":"…","objetivo":"…","tareas":["nombre de tarea de la biblioteca", "…"]}')
+  L.push('  ACCION: {"tipo":"abrir","seccion":"juego|carga|sesiones|jornada|plantilla|rival-ficha|informes"}')
   L.push('  El usuario las confirmará una a una. Propón solo las que sean útiles.')
   if (memoria.length) L.push('', '## Memoria de trabajo (criterios y preferencias del usuario: respétalos)', ...memoria.map((m) => `- ${m.texto}`))
   if (decisiones.length) L.push('', '## Decisiones registradas', ...decisiones.map((d) => `- ${(d.creado || '').slice(0, 10)}: ${d.texto}`))

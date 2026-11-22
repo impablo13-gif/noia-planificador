@@ -9,7 +9,8 @@ export const DEFAULT_UI = {
   densidad: 'comoda', // comoda | compacta
   escala: 100, // % del tamaño del contenido
   esquinas: 'normal', // suave | normal | recta
-  menu: { ocultas: [], orden: [], favoritos: [] },
+  menu: { ocultas: [], orden: [], favoritos: [], fijadas: [] },
+  modoMenu: 'esencial', // esencial (adaptativo) | completo
   paneles: {}, // perspectiva -> [{ id, visible }]
 }
 

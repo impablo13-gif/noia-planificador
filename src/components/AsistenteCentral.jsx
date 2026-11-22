@@ -5,6 +5,9 @@ import {
 } from '../db.js'
 import { PERSPECTIVAS_IA, PETICIONES_RAPIDAS, detectarIntencion, parsearAcciones, construirPrompt, encontrarJugador, TIPOS_ACCION } from '../asistenteCentral.js'
 import { respuestaDirecta, contextoCentral, memoriaParaPrompt } from '../asistenteDatos.js'
+import { contextoAmplio, respuestaDatos, propuestaSemana } from '../asistenteConocimiento.js'
+import { getTareas, saveSesion, uid } from '../db.js'
+import { normalize } from '../searchIndex.js'
 import { getIaConfig, iaActiva, saleDelDispositivo, preguntar, describirMotor } from '../ia.js'
 import { ALL_SECTIONS } from '../navigation.js'
 import { toISODate } from '../dateUtils.js'
@@ -23,6 +26,9 @@ async function copiar(texto) {
 }
 
 function describirAccion(a) {
+  if (a.tipo === 'crear_sesiones') return `${a.dias.length} sesión(es): ${a.dias.map((d) => d.fecha).join(', ')}${a.gestionCargas ? ` · ${a.gestionCargas}` : ''}`
+  if (a.tipo === 'crear_sesion') return `${a.fecha || 'sin fecha'} · ${a.titulo || a.objetivo || 'Sesión'}${a.tareas?.length ? ` · ${a.tareas.length} tareas` : ''}`
+  if (a.tipo === 'abrir') return a.seccion
   if (a.tipo === 'crear_tarea') return `${a.titulo}${a.fecha ? ` · ${a.fecha}` : ''}${a.prioridad ? ` · prioridad ${a.prioridad}` : ''}`
   if (a.tipo === 'crear_observacion') return `${a.jugador}: ${a.texto}`
   return a.texto
@@ -56,13 +62,27 @@ export default function AsistenteCentral({ seccion, onClose, onNavigate }) {
 
   function promptActual(texto) {
     const { memoria: mem, decisiones } = memoriaParaPrompt()
-    return construirPrompt({ perspectivas, pregunta: texto, contexto: contextoCentral(perspectivas), memoria: mem, decisiones, seccion: seccionLabel, hoyISO: toISODate(new Date()) })
+    // Contexto de todo Nexo elegido según la pregunta + el de la perspectiva.
+    const contexto = [contextoAmplio(texto), contextoCentral(perspectivas)].filter(Boolean).join('\n').slice(0, 5000)
+    return construirPrompt({ perspectivas, pregunta: texto, contexto, memoria: mem, decisiones, seccion: seccionLabel, hoyISO: toISODate(new Date()) })
   }
 
   async function enviar(textoForzado) {
     const texto = (textoForzado ?? pregunta).trim()
     if (!texto) return
     setPregunta('')
+    const tn = normalize(texto)
+    if (/(preparame|prepara|planifica|organiza)( me)? la semana|semana con menos carga/.test(tn)) {
+      const p = propuestaSemana(texto)
+      const id = Date.now()
+      setHilo((h) => [...h, { id, pregunta: texto, respuesta: p.texto, directa: true, acciones: p.acciones.map((a, i) => ({ ...a, _id: `${id}-${i}`, estado: 'propuesta' })) }])
+      return
+    }
+    const datos = respuestaDatos(texto)
+    if (datos) {
+      setHilo((h) => [...h, { id: Date.now(), pregunta: texto, respuesta: `${datos}\n\n[Datos de Nexo]`, directa: true, acciones: [] }])
+      return
+    }
     const intencion = detectarIntencion(texto)
     if (intencion) {
       setHilo((h) => [...h, { id: Date.now(), pregunta: texto, respuesta: respuestaDirecta(intencion), directa: true, acciones: [] }])
@@ -96,7 +116,17 @@ export default function AsistenteCentral({ seccion, onClose, onNavigate }) {
   function ejecutar(itemId, accion) {
     let resultado = 'hecha'
     let detalle = ''
-    if (accion.tipo === 'crear_tarea') addPendiente({ titulo: accion.titulo || 'Tarea', fecha: /^\d{4}-\d{2}-\d{2}$/.test(accion.fecha || '') ? accion.fecha : '', prioridad: ['alta', 'media', 'baja'].includes(accion.prioridad) ? accion.prioridad : 'media', origen: 'ia' })
+    const bloquesDe = (ids) => ids.map((tid) => getTareas().find((t) => t.id === tid || normalize(t.nombre) === normalize(tid))).filter(Boolean).map((t) => ({ id: uid(), nombre: t.nombre, tareaId: t.id, minutos: t.duracion || '', contenido: t.contenido || '', momento: t.momento || 'Principal', objetivo: t.objetivo || '', espacio: t.espacio || '', equipos: '', pautas: t.pautas?.length ? t.pautas : String(t.descripcion || '').split('\n').filter(Boolean), observaciones: '' }))
+    if (accion.tipo === 'crear_sesiones') {
+      accion.dias.forEach((d) => saveSesion({ fecha: d.fecha, hora: d.hora || '', estado: 'planificada', faseCarga: d.fase, objetivo: accion.foco || '', titulo: `${d.faseLabel}${accion.foco ? ` · ${accion.foco}` : ''}`, contenidos: [], etiquetas: [], observaciones: '', valoracion: '', duracion: '', gestionCargas: accion.gestionCargas || '', bloques: bloquesDe(d.tareas) }))
+      detalle = 'Creadas en Tareas → Sesiones.'
+    } else if (accion.tipo === 'crear_sesion') {
+      saveSesion({ fecha: /^\d{4}-\d{2}-\d{2}$/.test(accion.fecha || '') ? accion.fecha : '', plantilla: !/^\d{4}-\d{2}-\d{2}$/.test(accion.fecha || ''), estado: 'planificada', titulo: accion.titulo || '', objetivo: accion.objetivo || '', contenidos: [], etiquetas: [], observaciones: '', valoracion: '', duracion: '', bloques: bloquesDe(accion.tareas || []) })
+      detalle = 'Creada en Tareas → Sesiones.'
+    } else if (accion.tipo === 'abrir') {
+      if (ALL_SECTIONS.some((s) => s.id === accion.seccion)) onNavigate?.(accion.seccion)
+      else { resultado = 'error'; detalle = 'No existe esa pantalla.' }
+    } else if (accion.tipo === 'crear_tarea') addPendiente({ titulo: accion.titulo || 'Tarea', fecha: /^\d{4}-\d{2}-\d{2}$/.test(accion.fecha || '') ? accion.fecha : '', prioridad: ['alta', 'media', 'baja'].includes(accion.prioridad) ? accion.prioridad : 'media', origen: 'ia' })
     else if (accion.tipo === 'crear_nota') saveNota({ texto: accion.texto, titulo: (accion.texto || '').slice(0, 80), tipo: 'nota' })
     else if (accion.tipo === 'crear_decision') saveNota({ texto: accion.texto, titulo: (accion.texto || '').slice(0, 80), tipo: 'decision' })
     else if (accion.tipo === 'crear_observacion') {

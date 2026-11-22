@@ -1,3 +1,4 @@
+import { EDICIONES, edicionActual, setEdicion } from '../ediciones.js'
 import { useState } from 'react'
 import { Settings, Building2, Users, ShieldAlert, Plus, Trash2, Palette, Bot, UsersRound } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
@@ -48,6 +49,7 @@ function EntrenosHabituales() {
 // Apariencia y menú de ESTE dispositivo.
 function AparienciaYMenu() {
   const [ui, setUi] = useState(getUiPrefs)
+  const [edicionSel, setEdicionSel] = useState(() => edicionActual().id)
   const set = (patch) => setUi(setUiPrefs(patch))
   const setMenu = (patch) => set({ menu: { ...ui.menu, ...patch } })
   const opciones = (campo, lista) => (
@@ -86,7 +88,22 @@ function AparienciaYMenu() {
           <input type="range" min={85} max={125} step={5} value={ui.escala} onChange={(e) => set({ escala: Number(e.target.value) })} aria-label="Tamaño del contenido" />
         </div>
       </div>
+      <h4 className="group-title">Edición (vista previa comercial)</h4>
+      <p className="section-hint" style={{ marginTop: 0 }}>Para cuando Nexo se comercialice. Cambiarla solo cambia lo que se ve; no se borra ningún dato.</p>
+      <div className="ediciones">
+        {EDICIONES.map((e) => (
+          <button key={e.id} type="button" className={`mode-option${edicionSel === e.id ? ' is-active' : ''}`} onClick={() => { setEdicion(e.id); setEdicionSel(e.id) }}>
+            <strong>{e.label}</strong>
+            <span>{e.texto}</span>
+          </button>
+        ))}
+      </div>
       <h4 className="group-title">Menú lateral</h4>
+      <div className="segmented" style={{ marginBottom: 8 }}>
+        <button type="button" className={ui.modoMenu !== 'completo' ? 'is-active' : ''} onClick={() => set({ modoMenu: 'esencial' })}>Esencial (se adapta a tu uso)</button>
+        <button type="button" className={ui.modoMenu === 'completo' ? 'is-active' : ''} onClick={() => set({ modoMenu: 'completo' })}>Completo</button>
+      </div>
+      <p className="section-hint" style={{ marginTop: 0 }}>Esencial muestra lo básico y lo que has abierto en el último mes; el resto queda en «Más». Nada se borra. Las favoritas (★) siempre se ven.</p>
       <p className="section-hint">Oculta lo que no uses (no se borra nada y lo recuperas aquí), cambia el orden o marca favoritos para tenerlos arriba del todo.</p>
       <div className="menu-editor">
         {NAV_GROUPS.map((g) => (
