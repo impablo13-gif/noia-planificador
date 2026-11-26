@@ -1,4 +1,5 @@
 import { getOrganizacion } from './db.js'
+import { espacioActivo, PRINCIPAL } from './espacios.js'
 
 // Cómo se llama «nuestro equipo» en marcadores y textos («Noia 3 - 2 Rival»).
 // Sale de la organización (siglas o nombre corto); si no hay, «Nosotros».
@@ -13,11 +14,12 @@ export function nombreNuestro() {
 // En tu versión se mantiene el criterio de siempre (el Juvenil); en la
 // comercial cuenta todo: cada equipo tiene su propio perfil.
 export function esNuestroEquipo(equipo) {
-  if (!import.meta.env.NEXO_PUBLICO) return /juvenil/i.test(equipo || '')
+  // Otros perfiles (otro equipo, una selección) cuentan todo lo suyo.
+  if (!import.meta.env.NEXO_PUBLICO && espacioActivo() === PRINCIPAL && (getOrganizacion().tipoEquipo || 'club') === 'club') return /juvenil/i.test(equipo || '')
   return true
 }
 
 export function equipoPorDefecto(equipos = []) {
   const org = getOrganizacion()
-  return equipos.find((eq) => eq === org.equipo) || (!import.meta.env.NEXO_PUBLICO && equipos.find((eq) => /juvenil/i.test(eq))) || equipos[0] || null
+  return equipos.find((eq) => eq === org.equipo) || (!import.meta.env.NEXO_PUBLICO && espacioActivo() === PRINCIPAL && equipos.find((eq) => /juvenil/i.test(eq))) || equipos[0] || null
 }

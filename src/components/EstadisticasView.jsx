@@ -10,7 +10,7 @@ import PageHeader from './PageHeader.jsx'
 import NpaMatchReviewModal from './NpaMatchReviewModal.jsx'
 
 const COMPETITION_ROW_CLASS = { Liga: 'match-row--liga', Amistoso: 'match-row--amistoso', Copa: 'match-row--copa' }
-const COMPETICIONES = ['Liga', 'Amistoso', 'Copa']
+const COMPETICIONES = ['Liga', 'Amistoso', 'Copa', 'Campeonato']
 
 export default function EstadisticasView() {
   const [refreshKey, setRefreshKey] = useState(0)

@@ -32,6 +32,46 @@ export function enlaceBusqueda(fed, competicion = '', temporada = '') {
   return `https://www.google.com/search?q=${encodeURIComponent(q)}`
 }
 
+export const TIPOS_EQUIPO = [
+  { id: 'club', label: 'Equipo de club', ayuda: 'Liga semanal y entrenos fijos.' },
+  { id: 'sel-provincial', label: 'Selección provincial / territorial', ayuda: 'Convocatorias y concentraciones; jugadores de varios clubes.' },
+  { id: 'sel-autonomica', label: 'Selección autonómica', ayuda: 'Campeonato de España de selecciones autonómicas y concentraciones.' },
+  { id: 'sel-nacional', label: 'Selección nacional', ayuda: 'Ventanas internacionales, torneos y concentraciones.' },
+]
+export const esSeleccion = (tipo) => String(tipo || '').startsWith('sel-')
+
+// Federación que suele organizar cada tipo de equipo.
+export function federacionPorDefecto(tipo, actual = '') {
+  if (tipo === 'sel-nacional') return 'rfef'
+  return actual
+}
+
+// Cómo aparece una selección en los calendarios: por su territorio
+// («Galicia», «Comunitat Valenciana»…) o «España» si es la nacional.
+export function aliasSeleccion(tipo, fed) {
+  if (!esSeleccion(tipo)) return []
+  if (tipo === 'sel-nacional') return ['España']
+  const t = (fed?.nombre || '').split(' · ')[0]
+  return t && !/rfef/i.test(t) ? [t] : []
+}
+
+// Concentraciones (rangos de fechas) → entrenamientos día a día.
+export function entrenosConcentraciones(concentraciones = []) {
+  const out = []
+  concentraciones.forEach((c, n) => {
+    if (!c.desde) return
+    const fin = c.hasta && c.hasta >= c.desde ? c.hasta : c.desde
+    const d = new Date(`${c.desde}T12:00:00`)
+    for (let i = 0; i < 31; i++) {
+      const iso = d.toISOString().slice(0, 10)
+      if (iso > fin) break
+      out.push({ id: `conc-${iso}-${n}`, date: iso, time: c.hora || '', label: `Concentración${c.lugar ? ` · ${c.lugar}` : ''}`, status: 'pendiente', sessionText: '', sessionFileId: null })
+      d.setDate(d.getDate() + 1)
+    }
+  })
+  return out
+}
+
 export const CATEGORIAS = [
   { id: 'senior', label: 'Sénior', duracion: 20, convocados: 14 },
   { id: 'juvenil', label: 'Juvenil', duracion: 20, convocados: 14 },
@@ -42,6 +82,13 @@ export const CATEGORIAS = [
   { id: 'prebenjamin', label: 'Prebenjamín', duracion: 20, convocados: 12 },
   { id: 'femenino', label: 'Femenino', duracion: 20, convocados: 14 },
   { id: 'veteranos', label: 'Veteranos', duracion: 20, convocados: 14 },
+  { id: 'sub15', label: 'Sub-15 (selección)', duracion: 20, convocados: 12, seleccion: true },
+  { id: 'sub16', label: 'Sub-16 (selección)', duracion: 20, convocados: 12, seleccion: true },
+  { id: 'sub17', label: 'Sub-17 (selección)', duracion: 20, convocados: 14, seleccion: true },
+  { id: 'sub19', label: 'Sub-19 (selección)', duracion: 20, convocados: 14, seleccion: true },
+  { id: 'sub21', label: 'Sub-21 (selección)', duracion: 20, convocados: 14, seleccion: true },
+  { id: 'absoluta', label: 'Absoluta (selección)', duracion: 20, convocados: 14, seleccion: true },
+  { id: 'femenina-sel', label: 'Femenina (selección)', duracion: 20, convocados: 14, seleccion: true },
 ]
 
 export function temporadaActual(hoy = new Date()) {
@@ -51,7 +98,7 @@ export function temporadaActual(hoy = new Date()) {
 }
 
 const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim()
-const VACIAS = new Set(['fs', 'f', 's', 'cd', 'club', 'futbol', 'sala', 'de', 'del', 'la', 'el', 'cf', 'ad', 'ud', 'sd', 'cdf', 'asociacion', 'deportiva', 'deportivo', 'sociedad', 'cultural', 'recreativo', 'escuela', 'escola'])
+const VACIAS = new Set(['fs', 'f', 's', 'cd', 'club', 'futbol', 'sala', 'de', 'del', 'la', 'el', 'cf', 'ad', 'ud', 'sd', 'cdf', 'asociacion', 'deportiva', 'deportivo', 'sociedad', 'cultural', 'recreativo', 'escuela', 'escola', 'seleccion', 'selecao', 'sub', 'absoluta', 'territorial', 'autonomica', 'provincial', 'masculina', 'femenina'])
 const clavesNombre = (s) => norm(s).split(' ').filter((w) => w.length > 2 && !VACIAS.has(w))
 
 // ¿Es este nombre de equipo el nuestro? (por palabras significativas)
@@ -151,15 +198,15 @@ export function leerCalendarioIcs(texto, opciones = {}) {
 }
 
 // Partidos leídos → rivales y partidos en el formato de Nexo.
-export function aDatosNexo(partidos, { equipo = '', competicion = 'Liga' } = {}) {
+export function aDatosNexo(partidos, { equipo = '', competicion = 'Liga', nombreCompeticion = '' } = {}) {
   const rivales = new Map()
   const slug = (s) => norm(s).replace(/ /g, '-').slice(0, 40) || `rival-${rivales.size + 1}`
   partidos.forEach((p) => { const id = slug(p.rival); if (!rivales.has(id)) rivales.set(id, { id, name: p.rival }) })
   const total = partidos.length
   const matches = partidos.filter((p) => p.fecha).sort((a, b) => (a.fecha < b.fecha ? -1 : 1)).map((p, i) => ({
     id: `cal-${p.fecha}-${slug(p.rival)}`, jornada: p.jornada || i + 1, date: p.fecha, time: p.hora || '', opponentId: slug(p.rival), isHome: p.isHome,
-    competition: competicion, vuelta: (p.jornada || i + 1) <= Math.ceil(total / 2) ? '1ª Vuelta' : '2ª Vuelta', equipo,
-    superficie: '', observaciones: '', resultText: '', reportText: '', reportFileIds: [], npaMatchId: null, status: 'pendiente',
+    competition: competicion, vuelta: competicion === 'Liga' ? ((p.jornada || i + 1) <= Math.ceil(total / 2) ? '1ª Vuelta' : '2ª Vuelta') : null, equipo,
+    superficie: '', observaciones: nombreCompeticion, resultText: '', reportText: '', reportFileIds: [], npaMatchId: null, status: 'pendiente',
   }))
   return { opponents: [...rivales.values()], matches }
 }
@@ -167,7 +214,11 @@ export function aDatosNexo(partidos, { equipo = '', competicion = 'Liga' } = {})
 // «7 Juan Pérez Ala» o «Juan Pérez, Pívot» → jugadores.
 const PUESTOS = { portero: 'Portero', cierre: 'Cierre', ala: 'Ala', pivot: 'Pívot', pivote: 'Pívot', 'ala-cierre': 'Ala-Cierre', 'ala-pivot': 'Ala-Pívot' }
 export function leerPlantilla(texto) {
-  return String(texto || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => {
+  return String(texto || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((linea) => {
+    let l = linea
+    let clubProcedencia = ''
+    const club = l.match(/\(([^)]+)\)\s*$/) || l.match(/\s[–|]\s*([^–|]+)$/) || l.match(/	([^	]+)$/)
+    if (club) { clubProcedencia = club[1].trim(); l = l.slice(0, club.index).trim() }
     const m = l.match(/^(\d{1,2})[.\-)\s]+(.*)$/)
     const dorsal = m ? Number(m[1]) : ''
     let resto = (m ? m[2] : l).replace(/[;,]/g, ' ').replace(/\s+/g, ' ').trim()
@@ -176,6 +227,31 @@ export function leerPlantilla(texto) {
     const ult = norm(palabras[palabras.length - 1]).replace(/ /g, '-')
     const pen = palabras.length > 2 ? norm(`${palabras[palabras.length - 2]}-${palabras[palabras.length - 1]}`) : ''
     if (PUESTOS[pen]) { posicion = PUESTOS[pen]; resto = palabras.slice(0, -2).join(' ') } else if (PUESTOS[ult]) { posicion = PUESTOS[ult]; resto = palabras.slice(0, -1).join(' ') }
-    return resto ? { nombre: resto, dorsal, posicion } : null
+    return resto ? { nombre: resto, dorsal, posicion, ...(clubProcedencia ? { clubProcedencia } : {}) } : null
   }).filter(Boolean)
+}
+
+// Fotos o escudos subidos de golpe → a quién corresponde cada uno, por el
+// nombre del archivo («7.jpg», «07 Nombre Apellido.png», «rival-uno.png»).
+// candidatos: [{ clave, nombre, dorsal? }]. Devuelve { [indiceArchivo]: clave }.
+export function asignarImagenes(nombresArchivo, candidatos) {
+  const out = {}
+  const usados = new Set()
+  nombresArchivo.forEach((archivo, i) => {
+    const base = norm(String(archivo).replace(/\.[a-z0-9]+$/i, '').replace(/[_-]+/g, ' '))
+    const palabras = new Set(base.split(' '))
+    const soloNumero = base.match(/^(\d{1,2})$/) || base.match(/^(\d{1,2}) /)
+    let mejor = null
+    let puntos = 0
+    candidatos.forEach((c) => {
+      if (usados.has(c.clave)) return
+      const k = clavesNombre(c.nombre)
+      const hits = k.filter((w) => palabras.has(w)).length
+      let p = k.length && hits >= Math.max(1, Math.ceil(k.length * 0.6)) ? hits / k.length + hits : 0
+      if (!p && soloNumero && c.dorsal !== '' && c.dorsal != null && Number(soloNumero[1]) === Number(c.dorsal)) p = 0.5
+      if (p > puntos) { puntos = p; mejor = c.clave }
+    })
+    if (mejor != null) { out[i] = mejor; usados.add(mejor) }
+  })
+  return out
 }

@@ -279,6 +279,7 @@ export default function MatchModal({ match, opponents, onClose, onSaved, onGoToR
               <option value="Liga">Liga</option>
               <option value="Amistoso">Amistoso</option>
               <option value="Copa">Copa</option>
+              <option value="Campeonato">Campeonato / torneo</option>
             </select>
           </div>
           {competition === 'Liga' && (

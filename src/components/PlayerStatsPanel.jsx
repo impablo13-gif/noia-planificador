@@ -4,7 +4,7 @@ import { getPartidosNpa, getMatches } from '../db.js'
 import { computePlayerStats, filterByCompetition } from '../statsEngine.js'
 import { formatDateShort, parseISODate } from '../dateUtils.js'
 
-const COMPETICIONES = ['Liga', 'Amistoso', 'Copa']
+const COMPETICIONES = ['Liga', 'Amistoso', 'Copa', 'Campeonato']
 
 const TILES = [
   { key: 'shotsOn', label: 'Tiros a puerta' },

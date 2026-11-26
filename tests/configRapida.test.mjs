@@ -43,3 +43,28 @@ test('a formato Nexo y plantilla rápida', () => {
   assert.equal(temporadaActual(new Date(2026, 10, 22)), '2026-27')
   assert.match(enlaceBusqueda(FEDERACIONES.find((f) => f.id === 'fgf'), 'Liga Galega'), /google\.com\/search\?q=Galicia/)
 })
+
+test('selecciones: alias, concentraciones y club de origen en la plantilla', async () => {
+  const { aliasSeleccion, entrenosConcentraciones, esSeleccion, federacionPorDefecto, FEDERACIONES: F } = await import('../src/configRapida.js')
+  assert.equal(esSeleccion('sel-autonomica'), true)
+  assert.equal(federacionPorDefecto('sel-nacional', 'fgf'), 'rfef')
+  assert.deepEqual(aliasSeleccion('sel-autonomica', F.find((f) => f.id === 'fgf')), ['Galicia'])
+  assert.deepEqual(aliasSeleccion('sel-nacional'), ['España'])
+  const e = entrenosConcentraciones([{ desde: '2027-01-02', hasta: '2027-01-04', hora: '10:00', lugar: 'Sede' }])
+  assert.deepEqual(e.map((x) => x.date), ['2027-01-02', '2027-01-03', '2027-01-04'])
+  assert.equal(e[0].label, 'Concentración · Sede')
+  assert.deepEqual(leerPlantilla('7 Ana López Ala (Club Uno FS)'), [{ nombre: 'Ana López', dorsal: 7, posicion: 'Ala', clubProcedencia: 'Club Uno FS' }])
+  const p = leerCalendarioTexto('Viernes 8 de enero\nGalicia - Asturias 10:00\nMadrid - Cataluña', { club: 'Selección Gallega Sub-19', alias: ['Galicia'], temporada: '2026-27' })
+  assert.deepEqual(p, [{ fecha: '2027-01-08', jornada: null, hora: '10:00', rival: 'Asturias', isHome: true }])
+  const d = aDatosNexo(p, { competicion: 'Campeonato', nombreCompeticion: 'Cto. de España' })
+  assert.equal(d.matches[0].vuelta, null)
+  assert.equal(d.matches[0].competition, 'Campeonato')
+})
+
+test('fotos y escudos en bloque: por nombre de archivo o dorsal', async () => {
+  const { asignarImagenes } = await import('../src/configRapida.js')
+  const jugadores = [{ clave: 'a', nombre: 'Prueba Uno', dorsal: 1 }, { clave: 'b', nombre: 'Prueba Dos', dorsal: 7 }, { clave: 'c', nombre: 'Otra Persona', dorsal: 10 }]
+  assert.deepEqual(asignarImagenes(['7.jpg', 'otra_persona.png', 'prueba-uno.JPG', 'desconocido.png'], jugadores), { 0: 'b', 1: 'c', 2: 'a' })
+  const rivales = [{ clave: 'r1', nombre: 'Rival Uno FS' }, { clave: 'r2', nombre: 'Rival Dos' }]
+  assert.deepEqual(asignarImagenes(['escudo rival dos.png', 'RIVAL_UNO.png'], rivales), { 0: 'r2', 1: 'r1' })
+})

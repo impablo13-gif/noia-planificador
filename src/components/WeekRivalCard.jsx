@@ -12,14 +12,14 @@ export default function WeekRivalCard({ matches, opponents, onGoToRival, onChang
   const [showAttach, setShowAttach] = useState(false)
   const todayISO = toISODate(new Date())
   const upcoming = matches
-    .filter((m) => m.competition === 'Liga' && m.date >= todayISO)
+    .filter((m) => m.competition !== 'Amistoso' && m.date >= todayISO)
     .sort((a, b) => a.date.localeCompare(b.date))[0]
 
   if (!upcoming) {
     return (
       <div className="rival-card">
         <div className="rival-card__label">Rival de la semana</div>
-        <div className="rival-card__name">Sin próximos partidos de liga</div>
+        <div className="rival-card__name">Sin próximos partidos oficiales</div>
       </div>
     )
   }

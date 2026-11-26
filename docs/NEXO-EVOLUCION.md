@@ -569,3 +569,18 @@ partidos antiguos para tenerlas).
   (dorsal, nombre y puesto). Crea rivales, partidos, jugadores y la regla de
   entrenos. Nexo no lee la web de la federación por sí mismo (el navegador
   no lo permite sin servidor): el entrenador abre, copia y pega.
+- **Selecciones** (26/11/2026): el equipo nuevo puede ser de club o una
+  selección provincial/territorial, autonómica o nacional. Para selecciones:
+  categorías Sub-15…Absoluta, la nacional apunta a la RFEF (+ UEFA/FIFA), el
+  calendario se busca también por el territorio («Galicia», «España»), los
+  partidos se guardan como «Campeonato» (sin vueltas; nueva opción en el
+  partido y en Estadísticas), concentraciones por rangos de fechas → un
+  entreno por día, entrenos semanales opcionales y convocatoria con el club
+  de origen entre paréntesis. En la versión personal los filtros «solo
+  Juvenil» se aplican únicamente al perfil principal de club.
+- **Escudos y fotos** en el cuestionario: escudo propio, escudo de cada rival
+  (uno a uno o varios a la vez, asignados por el nombre del archivo) y fotos
+  de la plantilla (por dorsal «7.jpg» o nombre «nombre-apellido.jpg»). Se
+  reducen antes de guardarlas (escudos PNG 256 px, fotos JPEG 400 px) para
+  que se sincronicen con la cuenta. Fuera del cuestionario siguen las fichas
+  de rival y jugador y el escudo de la cabecera.
