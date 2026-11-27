@@ -1,6 +1,7 @@
 import {
   CalendarDays, Settings2, UploadCloud, MonitorPlay, Activity, CalendarCog, Medal, ShieldPlus, TrendingUp, CalendarSync, Package, BookHeart, Clapperboard, MessagesSquare, ArrowUpRight, ScanSearch, GitCompareArrows, Network, BookOpenCheck, Scale, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
   FolderKanban, Dumbbell, UserSearch, Gauge, Wrench, Settings, Wand2, Presentation, Timer, Bot, Trophy, NotebookPen, PieChart, ArrowLeftRight, FileBarChart, FolderOpen, Hand, Tablet, Inbox, Zap,
+  Lightbulb, ClipboardList, Share2, MessageCircle, CalendarCheck2, Sun, Clock,
 } from 'lucide-react'
 
 // Menú lateral corto, agrupado por áreas. Las funciones de apoyo no ocupan
@@ -54,6 +55,8 @@ export const NAV_GROUPS = [
 export const SUBSECCIONES = {
   minexo: [
     { id: 'minexo', label: 'Mi Nexo', icon: Inbox },
+    { id: 'lunes', label: 'Rutina del lunes', icon: CalendarCheck2 },
+    { id: 'solo-hoy', label: 'Solo lo de hoy', icon: Sun },
     { id: 'proyectos', label: 'Proyectos', icon: FolderKanban },
     { id: 'hoy', label: 'Estado del equipo', icon: Gauge },
     { id: 'jornada', label: 'Jornada de partido', icon: Trophy },
@@ -63,6 +66,7 @@ export const SUBSECCIONES = {
 
     { id: 'diario', label: 'Diario', icon: BookHeart },
     { id: 'revision', label: 'Revisión semanal', icon: CalendarSync },
+    { id: 'tiempo', label: 'Dónde se va tu tiempo', icon: Clock },
   ],
   analisis: [
     { id: 'analisis', label: 'Vídeo', icon: Video },
@@ -74,6 +78,7 @@ export const SUBSECCIONES = {
     { id: 'rivales', label: 'Rivales', icon: ShieldHalf },
     { id: 'rival-ficha', label: 'Ficha automática', icon: ScanSearch },
     { id: 'tendencias', label: 'Tendencias de la liga', icon: TrendingUp },
+    { id: 'actas', label: 'Actas de la liga', icon: ClipboardList },
   ],
   bienestar: [
     { id: 'bienestar', label: 'Bienestar y carga', icon: HeartPulse },
@@ -96,6 +101,7 @@ export const SUBSECCIONES = {
     { id: 'cesiones', label: '¿Ceder o subir?', icon: ArrowUpRight },
     { id: 'reparto', label: 'Reparto de minutos', icon: PieChart },
     { id: 'competencias', label: 'Competencias', icon: Medal },
+    { id: 'portal', label: 'Portal del jugador', icon: Share2 },
     { id: 'movimientos', label: 'Movimientos entre equipos', icon: ArrowLeftRight },
     { id: 'porteros', label: 'Porteros', icon: Hand },
   ],
@@ -105,6 +111,7 @@ export const SUBSECCIONES = {
     { id: 'contenidos', label: 'Control de contenidos', icon: PieChart },
     { id: 'plan-real', label: 'Plan vs hecho', icon: GitCompareArrows },
     { id: 'microciclo', label: 'Microciclo tipo', icon: CalendarCog },
+    { id: 'problema', label: 'Del problema a la sesión', icon: Lightbulb },
   ],
   herramientas: [
     { id: 'herramientas', label: 'Todas', icon: Wrench },
@@ -114,6 +121,7 @@ export const SUBSECCIONES = {
     { id: 'documentos', label: 'Documentos', icon: FolderOpen },
     { id: 'importar-docs', label: 'Importar documentación', icon: UploadCloud },
     { id: 'mensajes', label: 'Mensajes al grupo', icon: MessagesSquare },
+    { id: 'textos', label: 'Textos listos', icon: MessageCircle },
     { id: 'material', label: 'Material y gastos', icon: Package },
     { id: 'asistente', label: 'Asistente general', icon: Sparkles },
   ],

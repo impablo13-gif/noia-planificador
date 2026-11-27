@@ -256,7 +256,15 @@ function download(name, blob) {
 const slug = (s) => (s || 'accion').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase()
 
 export default function PizarraView() {
-  const [accion, setAccion] = useState(nuevaAccion)
+  const [accion, setAccion] = useState(() => {
+    // «Del problema a la sesión» puede pedir abrir un sistema concreto.
+    try {
+      const id = JSON.parse(localStorage.getItem('nexo:pizarraAbrir') || 'null')
+      localStorage.removeItem('nexo:pizarraAbrir')
+      if (id) return accionDesdePlantilla(id) || nuevaAccion()
+    } catch { /* nada */ }
+    return nuevaAccion()
+  })
   const [t, setT] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)

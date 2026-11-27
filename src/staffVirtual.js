@@ -141,7 +141,10 @@ export function proponerSesion({ tareas = [], sesiones = [], fecha, faseCarga = 
   const focoN = norm(foco)
   const cabe = (t) => !t.jugadores || t.jugadores <= disponibles + 2
   const sinPorteros = (t) => porteros > 0 || !/porter/i.test(`${t.nombre} ${t.descripcion}`)
-  const puntua = (t) => (usadas.has(t.id) ? -3 : 0) + (olvidados.includes(t.contenido) ? 2 : 0) + (focoN && norm(`${t.nombre} ${t.objetivo} ${t.descripcion}`).split(/\W+/).some((w) => w.length > 3 && focoN.includes(w)) ? 4 : 0) + (t.fotoFileId ? 0.5 : 0)
+  // Tareas de sesiones que valoraste «Muy bien» o «Bien»: se proponen antes.
+  const funcionaron = {}
+  sesiones.filter((s) => s.valoracion === 'Muy bien' || s.valoracion === 'Bien').forEach((s) => (s.bloques || []).forEach((b) => { if (b.tareaId) funcionaron[b.tareaId] = Math.max(funcionaron[b.tareaId] || 0, s.valoracion === 'Muy bien' ? 1.5 : 0.75) }))
+  const puntua = (t) => (funcionaron[t.id] || 0) + (usadas.has(t.id) ? -3 : 0) + (olvidados.includes(t.contenido) ? 2 : 0) + (focoN && norm(`${t.nombre} ${t.objetivo} ${t.descripcion}`).split(/\W+/).some((w) => w.length > 3 && focoN.includes(w)) ? 4 : 0) + (t.fotoFileId ? 0.5 : 0)
   const elegir = (filtro, n) => tareas.filter((t) => filtro(t) && cabe(t) && sinPorteros(t)).map((t) => ({ t, p: puntua(t) + Math.random() * 0.4 })).sort((a, b) => b.p - a.p).slice(0, n).map((x) => x.t)
   const calent = elegir((t) => t.momento === 'Calentamiento', faseCarga === 'recuperacion' ? 1 : 2)
   const principal = elegir((t) => t.momento === 'Principal' && (faseCarga !== 'recuperacion' || ['TEC', 'FIS', 'ABP'].includes(t.contenido)), FASE_PRINCIPAL[faseCarga] || 3)

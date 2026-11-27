@@ -50,6 +50,7 @@ export const DESTINOS_CAPTURA = [
   { id: 'jugador', label: 'Seguimiento de un jugador' },
   { id: 'diario', label: 'Diario' },
   { id: 'tarea', label: 'Tarea pendiente' },
+  { id: 'calendario', label: 'Cambio de entreno' },
 ]
 
 export function clasificarCaptura(texto, players = []) {

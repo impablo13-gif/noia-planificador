@@ -612,3 +612,22 @@ partidos antiguos para tenerlas).
   editables (equipo, rival, porteros) y color propio por ficha. Fondo de pista
   a elegir: parquet claro, miel, oscuro o azul; en fondos oscuros líneas y
   flechas pasan a claras. Todo igual en el vídeo MP4.
+
+## 16. Las 18 ayudas del entrenador (27/11/2026)
+
+Todo opcional (pestañas secundarias, nada se activa solo):
+- Pizarra: menú «Sistemas y ABP» (3-1, 4-0, 2-2, 5x4, defensa individual,
+  zona 1-2-1, presiones 1-1-2 y 1-2-1, **SE** y **SBC** a favor y en contra),
+  ayudas visuales (pases abiertos/cerrados, sombras, bloque y huecos; apagadas
+  por defecto), modo Vestuario (pantalla completa + lápiz) y «Jugada real
+  (Atalaya)» desde el tracking de Atalaya V2 (src/pizarraSistemas.js).
+- Banquillo: marcador mínimo con faltas y sugerencias (6.ª falta, tiempo
+  muerto, 5x4) ocultables (src/partidoEnVivo.js).
+- Tareas → Del problema a la sesión; Rivales → Actas de la liga; Plantilla →
+  Portal del jugador (ficha HTML + respuestas por WhatsApp pegadas);
+  Competencias con clips como prueba y evolución por trimestre;
+  Herramientas → Textos listos; Mi Nexo → Rutina del lunes, Solo lo de hoy y
+  Dónde se va tu tiempo; Captura rápida entiende cambios de entreno por voz;
+  las tareas de sesiones valoradas «Muy bien/Bien» se proponen antes.
+- Ya existían y se aprovechan: resumen «Hoy» de cada mañana y ficha
+  automática del rival.

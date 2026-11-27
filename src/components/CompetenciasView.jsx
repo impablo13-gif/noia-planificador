@@ -6,6 +6,7 @@ import { getPlayers, getPartidosNpa, getOrganizacion, updatePlayer, updateOrgani
 import { COMPETENCIAS, puestoCompetencias, mediaEvaluacion, listosParaSubir, quintetos } from '../futsalPro.js'
 import { repartoTemporada } from '../utilidades.js'
 import { toISODate } from '../dateUtils.js'
+import { evolucionTrimestral } from '../ayudasEntrenador.js'
 
 // Competencias del puesto: rúbrica sencilla 1-5 cuando quieras (no hay
 // calendario obligatorio), evolución y perfil ideal. Y la lista de jugadores
@@ -22,6 +23,7 @@ export default function CompetenciasView() {
   const evs = p?.competencias || []
   const ultima = evs[evs.length - 1]
   const [notas, setNotas] = useState({})
+  const [clip, setClip] = useState({ competencia: '', enlace: '', nota: '' })
   const ideal = org.perfilIdeal?.[puesto] || {}
   const partidos = useMemo(() => getPartidosNpa(), [])
   const listos = useMemo(() => listosParaSubir({ players, reparto: repartoTemporada({ players, partidos }).filas, quintetosRes: quintetos(partidos), evaluaciones: Object.fromEntries(players.map((x) => [x.id, x.competencias || []])), hoy }), [players, partidos, hoy])
@@ -33,6 +35,14 @@ export default function CompetenciasView() {
     setVer((v) => v + 1)
   }
   const valores = comps.map((c) => notas[c] ?? ultima?.notas?.[c] ?? 0)
+  const evidencias = p?.evidencias || []
+  const trimestres = evolucionTrimestral(evs)
+  function anadirClip() {
+    if (!clip.enlace.trim() && !clip.nota.trim()) return
+    updatePlayer(p.id, { evidencias: [{ id: Date.now().toString(36), fecha: hoy, competencia: clip.competencia || comps[0], enlace: clip.enlace.trim(), nota: clip.nota.trim() }, ...evidencias] })
+    setClip({ competencia: clip.competencia, enlace: '', nota: '' })
+    setVer((v) => v + 1)
+  }
 
   return (
     <div>
@@ -69,6 +79,32 @@ export default function CompetenciasView() {
           )}
         </section>
       </div>
+      {p && (
+        <div className="grid cols-2">
+          <section className="card">
+            <h3 className="card-title">Clips como prueba (opcional)</h3>
+            <p className="muted" style={{ fontSize: 12.5, marginTop: 0 }}>Enlaza 2-3 clips (o una nota con partido y minuto) a cada competencia: sirven en la reunión con el jugador o la familia y salen en su ficha del Portal.</p>
+            <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+              <select value={clip.competencia || comps[0]} onChange={(e) => setClip({ ...clip, competencia: e.target.value })} style={{ width: 'auto' }} aria-label="Competencia">{comps.map((c) => <option key={c}>{c}</option>)}</select>
+              <input type="text" value={clip.enlace} onChange={(e) => setClip({ ...clip, enlace: e.target.value })} placeholder="Enlace al clip (opcional)" style={{ flex: 1, minWidth: 160 }} aria-label="Enlace del clip" />
+              <input type="text" value={clip.nota} onChange={(e) => setClip({ ...clip, nota: e.target.value })} placeholder="Ej. J5 min 12: repliegue" style={{ flex: 1, minWidth: 140 }} aria-label="Nota del clip" />
+              <button type="button" className="btn btn-secondary btn-sm" onClick={anadirClip}>Añadir</button>
+            </div>
+            {comps.filter((c) => evidencias.some((e) => e.competencia === c)).map((c) => (
+              <div key={c} style={{ marginTop: 8 }}><strong style={{ fontSize: 13 }}>{c}</strong>
+                <ul className="plain-list">{evidencias.filter((e) => e.competencia === c).map((e) => <li key={e.id}>{e.fecha} · {e.nota}{e.enlace && /^https?:/i.test(e.enlace) ? <> · <a href={e.enlace} target="_blank" rel="noreferrer">ver clip</a></> : e.enlace ? ` · ${e.enlace}` : ''} <button type="button" className="link-btn" onClick={() => { updatePlayer(p.id, { evidencias: evidencias.filter((x) => x.id !== e.id) }); setVer((v) => v + 1) }}>quitar</button></li>)}</ul>
+              </div>
+            ))}
+          </section>
+          <section className="card">
+            <h3 className="card-title">Evolución por trimestre</h3>
+            {trimestres.length ? (
+              <table className="eval-table ib-tabla"><thead><tr><th>Competencia</th>{trimestres.map((t) => <th key={t.trimestre}>{t.trimestre.slice(-2)}</th>)}</tr></thead>
+                <tbody>{comps.map((c) => <tr key={c}><td>{c}</td>{trimestres.map((t) => <td key={t.trimestre} className="num">{t.notas[c] ?? '—'}</td>)}</tr>)}</tbody></table>
+            ) : <p className="muted" style={{ fontSize: 13 }}>Con la primera evaluación aparece aquí la media de cada trimestre (julio-septiembre, octubre-diciembre…).</p>}
+          </section>
+        </div>
+      )}
       <section className="card">
         <div className="row spread"><h3 className="card-title" style={{ margin: 0 }}>Cerca de dar el salto</h3><button type="button" className="btn btn-ghost btn-sm" onClick={() => window.print()}><Printer size={13} /> Informe para el coordinador</button></div>
         <p className="muted" style={{ fontSize: 12.5 }}>Orientativo: combina % de minutos, última evaluación de competencias y +/− en pista. La decisión es tuya y del club.</p>

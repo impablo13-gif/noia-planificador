@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Zap, Camera, X, Check } from 'lucide-react'
 import { DictadoBoton } from './IaComponents.jsx'
-import { getPlayers, saveFile, addPendiente, saveEntradaDiario, getSesiones, saveSesion, getMatches, updateMatch, addPlayerObservacion, getOrganizacion } from '../db.js'
+import { getPlayers, saveFile, addPendiente, saveEntradaDiario, getSesiones, saveSesion, getMatches, updateMatch, addPlayerObservacion, getOrganizacion, saveTrainingOverride } from '../db.js'
+import { interpretarDictado } from '../ayudasEntrenador.js'
 import { clasificarCaptura, DESTINOS_CAPTURA } from '../utilidades.js'
 import { temasDiario } from '../staffVirtual.js'
 import { toISODate } from '../dateUtils.js'
@@ -15,14 +16,25 @@ export function CapturaRapidaModal({ onCerrar }) {
   const [foto, setFoto] = useState(null)
   const [manual, setManual] = useState(null)
   const [hecho, setHecho] = useState('')
-  const auto = clasificarCaptura(texto, players)
+  const auto = interpretarDictado(texto, (t) => clasificarCaptura(t, players), hoy)
   const destino = manual?.destino || auto.destino
+  const fechaCal = manual?.fecha ?? auto.fecha ?? ''
+  const horaCal = manual?.hora ?? auto.hora ?? ''
+  const cancelarCal = manual?.cancelar ?? auto.cancelar ?? false
   const playerId = manual?.playerId !== undefined ? manual.playerId : auto.playerId
 
   async function guardar() {
     const fotoId = foto ? await saveFile(foto) : null
     const nota = `${texto.trim()}${fotoId ? ' [foto adjunta]' : ''}`
     const jugador = players.find((p) => p.id === playerId)
+    if (destino === 'calendario') {
+      if (!fechaCal) return
+      saveTrainingOverride(fechaCal, cancelarCal ? { cancelled: true } : { cancelled: false, ...(horaCal ? { time: horaCal } : {}) })
+      setHecho(cancelarCal ? `Entreno del ${fechaCal} marcado como suspendido en el calendario.` : `Entreno del ${fechaCal}${horaCal ? ` a las ${horaCal}` : ''} guardado en el calendario.`)
+      setTexto('')
+      setManual(null)
+      return
+    }
     if (destino === 'salud' || destino === 'jugador') {
       if (jugador) addPlayerObservacion(jugador.id, { texto: nota, area: destino === 'salud' ? 'Salud' : 'General', visibilidad: destino === 'salud' ? 'sanitaria' : 'cuerpo_tecnico', fotoFileId: fotoId })
       else addPendiente({ titulo: nota, etiquetas: [destino === 'salud' ? 'salud' : 'jugador'] })
@@ -52,11 +64,18 @@ export function CapturaRapidaModal({ onCerrar }) {
       <section className="captura" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Captura rápida">
         <div className="row spread"><strong><Zap size={15} /> Captura rápida</strong><button type="button" className="btn btn-ghost btn-sm btn-icon" onClick={onCerrar} aria-label="Cerrar"><X size={14} /></button></div>
         <div className="diario-dictado">
-          <textarea rows={3} autoFocus value={texto} onChange={(e) => { setTexto(e.target.value); setHecho('') }} placeholder="Ej. «Hugo se ha resentido del aductor» · «Tengo que pedir balones» · «Descanso: cerrar el pívot»" aria-label="Qué quieres apuntar" />
+          <textarea rows={3} autoFocus value={texto} onChange={(e) => { setTexto(e.target.value); setHecho('') }} placeholder="Ej. «Hugo se ha resentido del aductor» · «Tengo que pedir balones» · «Mañana entreno a las 20:00»" aria-label="Qué quieres apuntar" />
           <DictadoBoton onTexto={(t) => { setTexto((x) => `${x ? `${x} ` : ''}${t}`); setHecho('') }} />
         </div>
         <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
           <select value={destino} onChange={(e) => setManual({ ...(manual || {}), destino: e.target.value })} style={{ width: 'auto' }} aria-label="Destino">{DESTINOS_CAPTURA.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}</select>
+          {destino === 'calendario' && (
+            <>
+              <input type="date" value={fechaCal} onChange={(e) => setManual({ ...(manual || {}), destino, fecha: e.target.value })} aria-label="Fecha del entreno" style={{ width: 'auto' }} />
+              <input type="time" value={horaCal} onChange={(e) => setManual({ ...(manual || {}), destino, hora: e.target.value })} aria-label="Hora" style={{ width: 'auto' }} disabled={cancelarCal} />
+              <label className="row" style={{ gap: 4, fontSize: 12.5 }}><input type="checkbox" checked={cancelarCal} onChange={(e) => setManual({ ...(manual || {}), destino, cancelar: e.target.checked })} /> Suspendido</label>
+            </>
+          )}
           {(destino === 'salud' || destino === 'jugador') && (
             <select value={playerId || ''} onChange={(e) => setManual({ ...(manual || {}), playerId: e.target.value || null })} style={{ width: 'auto' }} aria-label="Jugador"><option value="">¿Qué jugador?</option>{players.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}</select>
           )}

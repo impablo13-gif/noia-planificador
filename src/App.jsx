@@ -38,6 +38,8 @@ import { BRAND } from './brand.js'
 import { NAV_GROUPS, ALL_SECTIONS, SUBSECCIONES, PADRE } from './navigation.js'
 import { getUiPrefs, setUiPrefs, aplicarUi, aplicarMenu } from './uiPrefs.js'
 import { menuEsencial, pestanasEsenciales, registrarUso, leerUso } from './menuAdaptativo.js'
+import { acumularTiempo } from './ayudasEntrenador.js'
+import { ProblemaSesionView, ActasLigaView, PortalJugadorView, TextosListosView, RutinaLunesView, SoloHoyView, TiempoView } from './components/AyudasEntrenador.jsx'
 import { edicionActual, disponible, edicionMinima, filtrarNavegacion, filtrarSubsecciones } from './ediciones.js'
 import JornadaView from './components/JornadaView.jsx'
 import SesionesView from './components/SesionesView.jsx'
@@ -151,6 +153,18 @@ export default function App() {
   useEffect(() => { copiaAutomaticaSiToca(); programarAvisosApp().catch(() => {}) }, [])
   // Uso de cada pantalla (solo en este dispositivo) para el menú esencial.
   useEffect(() => { registrarUso(tab) }, [tab])
+  // Tiempo en cada sección (solo en este dispositivo; para «Dónde se va tu tiempo»).
+  useEffect(() => {
+    const inicio = Date.now()
+    return () => {
+      const seg = Math.min(1800, (Date.now() - inicio) / 1000)
+      if (seg < 3 || document.hidden) return
+      try {
+        const hoyT = new Date().toISOString().slice(0, 10)
+        localStorage.setItem('nexo:tiempoUso', JSON.stringify(acumularTiempo(JSON.parse(localStorage.getItem('nexo:tiempoUso') || '{}'), hoyT, tab, seg)))
+      } catch { /* sin almacenamiento */ }
+    }
+  }, [tab])
   const [verMasMenu, setVerMasMenu] = useState(false)
   const [edicion, setEdicionState] = useState(edicionActual)
   useEffect(() => {
@@ -268,7 +282,7 @@ export default function App() {
   const subtitle = [org.clubCorto || org.clubNombre, org.equipoCorto || org.equipo, org.temporada].filter(Boolean).join(' · ')
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${tab === 'solo-hoy' ? ' app-shell--solo-hoy' : ''}`}>
       <aside className="app-sidebar">
         <div className="app-sidebar__brand">
           <ClubCrest fallback={org.clubCorto} />
@@ -453,6 +467,13 @@ export default function App() {
           {tab === 'asistente' && <AssistantView />}
           {tab === 'herramientas' && <HerramientasView org={org} onNavigate={setTab} onOrgChange={setOrg} />}
           {tab === 'pizarra' && <PizarraView />}
+          {tab === 'problema' && <ProblemaSesionView />}
+          {tab === 'actas' && <ActasLigaView />}
+          {tab === 'portal' && <PortalJugadorView />}
+          {tab === 'textos' && <TextosListosView />}
+          {tab === 'lunes' && <RutinaLunesView />}
+          {tab === 'solo-hoy' && <SoloHoyView />}
+          {tab === 'tiempo' && <TiempoView />}
           {tab === 'cronometro' && <CronometroView />}
           {tab === 'documentos' && <DocumentosView onNavigate={setTab} />}
           {tab === 'importar-docs' && <ImportarDocumentacionView onNavigate={setTab} />}
