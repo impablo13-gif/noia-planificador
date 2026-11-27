@@ -192,15 +192,15 @@ export function orientacionPieza(accion, p, pos) {
 }
 
 // Silueta de la ficha vista desde arriba, mirando a +x (luego se gira con la
-// orientación): pecho redondo delante, espalda más estrecha detrás y dos
-// brazos largos a los lados, a la altura del centro. Rutas SVG para que la
+// orientación): cuerpo redondo y dos brazos largos a los lados, a la altura
+// del centro. Rutas SVG para que la
 // pizarra (SVG) y el vídeo (canvas, Path2D) dibujen lo mismo.
 export function siluetaFicha(R) {
   const f = (n) => Math.round(n * 1000) / 1000
-  const cuerpo = `M 0 ${f(-R)} A ${f(R)} ${f(R)} 0 0 1 0 ${f(R)} C ${f(-R * 0.6)} ${f(R * 0.95)} ${f(-R * 1.25)} ${f(R * 0.42)} ${f(-R * 1.25)} 0 C ${f(-R * 1.25)} ${f(-R * 0.42)} ${f(-R * 0.6)} ${f(-R * 0.95)} 0 ${f(-R)} Z`
+  const cuerpo = `M ${f(R)} 0 A ${f(R)} ${f(R)} 0 1 0 ${f(-R)} 0 A ${f(R)} ${f(R)} 0 1 0 ${f(R)} 0 Z`
   const brazo = (lado) => {
     const cx = R * 0.08
-    const cy = lado * R * 1.02
+    const cy = lado * R * 1.18
     const rx = R * 0.78
     const ry = R * 0.36
     return `M ${f(cx - rx)} ${f(cy)} A ${f(rx)} ${f(ry)} 0 1 0 ${f(cx + rx)} ${f(cy)} A ${f(rx)} ${f(ry)} 0 1 0 ${f(cx - rx)} ${f(cy)} Z`

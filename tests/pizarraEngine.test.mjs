@@ -73,7 +73,7 @@ test('vídeo: MP4 si el navegador lo graba, si no WebM', async () => {
 test('silueta de la ficha: cuerpo y dos brazos simétricos', async () => {
   const { siluetaFicha } = await import('../src/pizarraEngine.js')
   const s = siluetaFicha(1)
-  assert.match(s.cuerpo, /^M 0 -1 A 1 1 0 0 1 0 1 C .* Z$/)
+  assert.equal(s.cuerpo, 'M 1 0 A 1 1 0 1 0 -1 0 A 1 1 0 1 0 1 0 Z')
   assert.equal(s.brazos.length, 2)
-  assert.equal(s.brazos[0].replace(/-1.02/g, 'Y'), s.brazos[1].replace(/1.02/g, 'Y'))
+  assert.equal(s.brazos[0].replace(/-1.18/g, 'Y'), s.brazos[1].replace(/1.18/g, 'Y'))
 })
