@@ -51,3 +51,21 @@ test('el balón solo se eleva (z) en desplazamientos largos', () => {
   b.fases.push({ id: 'f2', nombre: '2', duracion: 1, posiciones: { ball: { x: 20, y: 10 } }, flechas: [], notas: [] })
   assert.equal(posicionesEnTiempo(b, 0.5).ball.z, 0)
 })
+
+test('orientación corporal: al balón, al ataque con balón propio, o fijada a mano', async () => {
+  const { orientacionPieza, nuevaAccion } = await import('../src/pizarraEngine.js')
+  const a = nuevaAccion()
+  const pos = { a1: { x: 10, y: 10 }, b1: { x: 30, y: 10 }, ball: { x: 20, y: 10 } }
+  const pz = (id) => a.piezas.find((p) => p.id === id)
+  assert.equal(orientacionPieza(a, pz('a1'), pos), 0)
+  assert.ok(Math.abs(orientacionPieza(a, pz('b1'), pos) - Math.PI) < 1e-9)
+  assert.ok(Math.abs(orientacionPieza(a, pz('b1'), { ...pos, ball: { x: 30.5, y: 10 } }) - Math.PI) < 1e-9)
+  assert.ok(Math.abs(orientacionPieza(a, { ...pz('a1'), orientacion: 90 }, pos) - Math.PI / 2) < 1e-9)
+})
+
+test('vídeo: MP4 si el navegador lo graba, si no WebM', async () => {
+  const { formatoVideo } = await import('../src/pizarraVideo.js')
+  assert.deepEqual(formatoVideo((t) => t.startsWith('video/mp4')), { mimeType: 'video/mp4;codecs=avc1', ext: 'mp4' })
+  assert.deepEqual(formatoVideo((t) => t === 'video/webm'), { mimeType: 'video/webm', ext: 'webm' })
+  assert.equal(formatoVideo((t) => t.includes('mp4a'), { audio: true }).ext, 'mp4')
+})

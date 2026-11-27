@@ -584,3 +584,23 @@ partidos antiguos para tenerlas).
   reducen antes de guardarlas (escudos PNG 256 px, fotos JPEG 400 px) para
   que se sincronicen con la cuenta. Fuera del cuestionario siguen las fichas
   de rival y jugador y el escudo de la cabecera.
+
+## 15. Rediseño visual: barra lateral, pizarra en parquet y vídeo MP4 (27/11/2026)
+
+- **Barra lateral v2**: fondo grafito con halo del color del club, activo
+  como pastilla tintada con barra de acento, iconos atenuados, pie compacto
+  (pizarra rápida, avisos y ajustes en una fila; entrar con cuenta como
+  botón) y la copia de seguridad plegada en una línea con punto de estado
+  (verde < 7 días, ámbar si no).
+- **Paneles tipo dashboard**: cifras con dígitos tabulares, etiquetas KPI
+  discretas y cifra protagonista. Arreglado un choque de estilos: la
+  captura rápida de Mi Nexo salía como ventana flotante (compartía clase con
+  el modal de captura).
+- **Pizarra táctica**: fichas más pequeñas (radio 0,95 → 0,72 m) con
+  **orientación corporal** en forma de dos bracitos (mira al balón por
+  defecto; quien lo lleva mira a la portería rival; ajustable a mano con
+  «Orientación» y «Auto»). Pista en **parquet claro** con líneas y flechas
+  oscuras (2D, 3D, miniaturas, vídeo y pizarra rápida).
+- **Vídeo en MP4**: la pizarra y la grabación narrada de vídeo graban en MP4
+  si el navegador lo permite (Chrome/Edge/Safari recientes) y si no en WebM
+  (src/pizarraVideo.js formatoVideo).

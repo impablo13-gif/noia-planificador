@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Pencil, Eraser, Undo2, Mic, Square } from 'lucide-react'
+import { formatoVideo } from '../pizarraVideo.js'
 
 const COLORS = ['#ffffff', '#f2d51a', '#e0670f', '#c21f26', '#2f7a4f', '#1e5799']
 
@@ -16,6 +17,7 @@ export default function VideoDrawOverlay({ videoRef, onRecorded }) {
   const outputCanvasRef = useRef(null)
   const mediaRecorderRef = useRef(null)
   const chunksRef = useRef([])
+  const extRef = useRef('webm')
   const rafRef = useRef(null)
   const micStreamRef = useRef(null)
   const [recording, setRecording] = useState(false)
@@ -119,7 +121,8 @@ export default function VideoDrawOverlay({ videoRef, onRecorded }) {
     try {
       const videoTrack = outCanvas.captureStream(30).getVideoTracks()[0]
       const combined = new MediaStream([videoTrack, ...micStream.getAudioTracks()])
-      const mimeType = ['video/webm;codecs=vp9,opus', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t)) || ''
+      const { mimeType, ext } = formatoVideo(undefined, { audio: true })
+      extRef.current = ext
       recorder = new MediaRecorder(combined, mimeType ? { mimeType } : undefined)
     } catch {
       setRecordError('Este vídeo no se puede grabar (origen externo sin permiso de uso compartido). Funciona con vídeos subidos como archivo local.')
@@ -131,8 +134,8 @@ export default function VideoDrawOverlay({ videoRef, onRecorded }) {
     chunksRef.current = []
     recorder.ondataavailable = (e) => { if (e.data.size > 0) chunksRef.current.push(e.data) }
     recorder.onstop = () => {
-      const blob = new Blob(chunksRef.current, { type: 'video/webm' })
-      onRecorded?.(URL.createObjectURL(blob))
+      const blob = new Blob(chunksRef.current, { type: (recorder.mimeType || 'video/webm').split(';')[0] })
+      onRecorded?.(URL.createObjectURL(blob), extRef.current)
     }
     recorder.onerror = () => {
       setRecordError('La grabación se ha interrumpido (posible restricción de origen del vídeo).')

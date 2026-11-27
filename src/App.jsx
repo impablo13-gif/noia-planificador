@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { PenTool, Search, Settings, Sparkles } from 'lucide-react'
+import { Cloud, PenTool, Search, Settings, Sparkles } from 'lucide-react'
 import CalendarView from './components/CalendarView.jsx'
 import RosterView from './components/RosterView.jsx'
 import OpponentsView from './components/OpponentsView.jsx'
@@ -336,7 +336,7 @@ export default function App() {
               </select>
             </label>
           )}
-          <div className="row" style={{ gap: 8 }}>
+          <div className="sb-dock">
             <button type="button" className="btn btn-secondary btn-sm" style={{ flex: 1 }} onClick={() => setShowWhiteboard(true)}>
               <PenTool size={14} />
               Pizarra rápida
@@ -352,7 +352,7 @@ export default function App() {
               <Settings size={15} />
             </button>
           </div>
-          {cuenta ? <ChipCuenta usuario={cuenta} /> : nubeDisponible() && <button type="button" className="sidebar-nav__modo" onClick={() => { try { localStorage.removeItem('nexo:sinCuenta') } catch { /* nada */ } setSinCuenta(false) }}>Entrar con mi cuenta (sincronizar dispositivos)</button>}
+          {cuenta ? <ChipCuenta usuario={cuenta} /> : nubeDisponible() && <button type="button" className="sb-cuenta" onClick={() => { try { localStorage.removeItem('nexo:sinCuenta') } catch { /* nada */ } setSinCuenta(false) }} title="Con cuenta tienes los mismos datos en todos tus dispositivos"><Cloud size={14} /> Entrar con mi cuenta</button>}
           <BackupControls />
         </div>
       </aside>

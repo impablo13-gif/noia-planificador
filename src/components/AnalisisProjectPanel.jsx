@@ -39,9 +39,11 @@ export default function AnalisisProjectPanel({ proyecto, onChanged, initialEvent
   const [presentando, setPresentando] = useState(false)
   const [clipIndex, setClipIndex] = useState(0)
   const [narracionUrl, setNarracionUrl] = useState(null)
+  const [narracionExt, setNarracionExt] = useState('webm')
   const players = getPlayers()
 
-  function handleRecorded(url) {
+  function handleRecorded(url, ext = 'webm') {
+    setNarracionExt(ext)
     setNarracionUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev)
       return url
@@ -227,7 +229,7 @@ export default function AnalisisProjectPanel({ proyecto, onChanged, initialEvent
           {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
           <video src={narracionUrl} controls style={{ width: '100%', maxHeight: 320, borderRadius: 'var(--radius-md)', background: '#000', marginBottom: 10 }} />
           <div className="row" style={{ gap: 8 }}>
-            <a href={narracionUrl} download={`narracion-${proyecto.nombre}.webm`} className="btn btn-primary btn-sm">
+            <a href={narracionUrl} download={`narracion-${proyecto.nombre}.${narracionExt}`} className="btn btn-primary btn-sm">
               <Download size={13} />
               Descargar
             </a>

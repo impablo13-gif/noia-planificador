@@ -5,17 +5,17 @@ import {
 } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
 import {
-  PISTA, TIPOS_FLECHA, nuevaAccion, posicionesFase, posicionesEnTiempo, avanzar, faseDesdeFlechas, duracionTotal, clamp, pid, validarAccion,
+  PISTA, TIPOS_FLECHA, nuevaAccion, posicionesFase, posicionesEnTiempo, avanzar, faseDesdeFlechas, duracionTotal, clamp, pid, validarAccion, orientacionPieza,
 } from '../pizarraEngine.js'
 import { grabarVideo, videoSoportado } from '../pizarraVideo.js'
 import { getPizarraAcciones, savePizarraAccion, removePizarraAccion, ACCION_CATEGORIAS, getTareas, getMatches, getOpponents } from '../db.js'
 
 const VIEWBOX = `-2 -2.5 ${PISTA.largo + 4} ${PISTA.ancho + 5}`
-const R = 0.95
+const R = 0.72
 
 // ---------- Pista (compartida por 2D y 3D) ----------
 
-function CourtLines({ stroke = 'rgba(255,255,255,0.92)' }) {
+function CourtLines({ stroke = 'rgba(35,50,74,0.85)' }) {
   const L = PISTA.largo
   const W = PISTA.ancho
   return (
@@ -79,7 +79,8 @@ function Arrow({ f, color, onClick, opacity = 1 }) {
   )
 }
 
-const ARROW_COLORS = { desplazamiento: '#ffffff', pase: '#ffe066', conduccion: '#ffffff', tiro: '#ff6b6b', bloqueo: '#9ef0c6', linea: 'rgba(255,255,255,0.7)' }
+// Colores pensados para el parquet claro (antes eran claros sobre pista azul).
+const ARROW_COLORS = { desplazamiento: '#1f2937', pase: '#b45309', conduccion: '#1f2937', tiro: '#dc2626', bloqueo: '#047857', linea: 'rgba(31,41,55,0.6)' }
 
 function ArrowDefs() {
   return (
@@ -89,6 +90,17 @@ function ArrowDefs() {
           <path d="M 0 0 L 10 5 L 0 10 z" fill={c} />
         </marker>
       ))}
+      {/* Parquet claro: tablillas de 6 x 0,6 m con juntas alternas. */}
+      <pattern id="parquet" width={6} height={1.2} patternUnits="userSpaceOnUse">
+        <rect width={6} height={1.2} fill="#ecd7b0" />
+        <rect y={0.6} width={6} height={0.6} fill="#e7cfa4" />
+        <path d="M 0 0.6 H 6 M 0 1.2 H 6 M 0 0 V 0.6 M 3 0.6 V 1.2" stroke="#d6b98a" strokeWidth={0.03} />
+      </pattern>
+      <linearGradient id="parquet-brillo" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#fff" stopOpacity={0.22} />
+        <stop offset="55%" stopColor="#fff" stopOpacity={0} />
+        <stop offset="100%" stopColor="#8a6a3a" stopOpacity={0.08} />
+      </linearGradient>
       <radialGradient id="ball-grad" cx="35%" cy="35%" r="70%">
         <stop offset="0%" stopColor="#fff" />
         <stop offset="100%" stopColor="#d9dde3" />
@@ -97,7 +109,7 @@ function ArrowDefs() {
   )
 }
 
-function Piece2D({ p, pos, colores, onPointerDown, selected }) {
+function Piece2D({ p, pos, ang = 0, colores, onPointerDown, selected }) {
   if (p.tipo === 'balon') {
     return <circle cx={pos.x} cy={pos.y} r={0.45} fill="url(#ball-grad)" stroke="#1d2230" strokeWidth={0.1} onPointerDown={onPointerDown} style={{ cursor: 'grab' }} />
   }
@@ -107,10 +119,15 @@ function Piece2D({ p, pos, colores, onPointerDown, selected }) {
   const color = colores[p.equipo] || '#888'
   return (
     <g onPointerDown={onPointerDown} style={{ cursor: 'grab' }}>
-      <circle cx={pos.x + 0.08} cy={pos.y + 0.12} r={R} fill="rgba(0,0,0,0.28)" />
+      <circle cx={pos.x + 0.07} cy={pos.y + 0.1} r={R} fill="rgba(60,40,10,0.28)" />
+      {/* Orientación corporal: dos bracitos hacia donde mira (detrás del cuerpo). */}
+      <g transform={`translate(${pos.x} ${pos.y}) rotate(${(ang * 180) / Math.PI})`} fill={color} stroke="rgba(255,255,255,0.95)" strokeWidth={0.07}>
+        <circle cx={R * 0.6} cy={-R * 0.85} r={R * 0.48} />
+        <circle cx={R * 0.6} cy={R * 0.85} r={R * 0.48} />
+      </g>
       <circle cx={pos.x} cy={pos.y} r={R} fill={color} stroke={p.tipo === 'portero' ? '#ffd43b' : 'rgba(255,255,255,0.95)'} strokeWidth={p.tipo === 'portero' ? 0.22 : 0.13} />
-      {selected && <circle cx={pos.x} cy={pos.y} r={R + 0.35} fill="none" stroke="#fff" strokeWidth={0.08} strokeDasharray="0.3 0.2" />}
-      <text x={pos.x} y={pos.y + 0.36} textAnchor="middle" fontSize={1} fontWeight={700} fill="#fff" fontFamily="Inter, system-ui, sans-serif" style={{ pointerEvents: 'none' }}>
+      {selected && <circle cx={pos.x} cy={pos.y} r={R + 0.35} fill="none" stroke="#23324a" strokeWidth={0.08} strokeDasharray="0.3 0.2" />}
+      <text x={pos.x} y={pos.y + 0.27} textAnchor="middle" fontSize={0.76} fontWeight={700} fill="#fff" fontFamily="Inter, system-ui, sans-serif" style={{ pointerEvents: 'none' }}>
         {p.etiqueta}
       </text>
     </g>
@@ -132,13 +149,8 @@ function Court3D({ accion, posiciones, flechas, tilt, rot }) {
       <div className="court3d__plane" style={{ width: W, height: H, transform: `rotateX(${tilt}deg) rotateZ(${rot}deg)` }}>
         <svg viewBox={`0 0 ${PISTA.largo} ${PISTA.ancho}`} width={W} height={H} className="court3d__floor">
           <ArrowDefs />
-          <rect x={0} y={0} width={PISTA.largo} height={PISTA.ancho} fill="url(#floor3d)" />
-          <defs>
-            <linearGradient id="floor3d" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#3f7fd9" />
-              <stop offset="100%" stopColor="#2b62b8" />
-            </linearGradient>
-          </defs>
+          <rect x={0} y={0} width={PISTA.largo} height={PISTA.ancho} fill="url(#parquet)" />
+          <rect x={0} y={0} width={PISTA.largo} height={PISTA.ancho} fill="url(#parquet-brillo)" />
           <CourtLines />
           {flechas.map((f) => <Arrow key={f.id} f={f} color={ARROW_COLORS[f.tipo]} />)}
         </svg>
@@ -519,8 +531,8 @@ export default function PizarraView() {
     setPlaying(false)
     setGrabando(0)
     try {
-      const blob = await grabarVideo(accion, { velocidad: speed, onProgreso: (p) => setGrabando(p) })
-      download(`${slug(accion.nombre)}.webm`, blob)
+      const { blob, ext } = await grabarVideo(accion, { velocidad: speed, onProgreso: (p) => setGrabando(p) })
+      download(`${slug(accion.nombre)}.${ext}`, blob)
     } catch (e) {
       window.alert(`No se pudo grabar el vídeo: ${e.message || e}`)
     } finally {
@@ -604,14 +616,9 @@ export default function PizarraView() {
               aria-label={`Pista con ${accion.piezas.length} piezas, fase ${faseIdx + 1} de ${accion.fases.length}`}
             >
               <ArrowDefs />
-              <defs>
-                <linearGradient id="floor2d" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#3b7bd6" />
-                  <stop offset="100%" stopColor="#2c63ba" />
-                </linearGradient>
-              </defs>
-              <rect x={-2} y={-2.5} width={PISTA.largo + 4} height={PISTA.ancho + 5} fill="#1f4f99" />
-              <rect x={0} y={0} width={PISTA.largo} height={PISTA.ancho} fill="url(#floor2d)" />
+              <rect x={-2} y={-2.5} width={PISTA.largo + 4} height={PISTA.ancho + 5} fill="#d9bd8e" />
+              <rect x={0} y={0} width={PISTA.largo} height={PISTA.ancho} fill="url(#parquet)" />
+              <rect x={0} y={0} width={PISTA.largo} height={PISTA.ancho} fill="url(#parquet-brillo)" />
               <CourtLines />
               {flechasVisibles.map((f) => (
                 <Arrow key={f.id} f={f} color={ARROW_COLORS[f.tipo]} opacity={editable ? 1 : 0.35} onClick={() => removeFlecha(f.id)} />
@@ -624,9 +631,9 @@ export default function PizarraView() {
                 </g>
               ))}
               {accion.piezas.map((p) => (
-                <Piece2D key={p.id} p={p} pos={posiciones[p.id]} colores={accion.colores} selected={p.id === selected} onPointerDown={(e) => onPiecePointerDown(e, p)} />
+                <Piece2D key={p.id} p={p} pos={posiciones[p.id]} ang={orientacionPieza(accion, p, posiciones)} colores={accion.colores} selected={p.id === selected} onPointerDown={(e) => onPiecePointerDown(e, p)} />
               ))}
-              <text x={PISTA.largo / 2} y={PISTA.ancho + 1.7} textAnchor="middle" fontSize={0.9} fill="rgba(255,255,255,0.75)" fontFamily="Inter, system-ui, sans-serif">
+              <text x={PISTA.largo / 2} y={PISTA.ancho + 1.7} textAnchor="middle" fontSize={0.9} fill="rgba(60,44,20,0.75)" fontFamily="Inter, system-ui, sans-serif">
                 {editable ? `${fase.nombre} · fase ${faseIdx + 1}/${accion.fases.length}` : `Reproduciendo · ${Math.floor(t) + 1} → ${Math.min(Math.floor(t) + 2, accion.fases.length)}`}
               </text>
             </svg>
@@ -715,6 +722,13 @@ export default function PizarraView() {
                 <input type="text" maxLength={3} value={selPiece.etiqueta} onChange={(e) => mutate((a) => { a.piezas.find((p) => p.id === selPiece.id).etiqueta = e.target.value; return a })} style={{ width: 56 }} />
               </label>
             )}
+            {selPiece && selPiece.tipo !== 'balon' && selPiece.tipo !== 'cono' && (
+              <div className="range-label" style={{ marginTop: 8, flexWrap: 'wrap' }}>
+                <span>Orientación</span>
+                <input type="range" min={-180} max={180} step={15} value={Math.round((orientacionPieza(accion, selPiece, posiciones) * 180) / Math.PI)} onChange={(e) => mutate((a) => { a.piezas.find((p) => p.id === selPiece.id).orientacion = Number(e.target.value); return a })} aria-label="Orientación corporal en grados" style={{ flex: 1 }} />
+                <button type="button" className={`btn btn-sm ${Number.isFinite(selPiece.orientacion) ? 'btn-ghost' : 'btn-secondary'}`} title="Mira al balón (o a la portería rival si lleva el balón)" onClick={() => mutate((a) => { delete a.piezas.find((p) => p.id === selPiece.id).orientacion; return a })}>Auto</button>
+              </div>
+            )}
           </section>
 
           <section className="side-card">
@@ -771,7 +785,7 @@ export default function PizarraView() {
             <article key={a.id} className={`library-card${a.id === accion.id ? ' is-current' : ''}`}>
               <button type="button" className="library-card__main" onClick={() => cargar(a)}>
                 <svg viewBox={VIEWBOX} className="library-card__thumb" aria-hidden="true">
-                  <rect x={-2} y={-2.5} width={PISTA.largo + 4} height={PISTA.ancho + 5} fill="#2c63ba" />
+                  <rect x={-2} y={-2.5} width={PISTA.largo + 4} height={PISTA.ancho + 5} fill="#e6cfa5" />
                   <CourtLines stroke="rgba(255,255,255,0.7)" />
                   {a.piezas.map((p) => {
                     const pos = posicionesFase(a, 0)[p.id]

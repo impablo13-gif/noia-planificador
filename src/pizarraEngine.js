@@ -177,3 +177,16 @@ export function faseDesdeFlechas(accion, faseIndex) {
 export function validarAccion(data) {
   return !!(data && Array.isArray(data.piezas) && Array.isArray(data.fases) && data.fases.length > 0)
 }
+
+// Orientación corporal (radianes; 0 = mirando a la derecha). Si la ficha
+// tiene `orientacion` (grados) manda esa; si no, mira al balón, y quien lo
+// lleva (o si no hay balón) mira a la portería rival: A ataca a la derecha.
+export function orientacionPieza(accion, p, pos) {
+  if (Number.isFinite(p.orientacion)) return (p.orientacion * Math.PI) / 180
+  const ataque = p.equipo === 'B' ? Math.PI : 0
+  const yo = pos[p.id]
+  const balon = accion.piezas.find((x) => x.tipo === 'balon')
+  const b = balon && pos[balon.id]
+  if (!yo || !b || Math.hypot(b.x - yo.x, b.y - yo.y) < 1.2) return ataque
+  return Math.atan2(b.y - yo.y, b.x - yo.x)
+}

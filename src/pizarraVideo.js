@@ -1,7 +1,7 @@
-// Exporta una acción de la pizarra a vídeo WebM: dibuja cada fotograma en un
+// Exporta una acción de la pizarra a vídeo (MP4 o WebM): dibuja cada fotograma en un
 // <canvas> con las mismas posiciones interpoladas que la vista 2D y lo graba
 // con MediaRecorder (nativo del navegador, sin dependencias ni servidor).
-import { PISTA, posicionesEnTiempo, avanzar, duracionTotal } from './pizarraEngine.js'
+import { PISTA, posicionesEnTiempo, avanzar, duracionTotal, orientacionPieza } from './pizarraEngine.js'
 
 const W = 1280
 const H = 720
@@ -12,17 +12,26 @@ const OY = (H - PISTA.ancho * S) / 2
 const px = (x) => M + x * S
 const py = (y) => OY + y * S
 
-const COLOR_FLECHA = { desplazamiento: '#ffffff', pase: '#ffe066', conduccion: '#ffffff', tiro: '#ff6b6b', bloqueo: '#9ef0c6', linea: 'rgba(255,255,255,0.7)' }
+const COLOR_FLECHA = { desplazamiento: '#1f2937', pase: '#b45309', conduccion: '#1f2937', tiro: '#dc2626', bloqueo: '#047857', linea: 'rgba(31,41,55,0.6)' }
 
 function pista(ctx) {
-  ctx.fillStyle = '#1f4f99'
+  // Parquet claro, igual que en la pizarra: tablillas de 6 x 0,6 m.
+  ctx.fillStyle = '#d9bd8e'
   ctx.fillRect(0, 0, W, H)
-  const g = ctx.createLinearGradient(0, OY, 0, OY + PISTA.ancho * S)
-  g.addColorStop(0, '#3b7bd6')
-  g.addColorStop(1, '#2c63ba')
-  ctx.fillStyle = g
+  ctx.fillStyle = '#ecd7b0'
   ctx.fillRect(px(0), py(0), PISTA.largo * S, PISTA.ancho * S)
-  ctx.strokeStyle = 'rgba(255,255,255,0.92)'
+  ctx.strokeStyle = '#d6b98a'
+  ctx.lineWidth = 1
+  for (let fila = 0; fila < PISTA.ancho / 0.6; fila++) {
+    const y0 = py(fila * 0.6)
+    if (fila % 2) { ctx.fillStyle = '#e7cfa4'; ctx.fillRect(px(0), y0, PISTA.largo * S, 0.6 * S) }
+    ctx.beginPath()
+    ctx.moveTo(px(0), y0)
+    ctx.lineTo(px(PISTA.largo), y0)
+    for (let x = fila % 2 ? 3 : 0; x < PISTA.largo; x += 6) { ctx.moveTo(px(x), y0); ctx.lineTo(px(x), y0 + 0.6 * S) }
+    ctx.stroke()
+  }
+  ctx.strokeStyle = 'rgba(35,50,74,0.85)'
   ctx.lineWidth = 3
   ctx.strokeRect(px(0), py(0), PISTA.largo * S, PISTA.ancho * S)
   ctx.beginPath()
@@ -114,11 +123,26 @@ export function dibujarFrame(ctx, accion, t) {
       ctx.fill()
       return
     }
-    const r = 0.95 * S
-    ctx.fillStyle = 'rgba(0,0,0,0.28)'
+    const r = 0.72 * S
+    ctx.fillStyle = 'rgba(60,40,10,0.28)'
     ctx.beginPath()
     ctx.arc(x + 3, y + 4, r, 0, Math.PI * 2)
     ctx.fill()
+    // Orientación corporal: dos bracitos hacia donde mira (detrás del cuerpo).
+    const ang = orientacionPieza(accion, p, pos)
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(ang)
+    ctx.fillStyle = accion.colores[p.equipo] || '#888'
+    ctx.strokeStyle = '#fff'
+    ctx.lineWidth = 2
+    for (const lado of [-1, 1]) {
+      ctx.beginPath()
+      ctx.arc(r * 0.6, lado * r * 0.85, r * 0.48, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.stroke()
+    }
+    ctx.restore()
     ctx.fillStyle = accion.colores[p.equipo] || '#888'
     ctx.strokeStyle = p.tipo === 'portero' ? '#ffd43b' : '#ffffff'
     ctx.lineWidth = p.tipo === 'portero' ? 6 : 4
@@ -133,11 +157,21 @@ export function dibujarFrame(ctx, accion, t) {
     ctx.fillText(p.etiqueta || '', x, y + 1)
   })
   // Rótulo con nombre de la acción y fase.
-  ctx.fillStyle = 'rgba(255,255,255,0.85)'
+  ctx.fillStyle = 'rgba(60,44,20,0.85)'
   ctx.font = '600 22px Inter, system-ui, sans-serif'
   ctx.textAlign = 'left'
   ctx.textBaseline = 'top'
   ctx.fillText(`${accion.nombre || 'Acción'} · ${accion.fases[Math.min(i + (enFase ? 0 : 1), accion.fases.length - 1)]?.nombre || ''}`, M, 14)
+}
+
+// Formato de grabación: MP4 si el navegador lo graba (Chrome/Edge recientes,
+// Safari); si no, WebM. Devuelve { mimeType, ext }.
+export function formatoVideo(soporta = (t) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t), { audio = false } = {}) {
+  const tipos = audio
+    ? ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']
+    : ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
+  const mimeType = tipos.find((t) => soporta(t)) || ''
+  return { mimeType, ext: mimeType.startsWith('video/mp4') ? 'mp4' : 'webm' }
 }
 
 export function videoSoportado() {
@@ -145,7 +179,7 @@ export function videoSoportado() {
 }
 
 // Graba la acción completa (con una pausa de 1 s al principio y al final) y
-// devuelve un Blob WebM. `onProgreso(0..1)`.
+// devuelve { blob, ext } (MP4 si se puede, si no WebM). `onProgreso(0..1)`.
 export function grabarVideo(accion, { velocidad = 1, onProgreso } = {}) {
   return new Promise((resolve, reject) => {
     const canvas = document.createElement('canvas')
@@ -153,15 +187,15 @@ export function grabarVideo(accion, { velocidad = 1, onProgreso } = {}) {
     canvas.height = H
     const ctx = canvas.getContext('2d')
     const stream = canvas.captureStream(30)
-    const tipo = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m))
+    const { mimeType: tipo, ext } = formatoVideo()
     if (!tipo) {
-      reject(new Error('Este navegador no puede grabar vídeo WebM.'))
+      reject(new Error('Este navegador no puede grabar vídeo.'))
       return
     }
     const rec = new MediaRecorder(stream, { mimeType: tipo, videoBitsPerSecond: 4_000_000 })
     const trozos = []
     rec.ondataavailable = (e) => e.data.size && trozos.push(e.data)
-    rec.onstop = () => resolve(new Blob(trozos, { type: 'video/webm' }))
+    rec.onstop = () => resolve({ blob: new Blob(trozos, { type: tipo.split(';')[0] }), ext })
     rec.onerror = (e) => reject(e.error || new Error('Fallo al grabar'))
     const ultimo = accion.fases.length - 1
     const total = duracionTotal(accion) / velocidad + 2

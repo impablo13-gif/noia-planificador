@@ -72,10 +72,14 @@ export default function BackupControls() {
   }
 
   return (
-    <div className="stack" style={{ gap: 8 }}>
-      <div style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.65)', lineHeight: 1.3 }}>
-        Copia de seguridad · última: {timeAgo(lastBackupAt)}
-      </div>
+    // Plegado por defecto: en la barra lateral solo se ve el estado de la copia.
+    <details className="sb-backup" open={!!msg || undefined}>
+      <summary title="Copia de seguridad: exportar, restaurar, fusionar o copia diaria en carpeta">
+        <span className={`sb-backup__dot ${(lastBackupAt ? (Date.now() - new Date(lastBackupAt).getTime()) / 864e5 : Infinity) < 7 ? 'is-ok' : 'is-warn'}`} />
+        <span>Copia de seguridad</span>
+        <span className="sb-backup__cuando">{timeAgo(lastBackupAt)}</span>
+      </summary>
+      <div className="stack" style={{ gap: 8, paddingTop: 8 }}>
       <div className="row" style={{ gap: 8 }}>
         <button
           type="button"
@@ -122,6 +126,7 @@ export default function BackupControls() {
       {msg && (
         <span style={{ fontSize: 11.5, color: '#fff' }}>{msg}</span>
       )}
-    </div>
+      </div>
+    </details>
   )
 }

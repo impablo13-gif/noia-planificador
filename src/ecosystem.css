@@ -1208,7 +1208,7 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .semana-clic__dia.is-off { opacity: .45; }
 .semana-clic__dia ol { margin: 0; padding-left: 18px; font-size: 12.5px; display: flex; flex-direction: column; gap: 2px; }
 .captura-fondo { position: fixed; inset: 0; background: rgba(15, 23, 42, .35); z-index: 80; display: flex; align-items: flex-start; justify-content: center; padding: 10vh 16px 16px; }
-.captura { width: min(560px, 100%); background: var(--surface); border-radius: 16px; padding: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.captura-fondo > .captura { width: min(560px, 100%); background: var(--surface); border-radius: 16px; padding: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
 .rep-fila { display: grid; grid-template-columns: 220px minmax(0, 1fr) 260px; gap: 10px; align-items: center; font-size: 13px; padding: 3px 0; }
 .rep-barra { position: relative; height: 12px; background: var(--gray-100); border-radius: 999px; }
 .rep-barra > span { display: block; height: 100%; background: var(--accent-500); border-radius: 999px; }
@@ -1360,3 +1360,112 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .cr-mini__vacio { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink-500); }
 .cr-conc { display: grid; grid-template-columns: 140px 140px 96px 1fr 32px; gap: 6px; margin-bottom: 6px; align-items: center; }
 @media (max-width: 760px) { .cr-conc { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Barra lateral v2 (27/11/2026) ----------
+   Más calma y jerarquía: fondo grafito con un halo del color del club,
+   activo como pastilla tintada con barra de acento (no un botón relleno),
+   iconos atenuados, pie compacto y copia de seguridad plegada. */
+.app-sidebar {
+  width: 252px;
+  gap: 12px;
+  padding: 16px 12px 12px;
+  background:
+    radial-gradient(380px 240px at -10% -6%, color-mix(in srgb, var(--brand) 34%, transparent), transparent 70%),
+    linear-gradient(180deg, #141924 0%, #0f131b 100%);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06);
+}
+.app-sidebar__brand { gap: 11px; padding: 2px 4px 4px; }
+.app-header__crest { width: 40px; height: 40px; border-radius: 12px; }
+.app-header__crest img { border-radius: 12px !important; }
+.app-header__title { font-size: 17px; letter-spacing: -0.02em; }
+.app-header__subtitle { font-size: 11.5px; color: rgba(255, 255, 255, 0.5); }
+
+.equipo-sel-wrap { margin: 0; }
+.equipo-sel { border-color: rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; }
+.equipo-sel:hover { background: rgba(255, 255, 255, 0.08); }
+.equipo-sel--min { margin: 0; align-self: flex-start; border-color: rgba(255, 255, 255, 0.14); border-radius: 999px; padding: 4px 10px; }
+
+.sidebar-search { border-radius: 10px; background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.07); color: rgba(255, 255, 255, 0.5); }
+
+.sidebar-nav { gap: 14px; margin: 0 -4px; padding: 0 4px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.12) transparent; }
+.sidebar-nav__group-label { font-size: 10px; letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.32); padding: 0 10px 6px; }
+.sidebar-nav__item {
+  position: relative;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 13.25px;
+  color: rgba(255, 255, 255, 0.66);
+  gap: 10px;
+}
+.sidebar-nav__item svg { opacity: 0.6; transition: opacity 0.15s ease, color 0.15s ease; }
+.sidebar-nav__item:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
+.sidebar-nav__item:hover svg { opacity: 0.9; }
+.sidebar-nav__item.is-active {
+  background: color-mix(in srgb, var(--brand) 22%, transparent);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 30%, transparent);
+}
+.sidebar-nav__item.is-active svg { opacity: 1; color: color-mix(in srgb, var(--brand) 55%, #fff); }
+.sidebar-nav__item.is-active::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: color-mix(in srgb, var(--brand) 60%, #fff);
+}
+.sidebar-nav__mas, .sidebar-nav__modo { text-decoration: none; opacity: 1; color: rgba(255, 255, 255, 0.45); font-size: 11.5px; padding: 6px 10px; border-radius: 8px; }
+.sidebar-nav__mas { color: rgba(255, 255, 255, 0.7); }
+
+.app-sidebar__footer { gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.sb-dock { display: flex; gap: 6px; align-items: center; }
+.sb-dock .btn { height: 34px; border-radius: 9px; }
+.app-sidebar__footer .btn-secondary { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.08); }
+.perspectiva, .profile-switcher { border-radius: 9px; background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.07); font-size: 12px; }
+.sb-cuenta {
+  display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%;
+  border: 1px dashed rgba(255, 255, 255, 0.18); background: transparent; color: rgba(255, 255, 255, 0.78);
+  border-radius: 9px; padding: 7px 10px; font: inherit; font-size: 12px; cursor: pointer;
+}
+.sb-cuenta:hover { background: rgba(255, 255, 255, 0.06); color: #fff; border-style: solid; }
+.chip-cuenta { background: rgba(255, 255, 255, 0.04); border-radius: 9px; padding: 6px 8px; }
+
+.sb-backup { border-radius: 9px; }
+.sb-backup > summary {
+  list-style: none; display: flex; align-items: center; gap: 8px; cursor: pointer;
+  font-size: 11.5px; color: rgba(255, 255, 255, 0.55); padding: 6px 8px; border-radius: 9px;
+}
+.sb-backup > summary::-webkit-details-marker { display: none; }
+.sb-backup > summary:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
+.sb-backup__cuando { margin-left: auto; color: rgba(255, 255, 255, 0.38); }
+.sb-backup__dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.sb-backup__dot.is-ok { background: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.15); }
+.sb-backup__dot.is-warn { background: #fbbf24; box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.15); }
+.sb-backup[open] { background: rgba(255, 255, 255, 0.03); padding-bottom: 8px; }
+.sb-backup[open] > .stack { padding: 8px 8px 0; }
+.app-sidebar .perspectiva__label { display: none; }
+.app-sidebar .perspectiva { padding-left: 10px; }
+
+/* ---------- Paneles tipo dashboard (27/11/2026) ----------
+   Cifras con dígitos tabulares (se alinean y no «bailan» al cambiar),
+   etiquetas discretas y la cifra como protagonista; las fichas KPI solo se
+   elevan al pasar por encima porque son clicables. */
+.kpi__value, .pc-kpi strong, .stat-value, td, .tabular { font-variant-numeric: tabular-nums; }
+.kpi { padding: 14px 16px; gap: 2px; border-radius: 14px; }
+.kpi__label { font-size: 11px; letter-spacing: 0.06em; color: var(--ink-500); }
+.kpi__value { font-size: 28px; line-height: 1.15; }
+.kpi__sub { font-size: 12.5px; color: var(--ink-500); }
+.kpi--accent { border-color: color-mix(in srgb, var(--brand) 35%, var(--hairline)); background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 7%, var(--surface)), var(--surface) 70%); }
+.pc-kpi { border-radius: 14px; padding: 12px 14px; }
+.pc-kpi strong { font-size: 24px; letter-spacing: -0.02em; }
+.card { border-radius: 16px; }
+.page-header h1, .page-header__title { letter-spacing: -0.025em; }
+@media (max-width: 880px) {
+  .app-sidebar { width: 100%; padding: 12px 14px 10px; }
+  .sidebar-nav { margin: 0; padding: 0; }
+  .sidebar-nav__item.is-active::before { display: none; }
+  .sb-backup { flex: 1 1 100%; }
+}
