@@ -1,10 +1,54 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Play, Pause, ArrowLeftRight } from 'lucide-react'
-import { getMatches, updateMatch, getPlayers, getPartidosNpa } from '../db.js'
+import { getMatches, updateMatch, getPlayers, getPartidosNpa, getOrganizacion } from '../db.js'
 import { turnos } from '../futsalPro.js'
+import { consejosPartido } from '../partidoEnVivo.js'
 
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 const IDEAL_SEG = { corto: 120, medio: 240, largo: 330 }
+const MARCADOR_INICIAL = { parte: 1, seg: 0, nos: 0, ellos: 0, faltasNos: 0, faltasEllos: 0, tmNos: false, goles: [] }
+const NIVEL_CLASE = { alto: 'aviso aviso--alta', aviso: 'aviso', oportunidad: 'aviso aviso--ok' }
+
+// Marcador mínimo del banquillo y sugerencias (faltas, tiempo muerto, 5x4).
+// Opcional: se oculta con un clic y cada sugerencia se descarta.
+function MarcadorAyudas({ mk, setMk, duracion }) {
+  const [ver, setVer] = useState(() => { try { return localStorage.getItem('nexo:ayudasPartido') !== 'no' } catch { return true } })
+  const [descartadas, setDescartadas] = useState([])
+  const cambiar = (patch) => setMk({ ...mk, ...patch })
+  const gol = (quien) => cambiar({ [quien]: mk[quien] + 1, goles: [...mk.goles, { quien, parte: mk.parte, seg: mk.seg }] })
+  const consejos = consejosPartido({ ...mk, duracion }).filter((c) => !descartadas.includes(`${c.id}-${mk.parte}`))
+  const alternar = () => { const v = !ver; setVer(v); try { localStorage.setItem('nexo:ayudasPartido', v ? 'si' : 'no') } catch { /* nada */ } }
+  const Mas = ({ k, label }) => (
+    <span className="marcador-vivo__dato">
+      <small>{label}</small>
+      <button type="button" onClick={() => cambiar({ [k]: Math.max(0, mk[k] - 1) })} aria-label={`Restar ${label}`}>−</button>
+      <strong>{mk[k]}</strong>
+      <button type="button" onClick={() => (k === 'nos' || k === 'ellos' ? gol(k) : cambiar({ [k]: mk[k] + 1 }))} aria-label={`Sumar ${label}`}>+</button>
+    </span>
+  )
+  return (
+    <div className="marcador-vivo">
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        <span className="segmented" role="group" aria-label="Parte">
+          {[1, 2].map((n) => <button key={n} type="button" className={mk.parte === n ? 'is-active' : ''} onClick={() => n !== mk.parte && cambiar({ parte: n, seg: 0, faltasNos: 0, faltasEllos: 0, tmNos: false })}>{n}.ª parte</button>)}
+        </span>
+        <span className="muted" style={{ fontSize: 12 }}>{fmt(mk.seg)} de {duracion}'</span>
+        <Mas k="nos" label="Nosotros" />
+        <Mas k="ellos" label="Rival" />
+        <Mas k="faltasNos" label="Faltas nuestras" />
+        <Mas k="faltasEllos" label="Faltas rival" />
+        <label className="row" style={{ gap: 4, fontSize: 12.5 }}><input type="checkbox" checked={mk.tmNos} onChange={(e) => cambiar({ tmNos: e.target.checked })} /> TM pedido</label>
+        <button type="button" className="link-btn" style={{ marginLeft: 'auto', fontSize: 12 }} onClick={alternar}>{ver ? 'Ocultar ayudas' : 'Ver ayudas'}</button>
+      </div>
+      {ver && consejos.map((c) => (
+        <div key={c.id} className={NIVEL_CLASE[c.nivel] || 'aviso'} style={{ display: 'flex', gap: 8, alignItems: 'center', margin: 0 }}>
+          <span style={{ flex: 1 }}>{c.texto}</span>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDescartadas((d) => [...d, `${c.id}-${mk.parte}`])}>Entendido</button>
+        </div>
+      ))}
+    </div>
+  )
+}
 
 // En pista (opcional, tablet en el banquillo): reloj de partido, tiempo de
 // cada jugador en su turno y en total, aviso suave cuando llega a su
@@ -26,7 +70,8 @@ export default function BanquilloPista({ matchId }) {
       const total = { ...s.total }
       const turno = { ...s.turno }
       s.enPista.forEach((p) => { total[p] = (total[p] || 0) + 1; turno[p] = (turno[p] || 0) + 1 })
-      return { ...s, total, turno, reloj: s.reloj + 1 }
+      const mk = s.marcador || MARCADOR_INICIAL
+      return { ...s, total, turno, reloj: s.reloj + 1, marcador: { ...mk, seg: (mk.seg || 0) + 1 } }
     }), 1000)
     return () => clearInterval(id)
   }, [corre])
@@ -61,6 +106,7 @@ export default function BanquilloPista({ matchId }) {
         <strong className="pista-live__reloj">{fmt(st.reloj)}</strong>
         <span className="muted" style={{ fontSize: 12 }}><ArrowLeftRight size={12} /> Cambio: toca uno del banquillo y uno de pista</span>
       </div>
+      <MarcadorAyudas mk={st.marcador || MARCADOR_INICIAL} setMk={(mk) => setSt((s) => ({ ...s, marcador: mk }))} duracion={Number(getOrganizacion().duracionParte) || 20} />
       <div className="pista-live__cols">
         <div>
           <small className="muted">En pista ({st.enPista.length}/5)</small>
