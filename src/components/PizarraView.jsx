@@ -2,12 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Presentation, Play, Pause, SkipBack, SkipForward, ChevronLeft, ChevronRight, Plus, Trash2, Copy, Save, Download, Upload,
   MousePointer2, MoveRight, Type, Eraser, Undo2, Box, Square, Wand2, ArrowUp, ArrowDown, FilePlus2, Image as ImageIcon, Search, Film,
+  Maximize2, Pencil, Eye, ScanEye,
 } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
 import {
   PISTA, TIPOS_FLECHA, nuevaAccion, posicionesFase, posicionesEnTiempo, avanzar, faseDesdeFlechas, duracionTotal, clamp, pid, validarAccion, orientacionPieza, siluetaFicha, figuraMuneco, ESTILOS_FICHA, estiloFichas, colorPieza, FONDOS_PISTA, fondoPista, coloresTrazo,
 } from '../pizarraEngine.js'
 import { grabarVideo, videoSoportado } from '../pizarraVideo.js'
+import { PLANTILLAS_PIZARRA, GRUPOS_PLANTILLA, accionDesdePlantilla, lineasDePase, sombras, bloqueDefensivo, accionDesdeTracking } from '../pizarraSistemas.js'
 import { getPizarraAcciones, savePizarraAccion, removePizarraAccion, ACCION_CATEGORIAS, getTareas, getMatches, getOpponents } from '../db.js'
 
 const VIEWBOX = `-2 -2.5 ${PISTA.largo + 4} ${PISTA.ancho + 5}`
@@ -230,6 +232,7 @@ const TOOLS = [
   { id: 'mover', label: 'Mover', icon: MousePointer2 },
   ...TIPOS_FLECHA.map((t) => ({ id: t.id, label: t.label, icon: MoveRight, arrow: true })),
   { id: 'texto', label: 'Texto', icon: Type },
+  { id: 'lapiz', label: 'Lápiz', icon: Pencil },
   { id: 'borrar', label: 'Borrar', icon: Eraser },
 ]
 
@@ -271,6 +274,15 @@ export default function PizarraView() {
   const [savedMsg, setSavedMsg] = useState('')
   const [grabando, setGrabando] = useState(null)
   const svgRef = useRef(null)
+  const stageRef = useRef(null)
+  const trackingRef = useRef(null)
+  // Ayudas visuales opcionales (se recuerdan en este dispositivo).
+  const [ayudas, setAyudasState] = useState(() => { try { return JSON.parse(localStorage.getItem('nexo:pizarraAyudas')) || {} } catch { return {} } })
+  const setAyudas = (patch) => setAyudasState((a) => { const n = { ...a, ...patch }; try { localStorage.setItem('nexo:pizarraAyudas', JSON.stringify(n)) } catch { /* nada */ } return n })
+  // Dibujo a mano alzada (vestuario): no se guarda en la acción.
+  const [dibujos, setDibujos] = useState([])
+  const [dibujo, setDibujo] = useState(null)
+  const [colorLapiz, setColorLapiz] = useState('#e11d48')
   const importRef = useRef(null)
   const rafRef = useRef(null)
 
@@ -400,6 +412,12 @@ export default function PizarraView() {
   }
 
   function onSvgPointerDown(e) {
+    if (tool === 'lapiz') {
+      const q = svgPoint(svgRef.current, e)
+      svgRef.current.setPointerCapture?.(e.pointerId)
+      setDibujo({ id: pid('t'), color: colorLapiz, puntos: [[q.x, q.y]] })
+      return
+    }
     if (!editable) return
     const p = svgPoint(svgRef.current, e)
     if (TIPOS_FLECHA.some((x) => x.id === tool)) {
@@ -414,6 +432,11 @@ export default function PizarraView() {
   }
 
   function onSvgPointerMove(e) {
+    if (dibujo) {
+      const q = svgPoint(svgRef.current, e)
+      setDibujo((d) => (d ? { ...d, puntos: [...d.puntos, [q.x, q.y]] } : d))
+      return
+    }
     if (!drag && !draft) return
     const p = svgPoint(svgRef.current, e)
     if (drag) {
@@ -431,6 +454,11 @@ export default function PizarraView() {
   }
 
   function onSvgPointerUp() {
+    if (dibujo) {
+      if (dibujo.puntos.length > 1) setDibujos((ds) => [...ds, dibujo])
+      setDibujo(null)
+      return
+    }
     if (draft && Math.hypot(draft.x2 - draft.x1, draft.y2 - draft.y1) > 0.6) {
       const f = draft
       mutate((a) => { a.fases[faseIdx].flechas.push(f); return a })
@@ -526,6 +554,50 @@ export default function PizarraView() {
     setSelected(null)
   }
 
+  function cargarPlantilla(id) {
+    if (!id) return
+    if (history.length > 0 && !window.confirm('¿Cargar este sistema? Lo que no hayas guardado de la acción actual se pierde.')) return
+    cargar(accionDesdePlantilla(id))
+  }
+
+  // Jugada real desde Atalaya V2: el análisis (posiciones) y, si se quiere,
+  // las identidades (quién es quién y de qué equipo).
+  async function importarTracking(e) {
+    const files = [...(e.target.files || [])]
+    e.target.value = ''
+    if (!files.length) return
+    try {
+      const datos = await Promise.all(files.map(async (f) => JSON.parse(await f.text())))
+      const analysis = datos.find((d) => Array.isArray(d?.frames))
+      const identity = datos.find((d) => d && d !== analysis && d.tracks && !Array.isArray(d.frames))
+      if (!analysis) throw new Error('No encuentro posiciones («frames») en esos archivos. Elige el análisis de Atalaya V2.')
+      const tramo = window.prompt('¿Qué tramo del vídeo? En segundos, desde-hasta (p. ej. 125-140). Vacío = desde el principio.', '')
+      if (tramo === null) return
+      const [desde, hasta] = tramo.split(/[-–]/).map((x) => Number(x.trim()))
+      const a = accionDesdeTracking(analysis, identity, {
+        desde: Number.isFinite(desde) ? desde : 0,
+        hasta: Number.isFinite(hasta) ? hasta : Infinity,
+        nombre: tramo.trim() ? `Jugada real ${tramo.trim()} s` : 'Jugada real',
+      })
+      if (!a) throw new Error('No hay posiciones en ese tramo.')
+      if (a.fases.length > 40) {
+        a.fases = a.fases.slice(0, 40)
+        window.alert('Tramo largo: se han cargado los primeros 40 segundos.')
+      }
+      cargar(a)
+      setDibujos([])
+    } catch (err) {
+      window.alert(err.message || String(err))
+    }
+  }
+
+  function vestuario() {
+    const el = stageRef.current
+    if (!el) return
+    if (document.fullscreenElement) document.exitFullscreen?.()
+    else el.requestFullscreen?.().catch(() => window.alert('Este navegador no permite pantalla completa aquí.'))
+  }
+
   function nueva() {
     if (history.length > 0 && !window.confirm('¿Empezar una acción nueva? Lo que no hayas guardado se pierde.')) return
     cargar(nuevaAccion())
@@ -614,13 +686,23 @@ export default function PizarraView() {
   return (
     <div className="pizarra">
       <PageHeader icon={Presentation} title="Pizarra táctica" hint="Construye la acción por fases, dibuja los movimientos y reprodúcela en 2D o en perspectiva 3D.">
+        <select className="pizarra__sistemas" value="" onChange={(e) => cargarPlantilla(e.target.value)} aria-label="Cargar un sistema o una ABP">
+          <option value="">Sistemas y ABP…</option>
+          {GRUPOS_PLANTILLA.map((g) => (
+            <optgroup key={g} label={g}>
+              {Object.entries(PLANTILLAS_PIZARRA).filter(([, pl]) => pl.grupo === g).map(([id, pl]) => <option key={id} value={id}>{pl.nombre}</option>)}
+            </optgroup>
+          ))}
+        </select>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={() => trackingRef.current?.click()} title="Carga una jugada real del tracking de Atalaya V2 (análisis y, si quieres, identidades)"><ScanEye size={14} /> Jugada real (Atalaya)</button>
+        <input ref={trackingRef} type="file" accept="application/json,.json" multiple onChange={importarTracking} style={{ display: 'none' }} />
         <button type="button" className="btn btn-secondary btn-sm" onClick={nueva}><FilePlus2 size={14} /> Nueva</button>
         <button type="button" className="btn btn-primary btn-sm" onClick={guardar}><Save size={14} /> {accion.id ? 'Guardar cambios' : 'Guardar'}</button>
       </PageHeader>
       {savedMsg && <div className="toast-inline" role="status">{savedMsg}</div>}
 
       <div className="pizarra__layout">
-        <div className="pizarra__stage">
+        <div className="pizarra__stage" ref={stageRef}>
           <div className="pizarra__toolbar" role="toolbar" aria-label="Herramientas de dibujo">
             {TOOLS.map(({ id, label, icon: Icon, arrow }) => (
               <button
@@ -643,6 +725,19 @@ export default function PizarraView() {
               <button type="button" className={vista === '2d' ? 'is-active' : ''} onClick={() => setVista('2d')}><Square size={13} /> 2D</button>
               <button type="button" className={vista === '3d' ? 'is-active' : ''} onClick={() => setVista('3d')}><Box size={13} /> 3D</button>
             </div>
+            <span className="toolbar-sep" />
+            <div className="segmented" role="group" aria-label="Ayudas visuales (opcionales)">
+              <button type="button" className={ayudas.lineas ? 'is-active' : ''} aria-pressed={!!ayudas.lineas} onClick={() => setAyudas({ lineas: !ayudas.lineas })} title="Líneas de pase del que lleva el balón: verdes abiertas, rojas cerradas"><Eye size={13} /> Pases</button>
+              <button type="button" className={ayudas.sombras ? 'is-active' : ''} aria-pressed={!!ayudas.sombras} onClick={() => setAyudas({ sombras: !ayudas.sombras })} title="Zona que tapa cada defensor respecto al balón">Sombras</button>
+              <button type="button" className={ayudas.bloque ? 'is-active' : ''} aria-pressed={!!ayudas.bloque} onClick={() => setAyudas({ bloque: !ayudas.bloque })} title="Profundidad y anchura del bloque defensivo y huecos de más de 8 m">Bloque</button>
+            </div>
+            <button type="button" className="tool-btn" onClick={vestuario} title="Pantalla completa para el vestuario (tablet): dibuja encima con el lápiz"><Maximize2 size={15} /><span>Vestuario</span></button>
+            {tool === 'lapiz' && (
+              <span className="row" style={{ gap: 4, alignItems: 'center' }}>
+                {['#e11d48', '#111827', '#f8fafc', '#facc15'].map((c) => <button key={c} type="button" className={`lapiz-color${colorLapiz === c ? ' is-active' : ''}`} style={{ background: c }} onClick={() => setColorLapiz(c)} aria-label={`Color del lápiz ${c}`} />)}
+                <button type="button" className="tool-btn" onClick={() => setDibujos([])} disabled={!dibujos.length}><Eraser size={15} /><span>Borrar dibujo</span></button>
+              </span>
+            )}
           </div>
 
           {vista === '2d' ? (
@@ -667,6 +762,29 @@ export default function PizarraView() {
                 <Arrow key={f.id} f={f} color={trazo.flechas[f.tipo]} opacity={editable ? 1 : 0.35} onClick={() => removeFlecha(f.id)} />
               ))}
               {draft && <Arrow f={draft} color={trazo.flechas[draft.tipo]} opacity={0.8} />}
+              {ayudas.sombras && sombras(accion, posiciones).map((sh) => (
+                <polygon key={`s-${sh.id}`} points={sh.puntos.map((q) => q.join(',')).join(' ')} fill="rgba(15,23,42,0.13)" style={{ pointerEvents: 'none' }} />
+              ))}
+              {ayudas.lineas && lineasDePase(accion, posiciones).map((l) => (
+                <line key={`p-${l.a}`} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke={l.abierta ? '#16a34a' : '#dc2626'} strokeWidth={0.16} strokeDasharray={l.abierta ? '0' : '0.5 0.35'} opacity={0.85} style={{ pointerEvents: 'none' }} />
+              ))}
+              {ayudas.bloque && (() => {
+                const bl = bloqueDefensivo(accion, posiciones)
+                if (!bl) return null
+                return (
+                  <g style={{ pointerEvents: 'none' }}>
+                    <line x1={bl.xMin} y1={0} x2={bl.xMin} y2={PISTA.ancho} stroke="#7c3aed" strokeWidth={0.1} strokeDasharray="0.4 0.3" />
+                    <line x1={bl.xMax} y1={0} x2={bl.xMax} y2={PISTA.ancho} stroke="#7c3aed" strokeWidth={0.1} strokeDasharray="0.4 0.3" />
+                    <text x={(bl.xMin + bl.xMax) / 2} y={-0.7} textAnchor="middle" fontSize={0.8} fill={trazo.texto} fontFamily="Inter, system-ui, sans-serif">Bloque: {bl.profundidad} m de profundidad · {bl.anchura} m de anchura</text>
+                    {bl.avisos.map((av) => (
+                      <g key={`h-${av.id}`}>
+                        <circle cx={av.x} cy={av.y} r={1.4} fill="none" stroke="#dc2626" strokeWidth={0.12} />
+                        <text x={av.x} y={av.y - 1.7} textAnchor="middle" fontSize={0.7} fill="#dc2626" fontWeight={700} fontFamily="Inter, system-ui, sans-serif">aislado {av.metros} m</text>
+                      </g>
+                    ))}
+                  </g>
+                )
+              })()}
               {(editable ? fase.notas : []).map((n) => (
                 <g key={n.id} onClick={() => removeNota(n.id)} style={tool === 'borrar' ? { cursor: 'pointer' } : undefined}>
                   <rect x={n.x - 0.2} y={n.y - 0.95} width={n.texto.length * 0.52 + 0.4} height={1.3} rx={0.3} fill="rgba(15,18,25,0.78)" />
@@ -675,6 +793,9 @@ export default function PizarraView() {
               ))}
               {accion.piezas.map((p) => (
                 <Piece2D key={p.id} p={p} pos={posiciones[p.id]} ang={orientacionPieza(accion, p, posiciones)} estilo={estiloFichas(accion)} color={colorPieza(accion, p)} selected={p.id === selected} onPointerDown={(e) => onPiecePointerDown(e, p)} />
+              ))}
+              {[...dibujos, ...(dibujo ? [dibujo] : [])].map((d) => (
+                <polyline key={d.id} points={d.puntos.map((q) => q.join(',')).join(' ')} fill="none" stroke={d.color} strokeWidth={0.2} strokeLinecap="round" strokeLinejoin="round" style={{ pointerEvents: 'none' }} />
               ))}
               <text x={PISTA.largo / 2} y={PISTA.ancho + 1.7} textAnchor="middle" fontSize={0.9} fill={trazo.texto} fontFamily="Inter, system-ui, sans-serif">
                 {editable ? `${fase.nombre} · fase ${faseIdx + 1}/${accion.fases.length}` : `Reproduciendo · ${Math.floor(t) + 1} → ${Math.min(Math.floor(t) + 2, accion.fases.length)}`}
