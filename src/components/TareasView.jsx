@@ -5,7 +5,7 @@ import PageHeader from './PageHeader.jsx'
 import TareaModal from './TareaModal.jsx'
 import catalogoRfef from '../tareasCatalogoRfef.json'
 
-function TareaThumb({ fileId }) {
+export function TareaThumb({ fileId }) {
   const [url, setUrl] = useState(null)
   const [isPdf, setIsPdf] = useState(false)
   useEffect(() => {

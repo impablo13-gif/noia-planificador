@@ -303,20 +303,27 @@ export function conceptosDeConsulta(texto) {
   return [...new Set([...directos, ...indirectos])]
 }
 
+const VACIAS = new Set(['tareas', 'tarea', 'para', 'mejorar', 'trabajar', 'ejercicio', 'ejercicios', 'quiero', 'equipo', 'nuestro', 'nuestra', 'como', 'donde', 'cuando', 'sobre'])
+
 export function buscarTareas(tareas, consulta, { analisis = null, max = 30 } = {}) {
   const ids = conceptosDeConsulta(consulta)
   const palabras = norm(consulta).split(/\W+/).filter((w) => w.length > 3)
-  return tareas.map((t) => {
+  const lista = tareas.map((t) => {
     const a = analisis?.get(t.id) || analizarTarea(t)
     let puntos = 0
     const razones = []
     ids.forEach((id) => {
       if (a.provocados.includes(id)) { puntos += 3; razones.push(`sus reglas provocan ${POR_ID[id].label.toLowerCase()}`) } else if (a.declarados.includes(id)) { puntos += 2; razones.push(`dice trabajar ${POR_ID[id].label.toLowerCase()}`) } else if (a.conceptos.includes(id)) puntos += 1
     })
+    // Si la consulta trae conceptos, manda el concepto; las palabras solo desempatan.
+    const porConcepto = puntos
     const texto = norm(textoDe(t))
-    puntos += palabras.filter((w) => texto.includes(w)).length * 0.5
-    return { tarea: t, analisis: a, puntos, razones }
-  }).filter((x) => x.puntos > 0).sort((a, b) => b.puntos - a.puntos).slice(0, max)
+    puntos += palabras.filter((w) => !VACIAS.has(w) && texto.includes(w)).length * 0.5
+    return { tarea: t, analisis: a, puntos, razones, porConcepto }
+  }).filter((x) => (ids.length ? x.porConcepto >= 2 : x.puntos > 0)).sort((a, b) => b.puntos - a.puntos)
+  // Solo las claramente relevantes: al menos la mitad de la puntuación de la mejor.
+  const mejor = lista[0]?.puntos || 0
+  return lista.filter((x) => x.puntos >= mejor * 0.5).slice(0, max)
 }
 
 // ---------- Relaciones ----------

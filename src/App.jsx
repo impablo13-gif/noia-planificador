@@ -39,6 +39,7 @@ import { NAV_GROUPS, ALL_SECTIONS, SUBSECCIONES, PADRE } from './navigation.js'
 import { getUiPrefs, setUiPrefs, aplicarUi, aplicarMenu } from './uiPrefs.js'
 import { menuEsencial, pestanasEsenciales, registrarUso, leerUso } from './menuAdaptativo.js'
 import { acumularTiempo } from './ayudasEntrenador.js'
+import BancoInteligenteView from './components/BancoInteligenteView.jsx'
 import { ProblemaSesionView, ActasLigaView, PortalJugadorView, TextosListosView, RutinaLunesView, SoloHoyView, TiempoView } from './components/AyudasEntrenador.jsx'
 import { edicionActual, disponible, edicionMinima, filtrarNavegacion, filtrarSubsecciones } from './ediciones.js'
 import JornadaView from './components/JornadaView.jsx'
@@ -467,6 +468,7 @@ export default function App() {
           {tab === 'asistente' && <AssistantView />}
           {tab === 'herramientas' && <HerramientasView org={org} onNavigate={setTab} onOrgChange={setOrg} />}
           {tab === 'pizarra' && <PizarraView />}
+          {tab === 'banco' && <BancoInteligenteView />}
           {tab === 'problema' && <ProblemaSesionView />}
           {tab === 'actas' && <ActasLigaView />}
           {tab === 'portal' && <PortalJugadorView />}

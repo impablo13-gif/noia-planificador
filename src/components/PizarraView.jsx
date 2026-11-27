@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Presentation, Play, Pause, SkipBack, SkipForward, ChevronLeft, ChevronRight, Plus, Trash2, Copy, Save, Download, Upload,
   MousePointer2, MoveRight, Type, Eraser, Undo2, Box, Square, Wand2, ArrowUp, ArrowDown, FilePlus2, Image as ImageIcon, Search, Film,
-  Maximize2, Pencil, Eye, ScanEye,
+  Maximize2, Pencil, Eye, ScanEye, RotateCw,
 } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
 import {
@@ -233,6 +233,7 @@ const TOOLS = [
   ...TIPOS_FLECHA.map((t) => ({ id: t.id, label: t.label, icon: MoveRight, arrow: true })),
   { id: 'texto', label: 'Texto', icon: Type },
   { id: 'lapiz', label: 'Lápiz', icon: Pencil },
+  { id: 'orientar', label: 'Orientar', icon: RotateCw },
   { id: 'borrar', label: 'Borrar', icon: Eraser },
 ]
 
@@ -291,6 +292,8 @@ export default function PizarraView() {
   const [dibujos, setDibujos] = useState([])
   const [dibujo, setDibujo] = useState(null)
   const [colorLapiz, setColorLapiz] = useState('#e11d48')
+  // Orientar a mano: clic sobre la ficha = gira 45°; arrastrar = apunta hacia donde arrastras.
+  const [girando, setGirando] = useState(null)
   const importRef = useRef(null)
   const rafRef = useRef(null)
 
@@ -410,6 +413,14 @@ export default function PizarraView() {
       })
       return
     }
+    if (tool === 'orientar') {
+      if (piece.tipo === 'balon' || piece.tipo === 'cono') return
+      svgRef.current.setPointerCapture?.(e.pointerId)
+      setHistory((h) => [...h.slice(-49), accion])
+      setSelected(piece.id)
+      setGirando({ id: piece.id, movido: false })
+      return
+    }
     if (tool !== 'mover') {
       onSvgPointerDown(e)
       return
@@ -440,6 +451,16 @@ export default function PizarraView() {
   }
 
   function onSvgPointerMove(e) {
+    if (girando) {
+      const q = svgPoint(svgRef.current, e)
+      const c = posiciones[girando.id]
+      if (c && Math.hypot(q.x - c.x, q.y - c.y) > 0.5) {
+        const grados = Math.round((Math.atan2(q.y - c.y, q.x - c.x) * 180) / Math.PI)
+        setAccion((a) => ({ ...a, piezas: a.piezas.map((p) => (p.id === girando.id ? { ...p, orientacion: grados } : p)) }))
+        if (!girando.movido) setGirando({ ...girando, movido: true })
+      }
+      return
+    }
     if (dibujo) {
       const q = svgPoint(svgRef.current, e)
       setDibujo((d) => (d ? { ...d, puntos: [...d.puntos, [q.x, q.y]] } : d))
@@ -462,6 +483,17 @@ export default function PizarraView() {
   }
 
   function onSvgPointerUp() {
+    if (girando) {
+      if (!girando.movido) {
+        // Clic sin arrastrar: 45° más en el sentido de las agujas del reloj.
+        const pieza = accion.piezas.find((p) => p.id === girando.id)
+        const actual = Math.round((orientacionPieza(accion, pieza, posiciones) * 180) / Math.PI)
+        const nuevo = ((actual + 45 + 540) % 360) - 180
+        setAccion((a) => ({ ...a, piezas: a.piezas.map((p) => (p.id === girando.id ? { ...p, orientacion: nuevo } : p)) }))
+      }
+      setGirando(null)
+      return
+    }
     if (dibujo) {
       if (dibujo.puntos.length > 1) setDibujos((ds) => [...ds, dibujo])
       setDibujo(null)
@@ -915,6 +947,13 @@ export default function PizarraView() {
                 <button key={e.id} type="button" className={`chip${estiloFichas(accion) === e.id ? ' is-active' : ''}`} aria-pressed={estiloFichas(accion) === e.id} onClick={() => setAccion({ ...accion, estiloFichas: e.id })}>{e.label}</button>
               ))}
             </div>
+            {estiloFichas(accion) !== 'normal' && (
+              <div className="row" style={{ gap: 6, marginTop: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                <button type="button" className={`btn btn-sm ${tool === 'orientar' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setTool(tool === 'orientar' ? 'mover' : 'orientar')} aria-pressed={tool === 'orientar'}><RotateCw size={13} /> Orientar a mano</button>
+                <button type="button" className="btn btn-ghost btn-sm" disabled={!accion.piezas.some((p) => Number.isFinite(p.orientacion))} onClick={() => mutate((a) => { a.piezas.forEach((p) => { delete p.orientacion }); return a })}>Todas en auto</button>
+                {tool === 'orientar' && <small className="muted" style={{ flexBasis: '100%' }}>Pulsa una ficha para girarla 45° o arrastra desde ella hacia donde debe mirar.</small>}
+              </div>
+            )}
             {selPiece && selPiece.tipo !== 'balon' && selPiece.tipo !== 'cono' && estiloFichas(accion) !== 'normal' && (
               <div className="range-label" style={{ marginTop: 8, flexWrap: 'wrap' }}>
                 <span>Orientación</span>
