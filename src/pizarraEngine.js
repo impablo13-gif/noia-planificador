@@ -191,19 +191,71 @@ export function orientacionPieza(accion, p, pos) {
   return Math.atan2(b.y - yo.y, b.x - yo.x)
 }
 
-// Silueta de la ficha vista desde arriba, mirando a +x (luego se gira con la
-// orientación): cuerpo redondo y dos brazos largos a los lados, a la altura
-// del centro. Rutas SVG para que la
-// pizarra (SVG) y el vídeo (canvas, Path2D) dibujen lo mismo.
-export function siluetaFicha(R) {
-  const f = (n) => Math.round(n * 1000) / 1000
-  const cuerpo = `M ${f(R)} 0 A ${f(R)} ${f(R)} 0 1 0 ${f(-R)} 0 A ${f(R)} ${f(R)} 0 1 0 ${f(R)} 0 Z`
+// Cómo se dibujan los jugadores: ficha redonda, ficha orientada (con brazos)
+// o muñequito de pie. Se guarda en la acción (`estiloFichas`).
+export const ESTILOS_FICHA = [
+  { id: 'normal', label: 'Normales' },
+  { id: 'orientada', label: 'Orientadas' },
+  { id: 'muneco', label: 'Muñequitos' },
+]
+export const estiloFichas = (accion) => (ESTILOS_FICHA.some((e) => e.id === accion?.estiloFichas) ? accion.estiloFichas : 'orientada')
+
+const f3 = (n) => Math.round(n * 1000) / 1000
+const circulo = (R) => `M ${f3(R)} 0 A ${f3(R)} ${f3(R)} 0 1 0 ${f3(-R)} 0 A ${f3(R)} ${f3(R)} 0 1 0 ${f3(R)} 0 Z`
+
+// Silueta vista desde arriba, mirando a +x (luego se gira con la
+// orientación): cuerpo redondo y dos brazos que salen del hombro en diagonal
+// hacia delante y hacia fuera. Rutas SVG para que la pizarra (SVG), la 3D y
+// el vídeo (canvas, Path2D) dibujen lo mismo. Con estilo 'normal', sin brazos.
+export function siluetaFicha(R, estilo = 'orientada') {
   const brazo = (lado) => {
-    const cx = R * 0.08
-    const cy = lado * R * 1.18
-    const rx = R * 0.78
+    const phi = (lado * 40 * Math.PI) / 180
+    const cx = R * 0.05 + Math.cos(phi) * R * 0.55
+    const cy = lado * R * 0.72 + Math.sin(phi) * R * 0.55
+    const rx = R * 0.68
     const ry = R * 0.36
-    return `M ${f(cx - rx)} ${f(cy)} A ${f(rx)} ${f(ry)} 0 1 0 ${f(cx + rx)} ${f(cy)} A ${f(rx)} ${f(ry)} 0 1 0 ${f(cx - rx)} ${f(cy)} Z`
+    const dx = Math.cos(phi) * rx
+    const dy = Math.sin(phi) * rx
+    const rot = f3((phi * 180) / Math.PI)
+    return `M ${f3(cx - dx)} ${f3(cy - dy)} A ${f3(rx)} ${f3(ry)} ${rot} 1 0 ${f3(cx + dx)} ${f3(cy + dy)} A ${f3(rx)} ${f3(ry)} ${rot} 1 0 ${f3(cx - dx)} ${f3(cy - dy)} Z`
   }
-  return { cuerpo, brazos: [brazo(-1), brazo(1)] }
+  return { cuerpo: circulo(R), brazos: estilo === 'normal' ? [] : [brazo(-1), brazo(1)] }
+}
+
+// Muñequito de pie (vista de frente, sin girar), centrado en la posición:
+// cabeza y camiseta. Su orientación se ve en la huella del suelo.
+export function figuraMuneco(R) {
+  const w = R * 0.78
+  const top = -R * 0.62
+  const bot = R * 1.0
+  const q = R * 0.38
+  return {
+    cabeza: { cx: 0, cy: f3(-R * 1.12), r: f3(R * 0.42) },
+    cuerpo: `M ${f3(-w)} ${f3(top + q)} Q ${f3(-w)} ${f3(top)} ${f3(-w + q)} ${f3(top)} H ${f3(w - q)} Q ${f3(w)} ${f3(top)} ${f3(w)} ${f3(top + q)} V ${f3(bot - q)} Q ${f3(w)} ${f3(bot)} ${f3(w - q)} ${f3(bot)} H ${f3(-w + q)} Q ${f3(-w)} ${f3(bot)} ${f3(-w)} ${f3(bot - q)} Z`,
+    numeroY: f3(R * 0.42),
+  }
+}
+
+// Color de cada ficha: el suyo propio si se le ha puesto uno; si no, el de su
+// equipo, y los porteros con su propio color (por defecto verde y morado).
+export const COLOR_PORTERO = { A: '#16a34a', B: '#7c3aed' }
+export function colorPieza(accion, p) {
+  if (p.color) return p.color
+  if (p.tipo === 'portero') return accion.colores?.[`P${p.equipo}`] || COLOR_PORTERO[p.equipo] || '#888'
+  return accion.colores?.[p.equipo] || '#888'
+}
+
+// Fondos de pista a elegir (se guarda en la acción, `fondo`): tonos de parquet
+// y azul. Sobre fondos oscuros las líneas y flechas pasan a claras.
+export const FONDOS_PISTA = [
+  { id: 'parquet', label: 'Parquet claro', suelo: '#ecd7b0', alterno: '#e7cfa4', junta: '#d6b98a', entorno: '#d9bd8e', oscuro: false },
+  { id: 'parquet-miel', label: 'Parquet miel', suelo: '#dcb27a', alterno: '#d5a96f', junta: '#bf925a', entorno: '#b98950', oscuro: false },
+  { id: 'parquet-oscuro', label: 'Parquet oscuro', suelo: '#a8703f', alterno: '#9f683a', junta: '#87562e', entorno: '#6e4526', oscuro: true },
+  { id: 'azul', label: 'Azul', suelo: '#3b7bd6', alterno: '#3674cf', junta: null, entorno: '#1f4f99', oscuro: true },
+]
+export const fondoPista = (accion) => FONDOS_PISTA.find((f) => f.id === accion?.fondo) || FONDOS_PISTA[0]
+export function coloresTrazo(fondo) {
+  return fondo.oscuro
+    ? { lineas: 'rgba(255,255,255,0.92)', texto: 'rgba(255,255,255,0.8)', flechas: { desplazamiento: '#ffffff', pase: '#ffe066', conduccion: '#ffffff', tiro: '#ff6b6b', bloqueo: '#9ef0c6', linea: 'rgba(255,255,255,0.7)' } }
+    : { lineas: 'rgba(35,50,74,0.85)', texto: 'rgba(60,44,20,0.75)', flechas: { desplazamiento: '#1f2937', pase: '#b45309', conduccion: '#1f2937', tiro: '#dc2626', bloqueo: '#047857', linea: 'rgba(31,41,55,0.6)' } }
 }

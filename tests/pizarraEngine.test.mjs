@@ -70,10 +70,33 @@ test('vídeo: MP4 si el navegador lo graba, si no WebM', async () => {
   assert.equal(formatoVideo((t) => t.includes('mp4a'), { audio: true }).ext, 'mp4')
 })
 
-test('silueta de la ficha: cuerpo y dos brazos simétricos', async () => {
-  const { siluetaFicha } = await import('../src/pizarraEngine.js')
+test('estilos de ficha: normal sin brazos, orientada con brazos en diagonal, muñequito', async () => {
+  const { siluetaFicha, figuraMuneco, estiloFichas } = await import('../src/pizarraEngine.js')
+  assert.equal(siluetaFicha(1, 'normal').brazos.length, 0)
   const s = siluetaFicha(1)
   assert.equal(s.cuerpo, 'M 1 0 A 1 1 0 1 0 -1 0 A 1 1 0 1 0 1 0 Z')
   assert.equal(s.brazos.length, 2)
-  assert.equal(s.brazos[0].replace(/-1.18/g, 'Y'), s.brazos[1].replace(/1.18/g, 'Y'))
+  assert.match(s.brazos[1], / 40 1 0 /)
+  assert.match(s.brazos[0], / -40 1 0 /)
+  assert.ok(figuraMuneco(1).cabeza.cy < 0)
+  assert.equal(estiloFichas({}), 'orientada')
+  assert.equal(estiloFichas({ estiloFichas: 'muneco' }), 'muneco')
+})
+
+test('colores: porteros con color propio y fichas con color personalizado', async () => {
+  const { colorPieza, nuevaAccion, COLOR_PORTERO } = await import('../src/pizarraEngine.js')
+  const a = nuevaAccion()
+  const pz = (id) => a.piezas.find((p) => p.id === id)
+  assert.equal(colorPieza(a, pz('a1')), a.colores.A)
+  assert.equal(colorPieza(a, pz('a0')), COLOR_PORTERO.A)
+  assert.equal(colorPieza({ ...a, colores: { ...a.colores, PB: '#000000' } }, pz('b0')), '#000000')
+  assert.equal(colorPieza(a, { ...pz('b2'), color: '#123456' }), '#123456')
+})
+
+test('fondos de pista: parquet claro por defecto y trazos claros en fondos oscuros', async () => {
+  const { fondoPista, coloresTrazo } = await import('../src/pizarraEngine.js')
+  assert.equal(fondoPista({}).id, 'parquet')
+  assert.equal(fondoPista({ fondo: 'azul' }).id, 'azul')
+  assert.equal(coloresTrazo(fondoPista({ fondo: 'azul' })).flechas.desplazamiento, '#ffffff')
+  assert.equal(coloresTrazo(fondoPista({})).flechas.desplazamiento, '#1f2937')
 })

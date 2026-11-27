@@ -1,7 +1,7 @@
 // Exporta una acción de la pizarra a vídeo (MP4 o WebM): dibuja cada fotograma en un
 // <canvas> con las mismas posiciones interpoladas que la vista 2D y lo graba
 // con MediaRecorder (nativo del navegador, sin dependencias ni servidor).
-import { PISTA, posicionesEnTiempo, avanzar, duracionTotal, orientacionPieza, siluetaFicha } from './pizarraEngine.js'
+import { PISTA, posicionesEnTiempo, avanzar, duracionTotal, orientacionPieza, siluetaFicha, figuraMuneco, estiloFichas, colorPieza, fondoPista, coloresTrazo } from './pizarraEngine.js'
 
 const W = 1280
 const H = 720
@@ -12,26 +12,25 @@ const OY = (H - PISTA.ancho * S) / 2
 const px = (x) => M + x * S
 const py = (y) => OY + y * S
 
-const COLOR_FLECHA = { desplazamiento: '#1f2937', pase: '#b45309', conduccion: '#1f2937', tiro: '#dc2626', bloqueo: '#047857', linea: 'rgba(31,41,55,0.6)' }
 
-function pista(ctx) {
+function pista(ctx, fondo) {
   // Parquet claro, igual que en la pizarra: tablillas de 6 x 0,6 m.
-  ctx.fillStyle = '#d9bd8e'
+  ctx.fillStyle = fondo.entorno
   ctx.fillRect(0, 0, W, H)
-  ctx.fillStyle = '#ecd7b0'
+  ctx.fillStyle = fondo.suelo
   ctx.fillRect(px(0), py(0), PISTA.largo * S, PISTA.ancho * S)
-  ctx.strokeStyle = '#d6b98a'
+  ctx.strokeStyle = fondo.junta || 'transparent'
   ctx.lineWidth = 1
   for (let fila = 0; fila < PISTA.ancho / 0.6; fila++) {
     const y0 = py(fila * 0.6)
-    if (fila % 2) { ctx.fillStyle = '#e7cfa4'; ctx.fillRect(px(0), y0, PISTA.largo * S, 0.6 * S) }
+    if (fila % 2) { ctx.fillStyle = fondo.alterno; ctx.fillRect(px(0), y0, PISTA.largo * S, 0.6 * S) }
     ctx.beginPath()
     ctx.moveTo(px(0), y0)
     ctx.lineTo(px(PISTA.largo), y0)
     for (let x = fila % 2 ? 3 : 0; x < PISTA.largo; x += 6) { ctx.moveTo(px(x), y0); ctx.lineTo(px(x), y0 + 0.6 * S) }
     ctx.stroke()
   }
-  ctx.strokeStyle = 'rgba(35,50,74,0.85)'
+  ctx.strokeStyle = coloresTrazo(fondo).lineas
   ctx.lineWidth = 3
   ctx.strokeRect(px(0), py(0), PISTA.largo * S, PISTA.ancho * S)
   ctx.beginPath()
@@ -57,10 +56,10 @@ function pista(ctx) {
   ctx.strokeRect(px(40), py(8.5), S, 3 * S)
 }
 
-function flecha(ctx, f, alpha) {
+function flecha(ctx, f, alpha, colores) {
   ctx.save()
   ctx.globalAlpha = alpha
-  ctx.strokeStyle = COLOR_FLECHA[f.tipo] || '#fff'
+  ctx.strokeStyle = colores[f.tipo] || '#fff'
   ctx.fillStyle = ctx.strokeStyle
   ctx.lineWidth = f.tipo === 'tiro' ? 6 : 4
   ctx.setLineDash(f.tipo === 'pase' ? [14, 10] : f.tipo === 'linea' ? [8, 8] : f.tipo === 'conduccion' ? [4, 6] : [])
@@ -88,11 +87,13 @@ function flecha(ctx, f, alpha) {
 }
 
 export function dibujarFrame(ctx, accion, t) {
-  pista(ctx)
+  const fondo = fondoPista(accion)
+  const trazo = coloresTrazo(fondo)
+  pista(ctx, fondo)
   const pos = posicionesEnTiempo(accion, t)
   const i = Math.floor(t)
   const enFase = Math.abs(t - Math.round(t)) < 1e-6
-  ;(accion.fases[i]?.flechas || []).forEach((f) => flecha(ctx, f, enFase ? 1 : 0.35))
+  ;(accion.fases[i]?.flechas || []).forEach((f) => flecha(ctx, f, enFase ? 1 : 0.35, trazo.flechas))
   accion.piezas.forEach((p) => {
     const q = pos[p.id]
     if (!q) return
@@ -124,35 +125,68 @@ export function dibujarFrame(ctx, accion, t) {
       return
     }
     const r = 0.72 * S
-    // Jugador visto desde arriba (misma silueta que la pizarra), girado hacia donde mira.
-    const sil = siluetaFicha(0.72)
+    const estilo = estiloFichas(accion)
+    const color = colorPieza(accion, p)
+    const borde = p.tipo === 'portero' ? '#ffd43b' : 'rgba(255,255,255,0.95)'
+    // Visto desde arriba (misma silueta que la pizarra), girado hacia donde mira.
+    const sil = siluetaFicha(estilo === 'muneco' ? 0.72 * 0.85 : 0.72, estilo)
     ctx.save()
     ctx.translate(x, y)
     ctx.rotate(orientacionPieza(accion, p, pos))
     ctx.scale(S, S)
-    ctx.save()
-    ctx.translate(0.07, 0.1)
-    ctx.fillStyle = 'rgba(60,40,10,0.28)'
-    ctx.fill(new Path2D(sil.cuerpo))
-    ctx.restore()
-    ctx.fillStyle = accion.colores[p.equipo] || '#888'
+    if (estilo === 'muneco') ctx.globalAlpha = 0.4
+    else {
+      ctx.save()
+      ctx.translate(0.07, 0.1)
+      ctx.fillStyle = 'rgba(60,40,10,0.28)'
+      ctx.fill(new Path2D(sil.cuerpo))
+      ctx.restore()
+    }
+    ctx.fillStyle = color
     ctx.strokeStyle = 'rgba(255,255,255,0.95)'
     ctx.lineWidth = 0.07
-    sil.brazos.forEach((d) => { const b = new Path2D(d); ctx.fill(b); ctx.stroke(b) })
+    sil.brazos.forEach((d) => { const b = new Path2D(d); ctx.fill(b); if (estilo !== 'muneco') ctx.stroke(b) })
     const cuerpo = new Path2D(sil.cuerpo)
-    ctx.strokeStyle = p.tipo === 'portero' ? '#ffd43b' : 'rgba(255,255,255,0.95)'
-    ctx.lineWidth = p.tipo === 'portero' ? 0.18 : 0.11
     ctx.fill(cuerpo)
-    ctx.stroke(cuerpo)
+    if (estilo !== 'muneco') {
+      ctx.strokeStyle = borde
+      ctx.lineWidth = p.tipo === 'portero' ? 0.18 : 0.11
+      ctx.stroke(cuerpo)
+    }
     ctx.restore()
     ctx.fillStyle = '#fff'
-    ctx.font = `700 ${Math.round(r)}px Inter, system-ui, sans-serif`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText(p.etiqueta || '', x, y + 1)
+    if (estilo === 'muneco') {
+      // Muñequito de pie encima de su huella.
+      const fig = figuraMuneco(0.72)
+      const oy = y - 0.72 * 0.8 * S
+      ctx.save()
+      ctx.translate(x, oy)
+      ctx.scale(S, S)
+      const torso = new Path2D(fig.cuerpo)
+      ctx.fillStyle = color
+      ctx.strokeStyle = borde
+      ctx.lineWidth = 0.09
+      ctx.fill(torso)
+      ctx.stroke(torso)
+      ctx.beginPath()
+      ctx.arc(fig.cabeza.cx, fig.cabeza.cy, fig.cabeza.r, 0, Math.PI * 2)
+      ctx.fillStyle = '#f3d2b3'
+      ctx.fill()
+      ctx.lineWidth = 0.08
+      ctx.stroke()
+      ctx.restore()
+      ctx.fillStyle = '#fff'
+      ctx.font = `700 ${Math.round(0.62 * S)}px Inter, system-ui, sans-serif`
+      ctx.fillText(p.etiqueta || '', x, oy + fig.numeroY * S)
+    } else {
+      ctx.font = `700 ${Math.round(r)}px Inter, system-ui, sans-serif`
+      ctx.fillText(p.etiqueta || '', x, y + 1)
+    }
   })
   // Rótulo con nombre de la acción y fase.
-  ctx.fillStyle = 'rgba(60,44,20,0.85)'
+  ctx.fillStyle = trazo.texto
   ctx.font = '600 22px Inter, system-ui, sans-serif'
   ctx.textAlign = 'left'
   ctx.textBaseline = 'top'

@@ -604,3 +604,11 @@ partidos antiguos para tenerlas).
 - **Vídeo en MP4**: la pizarra y la grabación narrada de vídeo graban en MP4
   si el navegador lo permite (Chrome/Edge/Safari recientes) y si no en WebM
   (src/pizarraVideo.js formatoVideo).
+- **Pizarra, 2ª vuelta** (27/11/2026): tres tipos de ficha a elegir por
+  acción: *Normales* (redondas), *Orientadas* (dos brazos que salen del hombro
+  en diagonal hacia delante; en 3D la ficha va tumbada en el suelo y gira) y
+  *Muñequitos* (figura de pie con su huella orientada en el suelo, también en
+  3D). Porteros con color propio (verde y morado por defecto), colores
+  editables (equipo, rival, porteros) y color propio por ficha. Fondo de pista
+  a elegir: parquet claro, miel, oscuro o azul; en fondos oscuros líneas y
+  flechas pasan a claras. Todo igual en el vídeo MP4.

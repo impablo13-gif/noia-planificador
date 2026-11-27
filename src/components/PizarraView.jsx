@@ -5,14 +5,16 @@ import {
 } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
 import {
-  PISTA, TIPOS_FLECHA, nuevaAccion, posicionesFase, posicionesEnTiempo, avanzar, faseDesdeFlechas, duracionTotal, clamp, pid, validarAccion, orientacionPieza, siluetaFicha,
+  PISTA, TIPOS_FLECHA, nuevaAccion, posicionesFase, posicionesEnTiempo, avanzar, faseDesdeFlechas, duracionTotal, clamp, pid, validarAccion, orientacionPieza, siluetaFicha, figuraMuneco, ESTILOS_FICHA, estiloFichas, colorPieza, FONDOS_PISTA, fondoPista, coloresTrazo,
 } from '../pizarraEngine.js'
 import { grabarVideo, videoSoportado } from '../pizarraVideo.js'
 import { getPizarraAcciones, savePizarraAccion, removePizarraAccion, ACCION_CATEGORIAS, getTareas, getMatches, getOpponents } from '../db.js'
 
 const VIEWBOX = `-2 -2.5 ${PISTA.largo + 4} ${PISTA.ancho + 5}`
 const R = 0.72
-const SILUETA = siluetaFicha(R)
+const SILUETAS = { normal: siluetaFicha(R, 'normal'), orientada: siluetaFicha(R), muneco: siluetaFicha(R * 0.85) }
+const MUNECO = figuraMuneco(R)
+const grados = (ang) => (ang * 180) / Math.PI
 
 // ---------- Pista (compartida por 2D y 3D) ----------
 
@@ -80,22 +82,22 @@ function Arrow({ f, color, onClick, opacity = 1 }) {
   )
 }
 
-// Colores pensados para el parquet claro (antes eran claros sobre pista azul).
-const ARROW_COLORS = { desplazamiento: '#1f2937', pase: '#b45309', conduccion: '#1f2937', tiro: '#dc2626', bloqueo: '#047857', linea: 'rgba(31,41,55,0.6)' }
 
-function ArrowDefs() {
+function ArrowDefs({ fondo = FONDOS_PISTA[0] }) {
+  const trazo = coloresTrazo(fondo)
   return (
     <defs>
-      {Object.entries(ARROW_COLORS).map(([tipo, c]) => (
+      {Object.entries(trazo.flechas).map(([tipo, c]) => (
         <marker key={tipo} id={`head-${tipo}`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
           <path d="M 0 0 L 10 5 L 0 10 z" fill={c} />
         </marker>
       ))}
       {/* Parquet claro: tablillas de 6 x 0,6 m con juntas alternas. */}
+      {/* Suelo: tablillas de 6 x 0,6 m con juntas alternas (liso si el fondo no tiene juntas). */}
       <pattern id="parquet" width={6} height={1.2} patternUnits="userSpaceOnUse">
-        <rect width={6} height={1.2} fill="#ecd7b0" />
-        <rect y={0.6} width={6} height={0.6} fill="#e7cfa4" />
-        <path d="M 0 0.6 H 6 M 0 1.2 H 6 M 0 0 V 0.6 M 3 0.6 V 1.2" stroke="#d6b98a" strokeWidth={0.03} />
+        <rect width={6} height={1.2} fill={fondo.suelo} />
+        <rect y={0.6} width={6} height={0.6} fill={fondo.alterno} />
+        {fondo.junta && <path d="M 0 0.6 H 6 M 0 1.2 H 6 M 0 0 V 0.6 M 3 0.6 V 1.2" stroke={fondo.junta} strokeWidth={0.03} />}
       </pattern>
       <linearGradient id="parquet-brillo" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stopColor="#fff" stopOpacity={0.22} />
@@ -110,26 +112,48 @@ function ArrowDefs() {
   )
 }
 
-function Piece2D({ p, pos, ang = 0, colores, onPointerDown, selected }) {
+function Piece2D({ p, pos, ang = 0, estilo = 'orientada', color = '#888', onPointerDown, selected }) {
   if (p.tipo === 'balon') {
     return <circle cx={pos.x} cy={pos.y} r={0.45} fill="url(#ball-grad)" stroke="#1d2230" strokeWidth={0.1} onPointerDown={onPointerDown} style={{ cursor: 'grab' }} />
   }
   if (p.tipo === 'cono') {
     return <path d={`M ${pos.x} ${pos.y - 0.6} L ${pos.x + 0.55} ${pos.y + 0.45} L ${pos.x - 0.55} ${pos.y + 0.45} Z`} fill="#ff9f1c" stroke="#7a4300" strokeWidth={0.07} onPointerDown={onPointerDown} style={{ cursor: 'grab' }} />
   }
-  const color = colores[p.equipo] || '#888'
+  const borde = p.tipo === 'portero' ? '#ffd43b' : 'rgba(255,255,255,0.95)'
+  const sil = SILUETAS[estilo] || SILUETAS.orientada
+  const giro = `translate(${pos.x} ${pos.y}) rotate(${grados(ang)})`
+  const texto = (y, size) => (
+    <text x={pos.x} y={y} textAnchor="middle" fontSize={size} fontWeight={700} fill="#fff" fontFamily="Inter, system-ui, sans-serif" style={{ pointerEvents: 'none' }}>{p.etiqueta}</text>
+  )
+  const anillo = selected && <circle cx={pos.x} cy={pos.y} r={R + 0.35} fill="none" stroke="#23324a" strokeWidth={0.08} strokeDasharray="0.3 0.2" />
+  if (estilo === 'muneco') {
+    // Huella en el suelo (hacia dónde mira) y el muñequito de pie encima.
+    return (
+      <g onPointerDown={onPointerDown} style={{ cursor: 'grab' }}>
+        <g transform={giro} fill={color} opacity={0.4}>
+          {sil.brazos.map((d) => <path key={d} d={d} />)}
+          <path d={sil.cuerpo} />
+        </g>
+        <g transform={`translate(${pos.x} ${pos.y - R * 0.8})`}>
+          <path d={MUNECO.cuerpo} transform="translate(0.06 0.08)" fill="rgba(60,40,10,0.25)" />
+          <path d={MUNECO.cuerpo} fill={color} stroke={borde} strokeWidth={0.09} />
+          <circle cx={MUNECO.cabeza.cx} cy={MUNECO.cabeza.cy} r={MUNECO.cabeza.r} fill="#f3d2b3" stroke={borde} strokeWidth={0.08} />
+        </g>
+        {texto(pos.y - R * 0.8 + MUNECO.numeroY + 0.2, 0.62)}
+        {anillo}
+      </g>
+    )
+  }
   return (
     <g onPointerDown={onPointerDown} style={{ cursor: 'grab' }}>
-      {/* Jugador visto desde arriba: brazos (detrás), cuerpo con espalda estrecha, girado hacia donde mira. */}
-      <g transform={`translate(${pos.x} ${pos.y}) rotate(${(ang * 180) / Math.PI})`}>
-        <path d={SILUETA.cuerpo} transform="translate(0.07 0.1)" fill="rgba(60,40,10,0.28)" />
-        {SILUETA.brazos.map((d) => <path key={d} d={d} fill={color} stroke="rgba(255,255,255,0.95)" strokeWidth={0.07} />)}
-        <path d={SILUETA.cuerpo} fill={color} stroke={p.tipo === 'portero' ? '#ffd43b' : 'rgba(255,255,255,0.95)'} strokeWidth={p.tipo === 'portero' ? 0.18 : 0.11} />
+      {/* Visto desde arriba y girado hacia donde mira: brazos (detrás) y cuerpo. */}
+      <g transform={giro}>
+        <path d={sil.cuerpo} transform="translate(0.07 0.1)" fill="rgba(60,40,10,0.28)" />
+        {sil.brazos.map((d) => <path key={d} d={d} fill={color} stroke="rgba(255,255,255,0.95)" strokeWidth={0.07} />)}
+        <path d={sil.cuerpo} fill={color} stroke={borde} strokeWidth={p.tipo === 'portero' ? 0.18 : 0.11} />
       </g>
-      {selected && <circle cx={pos.x} cy={pos.y} r={R + 0.35} fill="none" stroke="#23324a" strokeWidth={0.08} strokeDasharray="0.3 0.2" />}
-      <text x={pos.x} y={pos.y + 0.27} textAnchor="middle" fontSize={0.76} fontWeight={700} fill="#fff" fontFamily="Inter, system-ui, sans-serif" style={{ pointerEvents: 'none' }}>
-        {p.etiqueta}
-      </text>
+      {anillo}
+      {texto(pos.y + 0.27, 0.76)}
     </g>
   )
 }
@@ -140,6 +164,8 @@ function Piece2D({ p, pos, ang = 0, colores, onPointerDown, selected }) {
 // interpoladas que la 2D: no es un motor 3D, pero da la lectura espacial
 // (profundidad, altura del balón, distancias entre líneas) sin dependencias.
 function Court3D({ accion, posiciones, flechas, tilt, rot }) {
+  const fondo = fondoPista(accion)
+  const trazo = coloresTrazo(fondo)
   const W = 880
   const H = W / 2
   const sx = W / PISTA.largo
@@ -148,11 +174,11 @@ function Court3D({ accion, posiciones, flechas, tilt, rot }) {
     <div className="court3d" style={{ perspective: '1400px' }}>
       <div className="court3d__plane" style={{ width: W, height: H, transform: `rotateX(${tilt}deg) rotateZ(${rot}deg)` }}>
         <svg viewBox={`0 0 ${PISTA.largo} ${PISTA.ancho}`} width={W} height={H} className="court3d__floor">
-          <ArrowDefs />
+          <ArrowDefs fondo={fondo} />
           <rect x={0} y={0} width={PISTA.largo} height={PISTA.ancho} fill="url(#parquet)" />
           <rect x={0} y={0} width={PISTA.largo} height={PISTA.ancho} fill="url(#parquet-brillo)" />
-          <CourtLines />
-          {flechas.map((f) => <Arrow key={f.id} f={f} color={ARROW_COLORS[f.tipo]} />)}
+          <CourtLines stroke={trazo.lineas} />
+          {flechas.map((f) => <Arrow key={f.id} f={f} color={trazo.flechas[f.tipo]} />)}
         </svg>
         {accion.piezas.map((p) => {
           const pos = posiciones[p.id]
@@ -160,20 +186,35 @@ function Court3D({ accion, posiciones, flechas, tilt, rot }) {
           const left = pos.x * sx
           const top = pos.y * sx
           const isBall = p.tipo === 'balon'
+          const estilo = estiloFichas(accion)
           const lift = isBall ? 10 + pos.z * sx : 0
           return (
             <div key={p.id} className="court3d__piece" style={{ left, top, transform: 'translate(-50%, -50%)' }}>
               <div className={`court3d__shadow${isBall ? ' court3d__shadow--ball' : ''}`} style={isBall ? { opacity: Math.max(0.25, 0.6 - pos.z * 0.15) } : undefined} />
+              {!isBall && p.tipo !== 'cono' && estilo !== 'normal' && (
+                // Ficha orientada tumbada en el suelo (o huella del muñequito): gira con la pista.
+                <svg className="court3d__ficha" viewBox="-1.3 -1.3 2.6 2.6" width={2.6 * sx} height={2.6 * sx} style={{ left: -1.3 * sx, top: -1.3 * sx, opacity: estilo === 'muneco' ? 0.45 : 1 }}>
+                  <g transform={`rotate(${grados(orientacionPieza(accion, p, posiciones))})`}>
+                    {SILUETAS[estilo].brazos.map((d) => <path key={d} d={d} fill={colorPieza(accion, p)} stroke="#fff" strokeWidth={0.07} />)}
+                    <path d={SILUETAS[estilo].cuerpo} fill={colorPieza(accion, p)} stroke={p.tipo === 'portero' ? '#ffd43b' : '#fff'} strokeWidth={0.11} />
+                  </g>
+                  {estilo === 'orientada' && <text y={0.27} textAnchor="middle" fontSize={0.76} fontWeight={700} fill="#fff" fontFamily="Inter, system-ui, sans-serif">{p.etiqueta}</text>}
+                </svg>
+              )}
               <div className="court3d__stand" style={{ transform: `${counter} translateY(${-lift}px)` }}>
                 {isBall ? (
                   <div className="court3d__ball" />
                 ) : p.tipo === 'cono' ? (
                   <div className="court3d__cone" />
-                ) : (
-                  <div className={`court3d__player${p.tipo === 'portero' ? ' is-gk' : ''}`} style={{ '--team': accion.colores[p.equipo] }}>
+                ) : estilo === 'muneco' ? (
+                  <div className={`court3d__muneco${p.tipo === 'portero' ? ' is-gk' : ''}`} style={{ '--team': colorPieza(accion, p) }}>
                     <span>{p.etiqueta}</span>
                   </div>
-                )}
+                ) : estilo === 'normal' ? (
+                  <div className={`court3d__player${p.tipo === 'portero' ? ' is-gk' : ''}`} style={{ '--team': colorPieza(accion, p) }}>
+                    <span>{p.etiqueta}</span>
+                  </div>
+                ) : null}
               </div>
             </div>
           )
@@ -261,6 +302,8 @@ export default function PizarraView() {
   const editable = !playing && Math.abs(t - faseIdx) < 1e-6
   const fase = accion.fases[faseIdx]
   const posiciones = useMemo(() => posicionesEnTiempo(accion, t), [accion, t])
+  const fondo = fondoPista(accion)
+  const trazo = coloresTrazo(fondo)
   const flechasVisibles = editable ? fase.flechas : accion.fases[Math.floor(t)]?.flechas || []
   const tareas = useMemo(() => getTareas(), [])
   const matches = useMemo(() => {
@@ -615,15 +658,15 @@ export default function PizarraView() {
               role="img"
               aria-label={`Pista con ${accion.piezas.length} piezas, fase ${faseIdx + 1} de ${accion.fases.length}`}
             >
-              <ArrowDefs />
-              <rect x={-2} y={-2.5} width={PISTA.largo + 4} height={PISTA.ancho + 5} fill="#d9bd8e" />
+              <ArrowDefs fondo={fondo} />
+              <rect x={-2} y={-2.5} width={PISTA.largo + 4} height={PISTA.ancho + 5} fill={fondo.entorno} />
               <rect x={0} y={0} width={PISTA.largo} height={PISTA.ancho} fill="url(#parquet)" />
               <rect x={0} y={0} width={PISTA.largo} height={PISTA.ancho} fill="url(#parquet-brillo)" />
-              <CourtLines />
+              <CourtLines stroke={trazo.lineas} />
               {flechasVisibles.map((f) => (
-                <Arrow key={f.id} f={f} color={ARROW_COLORS[f.tipo]} opacity={editable ? 1 : 0.35} onClick={() => removeFlecha(f.id)} />
+                <Arrow key={f.id} f={f} color={trazo.flechas[f.tipo]} opacity={editable ? 1 : 0.35} onClick={() => removeFlecha(f.id)} />
               ))}
-              {draft && <Arrow f={draft} color={ARROW_COLORS[draft.tipo]} opacity={0.8} />}
+              {draft && <Arrow f={draft} color={trazo.flechas[draft.tipo]} opacity={0.8} />}
               {(editable ? fase.notas : []).map((n) => (
                 <g key={n.id} onClick={() => removeNota(n.id)} style={tool === 'borrar' ? { cursor: 'pointer' } : undefined}>
                   <rect x={n.x - 0.2} y={n.y - 0.95} width={n.texto.length * 0.52 + 0.4} height={1.3} rx={0.3} fill="rgba(15,18,25,0.78)" />
@@ -631,9 +674,9 @@ export default function PizarraView() {
                 </g>
               ))}
               {accion.piezas.map((p) => (
-                <Piece2D key={p.id} p={p} pos={posiciones[p.id]} ang={orientacionPieza(accion, p, posiciones)} colores={accion.colores} selected={p.id === selected} onPointerDown={(e) => onPiecePointerDown(e, p)} />
+                <Piece2D key={p.id} p={p} pos={posiciones[p.id]} ang={orientacionPieza(accion, p, posiciones)} estilo={estiloFichas(accion)} color={colorPieza(accion, p)} selected={p.id === selected} onPointerDown={(e) => onPiecePointerDown(e, p)} />
               ))}
-              <text x={PISTA.largo / 2} y={PISTA.ancho + 1.7} textAnchor="middle" fontSize={0.9} fill="rgba(60,44,20,0.75)" fontFamily="Inter, system-ui, sans-serif">
+              <text x={PISTA.largo / 2} y={PISTA.ancho + 1.7} textAnchor="middle" fontSize={0.9} fill={trazo.texto} fontFamily="Inter, system-ui, sans-serif">
                 {editable ? `${fase.nombre} · fase ${faseIdx + 1}/${accion.fases.length}` : `Reproduciendo · ${Math.floor(t) + 1} → ${Math.min(Math.floor(t) + 2, accion.fases.length)}`}
               </text>
             </svg>
@@ -710,19 +753,40 @@ export default function PizarraView() {
             <div className="piece-buttons">
               <button type="button" className="btn btn-secondary btn-sm" onClick={() => addPieza('jugador', 'A')}><span className="dot" style={{ background: accion.colores.A }} /> Jugador</button>
               <button type="button" className="btn btn-secondary btn-sm" onClick={() => addPieza('jugador', 'B')}><span className="dot" style={{ background: accion.colores.B }} /> Rival</button>
-              <button type="button" className="btn btn-secondary btn-sm" onClick={() => addPieza('portero', 'A')}><span className="dot dot--gk" style={{ background: accion.colores.A }} /> Portero</button>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => addPieza('portero', 'A')}><span className="dot dot--gk" style={{ background: colorPieza(accion, { tipo: 'portero', equipo: 'A' }) }} /> Portero</button>
               <button type="button" className="btn btn-secondary btn-sm" onClick={() => addPieza('cono', null)}>▲ Cono</button>
             </div>
             <div className="row" style={{ gap: 10, marginTop: 8 }}>
               <label className="range-label">Equipo <input type="color" value={accion.colores.A} onChange={(e) => mutate((a) => { a.colores.A = e.target.value; return a })} /></label>
               <label className="range-label">Rival <input type="color" value={accion.colores.B} onChange={(e) => mutate((a) => { a.colores.B = e.target.value; return a })} /></label>
+              <label className="range-label">Portero <input type="color" value={colorPieza(accion, { tipo: 'portero', equipo: 'A' })} onChange={(e) => mutate((a) => { a.colores.PA = e.target.value; return a })} /></label>
+              <label className="range-label">Portero rival <input type="color" value={colorPieza(accion, { tipo: 'portero', equipo: 'B' })} onChange={(e) => mutate((a) => { a.colores.PB = e.target.value; return a })} /></label>
             </div>
+            {selPiece && selPiece.tipo !== 'balon' && selPiece.tipo !== 'cono' && (
+              <div className="range-label" style={{ marginTop: 8 }}>
+                <span>Color de esta ficha</span>
+                <input type="color" value={colorPieza(accion, selPiece)} onChange={(e) => mutate((a) => { a.piezas.find((p) => p.id === selPiece.id).color = e.target.value; return a })} aria-label="Color de la ficha seleccionada" />
+                {selPiece.color && <button type="button" className="btn btn-ghost btn-sm" onClick={() => mutate((a) => { delete a.piezas.find((p) => p.id === selPiece.id).color; return a })}>Color del equipo</button>}
+              </div>
+            )}
             {selPiece && selPiece.tipo !== 'balon' && selPiece.tipo !== 'cono' && (
               <label className="range-label" style={{ marginTop: 8 }}>Etiqueta de la ficha
                 <input type="text" maxLength={3} value={selPiece.etiqueta} onChange={(e) => mutate((a) => { a.piezas.find((p) => p.id === selPiece.id).etiqueta = e.target.value; return a })} style={{ width: 56 }} />
               </label>
             )}
-            {selPiece && selPiece.tipo !== 'balon' && selPiece.tipo !== 'cono' && (
+            <div className="row" style={{ gap: 6, marginTop: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+              <span className="muted" style={{ fontSize: 12 }}>Fondo</span>
+              {FONDOS_PISTA.map((f) => (
+                <button key={f.id} type="button" className={`fondo-pista${fondo.id === f.id ? ' is-active' : ''}`} style={{ background: f.suelo }} title={f.label} aria-label={`Fondo: ${f.label}`} aria-pressed={fondo.id === f.id} onClick={() => setAccion({ ...accion, fondo: f.id })} />
+              ))}
+            </div>
+            <div className="row" style={{ gap: 6, marginTop: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+              <span className="muted" style={{ fontSize: 12 }}>Fichas</span>
+              {ESTILOS_FICHA.map((e) => (
+                <button key={e.id} type="button" className={`chip${estiloFichas(accion) === e.id ? ' is-active' : ''}`} aria-pressed={estiloFichas(accion) === e.id} onClick={() => setAccion({ ...accion, estiloFichas: e.id })}>{e.label}</button>
+              ))}
+            </div>
+            {selPiece && selPiece.tipo !== 'balon' && selPiece.tipo !== 'cono' && estiloFichas(accion) !== 'normal' && (
               <div className="range-label" style={{ marginTop: 8, flexWrap: 'wrap' }}>
                 <span>Orientación</span>
                 <input type="range" min={-180} max={180} step={15} value={Math.round((orientacionPieza(accion, selPiece, posiciones) * 180) / Math.PI)} onChange={(e) => mutate((a) => { a.piezas.find((p) => p.id === selPiece.id).orientacion = Number(e.target.value); return a })} aria-label="Orientación corporal en grados" style={{ flex: 1 }} />
@@ -785,11 +849,11 @@ export default function PizarraView() {
             <article key={a.id} className={`library-card${a.id === accion.id ? ' is-current' : ''}`}>
               <button type="button" className="library-card__main" onClick={() => cargar(a)}>
                 <svg viewBox={VIEWBOX} className="library-card__thumb" aria-hidden="true">
-                  <rect x={-2} y={-2.5} width={PISTA.largo + 4} height={PISTA.ancho + 5} fill="#e6cfa5" />
-                  <CourtLines stroke="rgba(255,255,255,0.7)" />
+                  <rect x={-2} y={-2.5} width={PISTA.largo + 4} height={PISTA.ancho + 5} fill={fondoPista(a).suelo} />
+                  <CourtLines stroke={coloresTrazo(fondoPista(a)).lineas} />
                   {a.piezas.map((p) => {
                     const pos = posicionesFase(a, 0)[p.id]
-                    return <circle key={p.id} cx={pos.x} cy={pos.y} r={p.tipo === 'balon' ? 0.5 : 1} fill={p.tipo === 'balon' ? '#fff' : p.tipo === 'cono' ? '#ff9f1c' : a.colores[p.equipo]} />
+                    return <circle key={p.id} cx={pos.x} cy={pos.y} r={p.tipo === 'balon' ? 0.5 : 1} fill={p.tipo === 'balon' ? '#fff' : p.tipo === 'cono' ? '#ff9f1c' : colorPieza(a, p)} />
                   })}
                 </svg>
                 <strong>{a.nombre}</strong>
