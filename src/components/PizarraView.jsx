@@ -5,13 +5,14 @@ import {
 } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
 import {
-  PISTA, TIPOS_FLECHA, nuevaAccion, posicionesFase, posicionesEnTiempo, avanzar, faseDesdeFlechas, duracionTotal, clamp, pid, validarAccion, orientacionPieza,
+  PISTA, TIPOS_FLECHA, nuevaAccion, posicionesFase, posicionesEnTiempo, avanzar, faseDesdeFlechas, duracionTotal, clamp, pid, validarAccion, orientacionPieza, siluetaFicha,
 } from '../pizarraEngine.js'
 import { grabarVideo, videoSoportado } from '../pizarraVideo.js'
 import { getPizarraAcciones, savePizarraAccion, removePizarraAccion, ACCION_CATEGORIAS, getTareas, getMatches, getOpponents } from '../db.js'
 
 const VIEWBOX = `-2 -2.5 ${PISTA.largo + 4} ${PISTA.ancho + 5}`
 const R = 0.72
+const SILUETA = siluetaFicha(R)
 
 // ---------- Pista (compartida por 2D y 3D) ----------
 
@@ -119,13 +120,12 @@ function Piece2D({ p, pos, ang = 0, colores, onPointerDown, selected }) {
   const color = colores[p.equipo] || '#888'
   return (
     <g onPointerDown={onPointerDown} style={{ cursor: 'grab' }}>
-      <circle cx={pos.x + 0.07} cy={pos.y + 0.1} r={R} fill="rgba(60,40,10,0.28)" />
-      {/* Orientación corporal: dos bracitos hacia donde mira (detrás del cuerpo). */}
-      <g transform={`translate(${pos.x} ${pos.y}) rotate(${(ang * 180) / Math.PI})`} fill={color} stroke="rgba(255,255,255,0.95)" strokeWidth={0.07}>
-        <circle cx={R * 0.6} cy={-R * 0.85} r={R * 0.48} />
-        <circle cx={R * 0.6} cy={R * 0.85} r={R * 0.48} />
+      {/* Jugador visto desde arriba: brazos (detrás), cuerpo con espalda estrecha, girado hacia donde mira. */}
+      <g transform={`translate(${pos.x} ${pos.y}) rotate(${(ang * 180) / Math.PI})`}>
+        <path d={SILUETA.cuerpo} transform="translate(0.07 0.1)" fill="rgba(60,40,10,0.28)" />
+        {SILUETA.brazos.map((d) => <path key={d} d={d} fill={color} stroke="rgba(255,255,255,0.95)" strokeWidth={0.07} />)}
+        <path d={SILUETA.cuerpo} fill={color} stroke={p.tipo === 'portero' ? '#ffd43b' : 'rgba(255,255,255,0.95)'} strokeWidth={p.tipo === 'portero' ? 0.18 : 0.11} />
       </g>
-      <circle cx={pos.x} cy={pos.y} r={R} fill={color} stroke={p.tipo === 'portero' ? '#ffd43b' : 'rgba(255,255,255,0.95)'} strokeWidth={p.tipo === 'portero' ? 0.22 : 0.13} />
       {selected && <circle cx={pos.x} cy={pos.y} r={R + 0.35} fill="none" stroke="#23324a" strokeWidth={0.08} strokeDasharray="0.3 0.2" />}
       <text x={pos.x} y={pos.y + 0.27} textAnchor="middle" fontSize={0.76} fontWeight={700} fill="#fff" fontFamily="Inter, system-ui, sans-serif" style={{ pointerEvents: 'none' }}>
         {p.etiqueta}

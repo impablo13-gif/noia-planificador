@@ -1,7 +1,7 @@
 // Exporta una acción de la pizarra a vídeo (MP4 o WebM): dibuja cada fotograma en un
 // <canvas> con las mismas posiciones interpoladas que la vista 2D y lo graba
 // con MediaRecorder (nativo del navegador, sin dependencias ni servidor).
-import { PISTA, posicionesEnTiempo, avanzar, duracionTotal, orientacionPieza } from './pizarraEngine.js'
+import { PISTA, posicionesEnTiempo, avanzar, duracionTotal, orientacionPieza, siluetaFicha } from './pizarraEngine.js'
 
 const W = 1280
 const H = 720
@@ -124,32 +124,27 @@ export function dibujarFrame(ctx, accion, t) {
       return
     }
     const r = 0.72 * S
-    ctx.fillStyle = 'rgba(60,40,10,0.28)'
-    ctx.beginPath()
-    ctx.arc(x + 3, y + 4, r, 0, Math.PI * 2)
-    ctx.fill()
-    // Orientación corporal: dos bracitos hacia donde mira (detrás del cuerpo).
-    const ang = orientacionPieza(accion, p, pos)
+    // Jugador visto desde arriba (misma silueta que la pizarra), girado hacia donde mira.
+    const sil = siluetaFicha(0.72)
     ctx.save()
     ctx.translate(x, y)
-    ctx.rotate(ang)
-    ctx.fillStyle = accion.colores[p.equipo] || '#888'
-    ctx.strokeStyle = '#fff'
-    ctx.lineWidth = 2
-    for (const lado of [-1, 1]) {
-      ctx.beginPath()
-      ctx.arc(r * 0.6, lado * r * 0.85, r * 0.48, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.stroke()
-    }
+    ctx.rotate(orientacionPieza(accion, p, pos))
+    ctx.scale(S, S)
+    ctx.save()
+    ctx.translate(0.07, 0.1)
+    ctx.fillStyle = 'rgba(60,40,10,0.28)'
+    ctx.fill(new Path2D(sil.cuerpo))
     ctx.restore()
     ctx.fillStyle = accion.colores[p.equipo] || '#888'
-    ctx.strokeStyle = p.tipo === 'portero' ? '#ffd43b' : '#ffffff'
-    ctx.lineWidth = p.tipo === 'portero' ? 6 : 4
-    ctx.beginPath()
-    ctx.arc(x, y, r, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.stroke()
+    ctx.strokeStyle = 'rgba(255,255,255,0.95)'
+    ctx.lineWidth = 0.07
+    sil.brazos.forEach((d) => { const b = new Path2D(d); ctx.fill(b); ctx.stroke(b) })
+    const cuerpo = new Path2D(sil.cuerpo)
+    ctx.strokeStyle = p.tipo === 'portero' ? '#ffd43b' : 'rgba(255,255,255,0.95)'
+    ctx.lineWidth = p.tipo === 'portero' ? 0.18 : 0.11
+    ctx.fill(cuerpo)
+    ctx.stroke(cuerpo)
+    ctx.restore()
     ctx.fillStyle = '#fff'
     ctx.font = `700 ${Math.round(r)}px Inter, system-ui, sans-serif`
     ctx.textAlign = 'center'

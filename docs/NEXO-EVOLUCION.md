@@ -597,7 +597,7 @@ partidos antiguos para tenerlas).
   captura rápida de Mi Nexo salía como ventana flotante (compartía clase con
   el modal de captura).
 - **Pizarra táctica**: fichas más pequeñas (radio 0,95 → 0,72 m) con
-  **orientación corporal** en forma de dos bracitos (mira al balón por
+  **orientación corporal**: silueta de jugador visto desde arriba (brazos largos a los lados, a la altura del centro, y espalda más estrecha; src/pizarraEngine.js siluetaFicha) (mira al balón por
   defecto; quien lo lleva mira a la portería rival; ajustable a mano con
   «Orientación» y «Auto»). Pista en **parquet claro** con líneas y flechas
   oscuras (2D, 3D, miniaturas, vídeo y pizarra rápida).
