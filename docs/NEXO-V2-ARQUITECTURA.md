@@ -47,3 +47,19 @@ conclusión dice de qué texto o regla sale) y descartable. Nada se vuelve oblig
 3. Preparación física (30 funciones acordadas).
 4. Segundo entrenador (1-14 y 19-28).
 5. Validación con las tareas reales de Pablo.
+
+## 5. Estado (28/11/2026)
+
+- Fase 1 hecha: `src/tareasConocimiento.js` + Tareas → Banco inteligente. Validado con 314 tareas reales
+  de Pablo (114 nuevas de `E:\Noia 2026-2027\Tareas en modelo tarea`, convertidas con
+  `datos-pablo/modelo_tarea.py`, y 200 de METODOLOGÍA). Los fallos detectados con esos datos
+  (espacio de referencia del fútbol sala ≈ 80 m²/jugador, «SE» que casaba con «se…», medidas leídas
+  como jugadores, «salir ante presión» confundido con presionar, «sin porterías») están corregidos y
+  cubiertos por tests.
+- Fase 2 hecha: el asistente (Ctrl+J) recibe las 5 tareas del banco más relacionadas con su ficha y la
+  regla seleccionar / adaptar / crear con trazabilidad; respuesta inmediata para «¿qué tareas para…?».
+- Fase 3 hecha: Bienestar y carga → Preparación física (`src/prepFisica.js`), las 30 ayudas del PF.
+- Fase 4 hecha: Mi Nexo → Segundo entrenador (`src/segundoEntrenador.js`), funciones 1-14 y 19-28.
+- Pendiente: OCR de PDF escaneados (Tesseract), embeddings locales opcionales con Ollama,
+  importación directa de .pptx desde el navegador (hoy con el conversor local), colecciones y
+  comparador de tareas, generación de tareas nuevas con la ficha completa desde el asistente.
