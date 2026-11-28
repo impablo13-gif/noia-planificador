@@ -57,6 +57,7 @@ const KEYS = {
   gastos: 'noia-plan:gastos',
   videoInicios: 'noia-plan:videoInicios',
   prepFisica: 'noia-plan:prepFisica',
+  segundo: 'noia-plan:segundo',
 }
 
 // Perfiles por equipo: fuera del equipo principal, cada clave lleva el
@@ -1724,6 +1725,23 @@ export function getPrepFisica() {
 export function updatePrepFisica(patch) {
   const next = { ...getPrepFisica(), ...patch }
   writeJSON(KEYS.prepFisica, next)
+  return next
+}
+
+// ---------- Segundo entrenador ----------
+// { abp: { 'SE-of': { Ejecutor: playerId } }, checklistBase: [texto], checklist: { [matchId]: { [texto]: true } },
+//   notas: { [matchId]: [{ id, categoria, texto, parte, minuto }] }, rival: { [matchId]: [{ tipo, valor, lado, resultado }] },
+//   amarillas: { [matchId]: [playerId] }, rotacion: { [matchId]: { bloques: [{ nombre, jugadores, minutos }], defensaFinal: [] } },
+//   cincoXcuatro: { portero, sistema, perdida }, cuatroXcinco: { sistema, segundoPalo, robar },
+//   saques: { [matchId]: [{ equipo, distancia, lado, perdido }] }, penaltis: [{ fecha, equipo, rival, lanzador, lado, gol }],
+//   acuerdos: [{ id, fecha, texto, origen }], termometro: [{ fecha, nivel, nota }] (privado), charlas: [{ playerId, fecha, nota }],
+//   pistas: { [opponentId]: texto }, arbitros: { [nombre]: texto } (privado) }
+export function getSegundo() {
+  return { abp: {}, checklistBase: null, checklist: {}, notas: {}, rival: {}, amarillas: {}, rotacion: {}, cincoXcuatro: {}, cuatroXcinco: {}, saques: {}, penaltis: [], acuerdos: [], termometro: [], charlas: [], pistas: {}, arbitros: {}, ...readJSON(KEYS.segundo, {}) }
+}
+export function updateSegundo(patch) {
+  const next = { ...getSegundo(), ...patch }
+  writeJSON(KEYS.segundo, next)
   return next
 }
 

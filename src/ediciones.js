@@ -16,7 +16,7 @@ export const GRUPOS = {
   // Lo que necesita vídeo de Atalaya
   atalaya: ['clips'],
   // Cuerpo técnico virtual y utilidades extra
-  utilidades: ['pf', 'lunes', 'solo-hoy', 'tiempo', 'portal', 'textos', 'asistentes', 'automatizaciones', 'proyectos', 'diario', 'revision', 'mensajes', 'material', 'cesiones', 'carga', 'prevencion', 'microciclo'],
+  utilidades: ['segundo', 'pf', 'lunes', 'solo-hoy', 'tiempo', 'portal', 'textos', 'asistentes', 'automatizaciones', 'proyectos', 'diario', 'revision', 'mensajes', 'material', 'cesiones', 'carga', 'prevencion', 'microciclo'],
 }
 
 export const EDICIONES = [

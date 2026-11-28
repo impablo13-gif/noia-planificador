@@ -41,6 +41,7 @@ import { menuEsencial, pestanasEsenciales, registrarUso, leerUso } from './menuA
 import { acumularTiempo } from './ayudasEntrenador.js'
 import BancoInteligenteView from './components/BancoInteligenteView.jsx'
 import PreparacionFisicaView from './components/PreparacionFisicaView.jsx'
+import SegundoEntrenadorView from './components/SegundoEntrenadorView.jsx'
 import { ProblemaSesionView, ActasLigaView, PortalJugadorView, TextosListosView, RutinaLunesView, SoloHoyView, TiempoView } from './components/AyudasEntrenador.jsx'
 import { edicionActual, disponible, edicionMinima, filtrarNavegacion, filtrarSubsecciones } from './ediciones.js'
 import JornadaView from './components/JornadaView.jsx'
@@ -471,6 +472,7 @@ export default function App() {
           {tab === 'pizarra' && <PizarraView />}
           {tab === 'banco' && <BancoInteligenteView />}
           {tab === 'pf' && <PreparacionFisicaView />}
+          {tab === 'segundo' && <SegundoEntrenadorView />}
           {tab === 'problema' && <ProblemaSesionView />}
           {tab === 'actas' && <ActasLigaView />}
           {tab === 'portal' && <PortalJugadorView />}

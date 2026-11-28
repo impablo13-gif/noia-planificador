@@ -60,6 +60,7 @@ export const SUBSECCIONES = {
     { id: 'proyectos', label: 'Proyectos', icon: FolderKanban },
     { id: 'hoy', label: 'Estado del equipo', icon: Gauge },
     { id: 'jornada', label: 'Jornada de partido', icon: Trophy },
+    { id: 'segundo', label: 'Segundo entrenador', icon: ClipboardCheck },
     { id: 'pista', label: 'Modo pista', icon: Tablet },
     { id: 'asistentes', label: 'Cuerpo técnico virtual', icon: Bot },
     { id: 'automatizaciones', label: 'Automatizaciones', icon: Zap },

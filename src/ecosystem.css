@@ -1561,3 +1561,6 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .pf-celda.is-hecho { background: var(--success-600); border-color: var(--success-600); color: #fff; }
 .pista-live__activar { font-size: 11px; color: var(--warn-600); font-weight: 600; }
 .pf-gym td:last-child { min-width: 320px; white-space: normal; }
+
+.hoja-banquillo p { font-size: 13px; margin: 3px 0; }
+@media print { .app-sidebar, .section-tabs { display: none !important; } }
