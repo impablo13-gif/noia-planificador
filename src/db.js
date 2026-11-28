@@ -56,6 +56,7 @@ const KEYS = {
   material: 'noia-plan:material',
   gastos: 'noia-plan:gastos',
   videoInicios: 'noia-plan:videoInicios',
+  prepFisica: 'noia-plan:prepFisica',
 }
 
 // Perfiles por equipo: fuera del equipo principal, cada clave lleva el
@@ -1712,6 +1713,20 @@ export function saveMaterial(list) {
   writeJSON(KEYS.material, list)
   return list
 }
+// ---------- Preparación física (registros del PF) ----------
+// { rutinas: { [playerId]: [rutinaId] }, cumplimiento: { 'playerId|rutinaId|fecha': true },
+//   readaptacion: { [lesionId]: { 'f1:criterio': true } }, gps: [{ nombre, fecha, metricas }],
+//   externas: { [playerId]: [{ fecha, minutos, intensidad, que }] }, pesos: [{ playerId, fecha, pre, post }],
+//   ciclo: { [playerId]: 'AAAA-MM-DD' } (privado y opcional), md: { 'AAAA-MM-DD': 'MD-3' } }
+export function getPrepFisica() {
+  return { rutinas: {}, cumplimiento: {}, readaptacion: {}, gps: [], externas: {}, pesos: [], ciclo: {}, md: {}, ...readJSON(KEYS.prepFisica, {}) }
+}
+export function updatePrepFisica(patch) {
+  const next = { ...getPrepFisica(), ...patch }
+  writeJSON(KEYS.prepFisica, next)
+  return next
+}
+
 export function getGastos() {
   return readJSON(KEYS.gastos, [])
 }

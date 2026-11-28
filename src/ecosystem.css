@@ -1553,3 +1553,11 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .banco-ficha__img { height: 260px; }
 
 .pizarra__court.tool-orientar { cursor: alias; touch-action: none; }
+
+/* Preparación física */
+.pf-sesion { border-top: 1px solid var(--hairline); padding: 8px 0; }
+.pf-celda { width: 28px; height: 28px; border-radius: 8px; border: 1px dashed var(--hairline); background: transparent; cursor: pointer; color: var(--ink-500); }
+.pf-celda.is-asig { border-style: solid; border-color: var(--accent-500); color: var(--accent-700); }
+.pf-celda.is-hecho { background: var(--success-600); border-color: var(--success-600); color: #fff; }
+.pista-live__activar { font-size: 11px; color: var(--warn-600); font-weight: 600; }
+.pf-gym td:last-child { min-width: 320px; white-space: normal; }

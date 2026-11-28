@@ -83,6 +83,7 @@ export const SUBSECCIONES = {
   bienestar: [
     { id: 'bienestar', label: 'Bienestar y carga', icon: HeartPulse },
     { id: 'evaluaciones', label: 'Evaluaciones físicas', icon: Timer },
+    { id: 'pf', label: 'Preparación física', icon: Dumbbell },
 
     { id: 'carga', label: 'Semáforo de carga', icon: Gauge },
     { id: 'prevencion', label: 'Prevención y readaptación', icon: ShieldPlus },

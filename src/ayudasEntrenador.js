@@ -166,7 +166,7 @@ export function respuestasABienestar(respuestas, actuales = []) {
   })
 }
 
-export function portalJugadorHtml({ player, equipo = '', fecha, objetivos = [], feedback = [], evidencias = [], minutos = null, telefono = '' }) {
+export function portalJugadorHtml({ player, equipo = '', fecha, objetivos = [], feedback = [], evidencias = [], minutos = null, telefono = '', consejo = '' }) {
   const tel = String(telefono || '').replace(/\D/g, '')
   const lista = (xs, f) => (xs.length ? `<ul>${xs.map((x) => `<li>${f(x)}</li>`).join('')}</ul>` : '<p class="vacio">Nada por ahora.</p>')
   const enlace = (u) => (/^https?:\/\//i.test(u || '') ? `<a href="${escapar(u)}" target="_blank" rel="noopener">ver clip</a>` : escapar(u || ''))
@@ -175,6 +175,7 @@ export function portalJugadorHtml({ player, equipo = '', fecha, objetivos = [], 
 <style>body{font-family:system-ui,sans-serif;margin:0;background:#f4f6fb;color:#1f2937}main{max-width:560px;margin:auto;padding:16px}h1{font-size:22px;margin:4px 0}section{background:#fff;border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}h2{font-size:15px;margin:0 0 8px}label{display:flex;justify-content:space-between;align-items:center;margin:8px 0;gap:8px}select{font-size:16px;padding:6px}button{width:100%;padding:12px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-size:16px;font-weight:700}.vacio,small{color:#6b7280}</style></head>
 <body><main><small>${escapar(equipo)} · ficha personal (solo tú la ves)</small><h1>${player.dorsal != null && player.dorsal !== '' ? `${escapar(player.dorsal)} · ` : ''}${escapar(player.nombre)}</h1>
 ${minutos != null ? `<p>Minutos esta temporada: <strong>${escapar(minutos)}</strong></p>` : ''}
+${consejo ? `<section><h2>Consejo de la semana</h2><p>${escapar(consejo)}</p></section>` : ''}
 <section><h2>Tus objetivos</h2>${lista(objetivos, (o) => escapar(o.texto))}</section>
 <section><h2>Lo que te comenta el entrenador</h2>${lista(feedback, (o) => escapar(o.texto))}</section>
 <section><h2>Tus clips</h2>${lista(evidencias, (e) => `${escapar(e.competencia || '')} ${e.nota ? `— ${escapar(e.nota)}` : ''} ${enlace(e.enlace)}`)}</section>

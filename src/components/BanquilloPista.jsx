@@ -3,6 +3,7 @@ import { Play, Pause, ArrowLeftRight } from 'lucide-react'
 import { getMatches, updateMatch, getPlayers, getPartidosNpa, getOrganizacion } from '../db.js'
 import { turnos } from '../futsalPro.js'
 import { consejosPartido } from '../partidoEnVivo.js'
+import { activarSuplentes } from '../prepFisica.js'
 
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 const IDEAL_SEG = { corto: 120, medio: 240, largo: 330 }
@@ -92,13 +93,15 @@ export default function BanquilloPista({ matchId }) {
       setSel(id)
       return
     }
-    setSt((s) => ({ ...s, enPista: s.enPista.map((x) => (x === aBanco ? aPista : x)), turno: { ...s.turno, [aPista]: 0, [aBanco]: 0 } }))
+    setSt((s) => ({ ...s, enPista: s.enPista.map((x) => (x === aBanco ? aPista : x)), turno: { ...s.turno, [aPista]: 0, [aBanco]: 0 }, salida: { ...(s.salida || {}), [aBanco]: s.reloj } }))
     setSel(null)
   }
   function alternarPista(id) {
     setSt((s) => (s.enPista.includes(id) ? { ...s, enPista: s.enPista.filter((x) => x !== id) } : s.enPista.length < 5 ? { ...s, enPista: [...s.enPista, id], turno: { ...s.turno, [id]: 0 } } : s))
   }
   const banco = convocados.filter((p) => !st.enPista.includes(p.id)).sort((a, b) => (st.total[a.id] || 0) - (st.total[b.id] || 0))
+  // Quien lleva más de 8 minutos en el banquillo: activarle antes de que entre.
+  const activar = activarSuplentes({ banco: banco.map((p) => p.id), salida: st.salida || {}, reloj: st.reloj })
   return (
     <div className="pista-live">
       <div className="row" style={{ gap: 8 }}>
@@ -129,6 +132,7 @@ export default function BanquilloPista({ matchId }) {
             <button key={p.id} type="button" className={`pista-live__j pista-live__j--banco${sel === p.id ? ' is-sel' : ''}`} onClick={() => (st.enPista.length < 5 && !sel ? alternarPista(p.id) : tocar(p.id))}>
               <strong>{p.dorsal != null && p.dorsal !== '' ? `${p.dorsal} ` : ''}{p.nombre}</strong>
               <span className="muted">total {fmt(st.total[p.id] || 0)}</span>
+              {activar.some((a) => a.id === p.id) && <span className="pista-live__activar">{activar.find((a) => a.id === p.id).minutos}' sin entrar: activación</span>}
             </button>
           ))}
         </div>

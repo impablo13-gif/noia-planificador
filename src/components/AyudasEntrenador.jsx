@@ -18,6 +18,7 @@ import {
   PLANTILLAS_TEXTO, rellenarPlantilla, resumenTiempo,
 } from '../ayudasEntrenador.js'
 import { PLANTILLAS_PIZARRA } from '../pizarraSistemas.js'
+import { pildoraDeLaSemana } from '../prepFisica.js'
 
 const ir = (tab) => { window.location.hash = `/${tab}` }
 const leerLocal = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def } catch { return def } }
@@ -145,7 +146,7 @@ export function PortalJugadorView() {
       player: p, equipo: [org.clubCorto || org.clubNombre, org.equipoCorto || org.equipo].filter(Boolean).join(' · '), fecha: d.hoy,
       objetivos: (p.objetivos || []).filter((o) => o.estado !== 'conseguido' && o.estado !== 'descartado'),
       feedback: mensajes[p.id]?.trim() ? [{ texto: mensajes[p.id].trim() }] : [],
-      evidencias: p.evidencias || [], minutos: p.stats?.minutos || null, telefono: tel,
+      evidencias: p.evidencias || [], minutos: p.stats?.minutos || null, telefono: tel, consejo: pildoraDeLaSemana(d.hoy),
     })
     const blob = new Blob([html], { type: 'text/html' })
     const nombreArchivo = `ficha-${p.nombre.replace(/\s+/g, '-').toLowerCase()}.html`

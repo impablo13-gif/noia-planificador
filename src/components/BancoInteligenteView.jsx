@@ -4,6 +4,7 @@ import PageHeader from './PageHeader.jsx'
 import { TareaThumb } from './TareasView.jsx'
 import { getTareas } from '../db.js'
 import { analizarBanco, buscarTareas, relacionadas, carenciasBanco, conceptoPorId, CONCEPTOS, DIMENSIONES } from '../tareasConocimiento.js'
+import { densidadTarea } from '../prepFisica.js'
 
 const leerFav = () => { try { return JSON.parse(localStorage.getItem('nexo:bancoFavoritos') || '[]') } catch { return [] } }
 const NIVEL = ['nada', 'baja', 'media', 'alta']
@@ -189,6 +190,7 @@ function FichaInteligente({ tarea: t, analisis: a, todas, tareas, onAbrir, onCer
               <li>{a.metodologia.tipo}</li>
               <li>Parecido al partido: {a.metodologia.transferencia} ({a.metodologia.representatividad}/3)</li>
               <li>Incertidumbre: {NIVEL[a.metodologia.incertidumbre]} · Autonomía: {a.metodologia.autonomia}</li>
+              {densidadTarea(e).m2PorJugador != null && <li>Densidad: {densidadTarea(e).m2PorJugador} m² por jugador ({densidadTarea(e).comparado})</li>}
               <li><Dumbbell size={12} /> Exigencia física {a.fisico.nivel}{a.fisico.estimulos.length ? `: ${a.fisico.estimulos.join(', ').toLowerCase()}` : ''}. <span className="muted">{a.fisico.nota}</span></li>
             </ul>
             <h4>5. Evaluación</h4>
