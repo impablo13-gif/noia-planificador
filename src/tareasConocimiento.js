@@ -12,6 +12,7 @@ const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 // ---------- Taxonomía: conceptos y sus fundamentos ----------
 export const CONCEPTOS = [
   { id: 'conservacion', dim: 'ataque', label: 'Conservación / posesión', claves: ['posesion', 'conservar', 'conservacion', 'mantener el balon', 'rondo'], fundamentos: ['apoyos', 'perfil corporal', 'exploración visual', 'pase', 'control orientado'] },
+  { id: 'salida-presion', dim: 'ataque', label: 'Salida de balón ante presión', claves: ['salida de presion', 'salida de balon', 'salir de la presion', 'superar la presion', 'iniciacion', 'ante presion', 'contra presion'], fundamentos: ['superioridad con el portero', 'apoyos por detrás del balón', 'fijar al presionante', 'pase al jugador libre', 'atacar la espalda de la primera línea'] },
   { id: 'progresion', dim: 'ataque', label: 'Progresión', claves: ['progresion', 'progresar', 'avanzar', 'superar linea', 'pase hacia delante', 'no se puede dar pase hacia atras'], fundamentos: ['orientación hacia portería', 'pase interior', 'conducción', 'fijación'] },
   { id: 'finalizacion', dim: 'ataque', label: 'Finalización', claves: ['finaliz', 'tiro', 'disparo', 'remate', 'definicion', 'segundo palo'], fundamentos: ['golpeo', 'perfil de tiro', 'llegada al segundo palo', 'decisión rápida'] },
   { id: 'amplitud', dim: 'ataque', label: 'Amplitud y profundidad', claves: ['amplitud', 'profundidad', 'abrir el campo', 'estirar'], fundamentos: ['ocupación de espacios', 'distancias entre jugadores', 'fijar al defensor'] },
@@ -66,7 +67,8 @@ export function textoDe(t) {
 export function extraer(t) {
   const txt = textoDe(t)
   const n = norm(txt)
-  const enf = n.match(/(\d{1,2})\s*(?:vs|v|x|contra)\s*(\d{1,2})(?!\s*m)/)
+  // En fútbol sala nunca hay más de 12 por equipo: «40x20» son medidas, no jugadores.
+  const enf = [...n.matchAll(/(\d{1,2})\s*(?:vs|v|x|contra)\s*(\d{1,2})(?!\s*m)/g)].find((m) => Number(m[1]) <= 12 && Number(m[2]) <= 12) || null
   const comodines = (() => {
     const m = n.match(/\+\s*(\d)\s*(?:c\b|comod)/) || n.match(/(\d)\s*comodin/)
     if (m) return Number(m[1])
@@ -300,6 +302,10 @@ export function conceptosDeConsulta(texto) {
   const n = ` ${norm(texto)} `
   const directos = CONCEPTOS.filter((c) => c.claves.some((k) => contiene(n, k)) || n.includes(norm(c.label))).map((c) => c.id)
   const indirectos = SINONIMOS.filter(([re]) => re.test(n)).flatMap(([, ids]) => ids)
+  // «Salir ante (la) presión» es atacar contra la presión, no presionar.
+  if (/sal(ir|ida|imos).{0,25}presion|superar la presion|contra la presion|ante (la )?presion/.test(n)) {
+    return [...new Set(['salida-presion', 'conservacion', 'progresion', 'superioridad', ...directos.filter((id) => id !== 'presion'), ...indirectos.filter((id) => id !== 'presion')])]
+  }
   return [...new Set([...directos, ...indirectos])]
 }
 

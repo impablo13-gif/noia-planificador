@@ -54,3 +54,12 @@ test('relaciones, progresión y carencias del banco', () => {
   assert.equal(c.total, 5)
   assert.ok(Array.isArray(c.avisos))
 })
+
+test('salir ante presión es atacar, no presionar; las medidas no son jugadores', async () => {
+  const { conceptosDeConsulta, extraer } = await import('../src/tareasConocimiento.js')
+  const c = conceptosDeConsulta('qué tareas para salir ante presión 1-2-1')
+  assert.ok(c.includes('salida-presion'))
+  assert.ok(!c.includes('presion'))
+  assert.equal(extraer({ nombre: '40X20 trabajo pivot-cierre zona delimitada' }).enfrentamiento, null)
+  assert.deepEqual(extraer({ nombre: '40X20 4 vs 4 + porteros' }).enfrentamiento, { a: 4, b: 4 })
+})

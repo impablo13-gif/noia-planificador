@@ -12,6 +12,7 @@ import { getAsistencia, getMovimientosManuales, getBienestar } from './db.js'
 import { getEventsInRange } from './eventsEngine.js'
 import { addDays, toISODate } from './dateUtils.js'
 import { normalize } from './searchIndex.js'
+import { buscarTareas, conceptoPorId } from './tareasConocimiento.js'
 
 const ult = (l, n) => l.slice(-n)
 const top = (obj, n = 4) => Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `${k} ${v}`).join(', ')
@@ -134,7 +135,27 @@ export function contextoAmplio(pregunta) {
   if (temas.includes('diario')) {
     L.push(`- Diario (últimas entradas): ${getDiario().slice(0, 4).map((e) => `${e.fecha} ${(e.pagina || e.dictado).slice(0, 90)}`).join(' | ') || '—'}.`)
   }
-  return L.join('\n').slice(0, 3200)
+  const banco = contextoBanco(pregunta)
+  if (banco) L.push(banco)
+  return L.join('\n').slice(0, banco ? 5200 : 3200)
+}
+
+// Banco inteligente en la consulta: las tareas más relacionadas con la
+// pregunta, con lo que provocan y sus límites, y la regla de trazabilidad.
+const PIDE_TAREAS = /tarea|ejercicio|entren|trabajar|mejorar|sesion|como harias|que harias|progresion|variante|disenar/
+function fichaCorta(x) {
+  const a = x.analisis
+  const e = a.extraccion
+  const org = [e.enfrentamiento ? `${e.enfrentamiento.a}v${e.enfrentamiento.b}${e.comodines ? `+${e.comodines}c` : ''}` : null, e.porteros ? 'con porteros' : null, e.espacio ? `${e.espacio.largo}x${e.espacio.ancho}` : null].filter(Boolean).join(' ')
+  return `- [${x.tarea.id}] «${x.tarea.nombre}» (${org || 'organización no consta'}; ${a.metodologia.tipo}; parecido al partido ${a.metodologia.transferencia.toLowerCase()}; físico ${a.fisico.nivel}). Provoca: ${a.provocados.slice(0, 4).map((id) => conceptoPorId(id)?.label.toLowerCase()).join(', ') || '—'}.${a.evaluacion.riesgos[0] ? ` Ojo: ${a.evaluacion.riesgos[0]}` : ''}`
+}
+
+export function contextoBanco(pregunta) {
+  if (!PIDE_TAREAS.test(normalize(pregunta))) return ''
+  const r = buscarTareas(getTareas(), pregunta, { max: 5 })
+  if (!r.length) return '- Banco de tareas: no hay tareas que encajen con la pregunta.'
+  return ['- Tareas de TU banco que más encajan (analizadas desde sus reglas):', ...r.map(fichaCorta),
+    '- Al recomendar: di si SELECCIONAS una tarea del banco tal cual, la ADAPTAS (explica qué cambias y qué efecto tiene) o CREAS una nueva (cita en qué tareas [id] te basas). No inventes datos que no constan.'].join('\n')
 }
 
 // Respuestas inmediatas (sin IA) a preguntas de datos frecuentes.
@@ -158,6 +179,13 @@ export function respuestaDatos(texto) {
   if (/(mas|mejor(es)?) quintet|que quintet/.test(t)) {
     const q = quintetos(partidos).filter((x) => x.minutos >= 10).sort((a, b) => b.por40 - a.por40)
     return q.length ? ['Quintetos con más de 10\' juntos, por +/− por 40\':', ...q.slice(0, 5).map((x) => `- ${x.jugadores.join(', ')}: ${x.minutos}', ${x.masMenos >= 0 ? '+' : ''}${x.masMenos} (${x.por40} por 40')`)].join('\n') : 'Hacen falta las rotaciones de Quinteto para calcular los quintetos.'
+  }
+  if (/(que|cuales) (tareas|ejercicios)|tareas para|ejercicios para|como entrenarias|como trabajarias|como mejorar/.test(t)) {
+    const r = buscarTareas(getTareas(), texto, { max: 5 })
+    if (!r.length) return getTareas().length ? 'No encuentro tareas de tu banco que trabajen eso. Prueba con otras palabras o mira Tareas → Banco inteligente → Carencias.' : 'Tu banco de tareas está vacío: impórtalo en Herramientas → Importar documentación.'
+    return ['De tu banco, las que mejor encajan (Tareas → Banco inteligente para ver la ficha completa):',
+      ...r.map((x) => `- ${x.tarea.nombre}: ${x.razones.slice(0, 2).join('; ') || 'relacionada'}. ${x.analisis.metodologia.tipo}, parecido al partido ${x.analisis.metodologia.transferencia.toLowerCase()}.${x.analisis.variantes[0] ? ` Variante: ${x.analisis.variantes[0].cambio.toLowerCase()} (${x.analisis.variantes[0].efecto.toLowerCase()})` : ''}`),
+    ].join('\n')
   }
   if (/quien va (mas )?cargad|carga de la semana|mas carga/.test(t)) {
     const movs = listaMovimientos({ asistencia: getAsistencia(), manuales: getMovimientosManuales(), matches: getMatches() })
