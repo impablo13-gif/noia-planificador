@@ -42,6 +42,7 @@ import { acumularTiempo } from './ayudasEntrenador.js'
 import BancoInteligenteView from './components/BancoInteligenteView.jsx'
 import PreparacionFisicaView from './components/PreparacionFisicaView.jsx'
 import SegundoEntrenadorView from './components/SegundoEntrenadorView.jsx'
+import PlanVisualView from './components/PlanVisualView.jsx'
 import { ProblemaSesionView, ActasLigaView, PortalJugadorView, TextosListosView, RutinaLunesView, SoloHoyView, TiempoView } from './components/AyudasEntrenador.jsx'
 import { edicionActual, disponible, edicionMinima, filtrarNavegacion, filtrarSubsecciones } from './ediciones.js'
 import JornadaView from './components/JornadaView.jsx'
@@ -381,12 +382,14 @@ export default function App() {
             const r = ui.modoMenu === 'completo' ? { visibles: subs, mas: [] } : pestanasEsenciales(subs, { uso: leerUso(), hoy: new Date().toISOString().slice(0, 10), actual: tab, fijadas: ui.menu.fijadas || [] })
             return (
               <nav className="section-tabs" aria-label="Opciones de la sección">
-                {r.visibles.map(({ id, label, icon: Icon }) => (
-                  <button key={id} type="button" className={`section-tab${tab === id ? ' is-active' : ''}`} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
-                    <Icon size={14} />
-                    {label}
-                  </button>
-                ))}
+                <span className="section-tabs__scroll">
+                  {r.visibles.map(({ id, label, icon: Icon }) => (
+                    <button key={id} type="button" className={`section-tab${tab === id ? ' is-active' : ''}`} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+                      <Icon size={14} />
+                      {label}
+                    </button>
+                  ))}
+                </span>
                 {r.mas.length > 0 && (
                   <span className="section-tabs__mas">
                     <button type="button" className={`section-tab${verMasTabs ? ' is-active' : ''}`} onClick={() => setVerMasTabs((v) => !v)} aria-expanded={verMasTabs}>Más ({r.mas.length}) ▾</button>
@@ -473,6 +476,7 @@ export default function App() {
           {tab === 'banco' && <BancoInteligenteView />}
           {tab === 'pf' && <PreparacionFisicaView />}
           {tab === 'segundo' && <SegundoEntrenadorView />}
+          {tab === 'plan-visual' && <PlanVisualView />}
           {tab === 'problema' && <ProblemaSesionView />}
           {tab === 'actas' && <ActasLigaView />}
           {tab === 'portal' && <PortalJugadorView />}

@@ -8,7 +8,7 @@ export const GRUPOS = {
   // Gestión diaria del equipo
   nucleo: ['minexo', 'hoy', 'jornada', 'pista', 'calendario', 'herramientas', 'pizarra', 'generador', 'cronometro', 'documentos', 'importar-docs', 'asistente',
     'plantilla', 'plantilla-gestion', 'movimientos', 'porteros', 'asistencia', 'mercado', 'bienestar', 'evaluaciones', 'lesiones', 'rivales',
-    'modelo', 'playbook', 'tareas', 'banco', 'sesiones', 'contenidos', 'mesociclos', 'informes-periodo', 'ajustes'],
+    'modelo', 'playbook', 'tareas', 'banco', 'plan-visual', 'sesiones', 'contenidos', 'mesociclos', 'informes-periodo', 'ajustes'],
   // Análisis propio (sin depender de otras apps)
   analisis: ['actas', 'problema', 'informes', 'memoria', 'comparar', 'rival-ficha', 'tendencias', 'plan-real', 'competencias', 'analisis'],
   // Lo que necesita partidos de Quinteto

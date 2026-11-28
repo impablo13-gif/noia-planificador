@@ -1,7 +1,7 @@
 import {
   CalendarDays, Settings2, UploadCloud, MonitorPlay, Activity, CalendarCog, Medal, ShieldPlus, TrendingUp, CalendarSync, Package, BookHeart, Clapperboard, MessagesSquare, ArrowUpRight, ScanSearch, GitCompareArrows, Network, BookOpenCheck, Scale, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
   FolderKanban, Dumbbell, UserSearch, Gauge, Wrench, Settings, Wand2, Presentation, Timer, Bot, Trophy, NotebookPen, PieChart, ArrowLeftRight, FileBarChart, FolderOpen, Hand, Tablet, Inbox, Zap,
-  Library, Lightbulb, ClipboardList, Share2, MessageCircle, CalendarCheck2, Sun, Clock,
+  CalendarRange, Library, Lightbulb, ClipboardList, Share2, MessageCircle, CalendarCheck2, Sun, Clock,
 } from 'lucide-react'
 
 // Menú lateral corto, agrupado por áreas. Las funciones de apoyo no ocupan
@@ -113,6 +113,7 @@ export const SUBSECCIONES = {
     { id: 'sesiones', label: 'Sesiones', icon: NotebookPen },
     { id: 'contenidos', label: 'Control de contenidos', icon: PieChart },
     { id: 'plan-real', label: 'Plan vs hecho', icon: GitCompareArrows },
+    { id: 'plan-visual', label: 'Micro y mesociclo (PDF)', icon: CalendarRange },
     { id: 'microciclo', label: 'Microciclo tipo', icon: CalendarCog },
     { id: 'problema', label: 'Del problema a la sesión', icon: Lightbulb },
   ],
