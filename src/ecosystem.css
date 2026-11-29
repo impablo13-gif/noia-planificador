@@ -1531,6 +1531,7 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .banco-card__body { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .banco-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .banco-chip { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, var(--accent-500) 12%, transparent); color: var(--accent-700); }
+.banco-chip.is-declarado { background: var(--accent-600, #2563eb); color: #fff; }
 .banco-razon { color: var(--success-600); display: flex; gap: 4px; align-items: center; }
 .banco-fav { border: none; background: transparent; color: var(--ink-400, #9ca3af); cursor: pointer; padding: 2px; flex: none; }
 .banco-fav.is-on { color: #f59e0b; }

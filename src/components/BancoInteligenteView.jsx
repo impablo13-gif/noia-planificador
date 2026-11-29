@@ -3,7 +3,7 @@ import { Library, Search, Star, LayoutGrid, Table2, X, ArrowRight, AlertTriangle
 import PageHeader from './PageHeader.jsx'
 import { TareaThumb } from './TareasView.jsx'
 import { getTareas } from '../db.js'
-import { analizarBanco, buscarTareas, relacionadas, carenciasBanco, conceptoPorId, CONCEPTOS, DIMENSIONES } from '../tareasConocimiento.js'
+import { analizarBanco, buscarTareas, relacionadas, carenciasBanco, conceptoPorId, quitarDuplicados, CONCEPTOS, DIMENSIONES } from '../tareasConocimiento.js'
 import { densidadTarea } from '../prepFisica.js'
 
 const leerFav = () => { try { return JSON.parse(localStorage.getItem('nexo:bancoFavoritos') || '[]') } catch { return [] } }
@@ -27,7 +27,7 @@ export default function BancoInteligenteView() {
   const alternarFav = (id) => { const n = fav.includes(id) ? fav.filter((x) => x !== id) : [...fav, id]; setFav(n); try { localStorage.setItem('nexo:bancoFavoritos', JSON.stringify(n)) } catch { /* nada */ } }
 
   const resultados = useMemo(() => {
-    const base = buscada.trim() ? buscarTareas(tareas, buscada, { analisis: mapa, max: 300 }) : tareas.map((t) => ({ tarea: t, analisis: mapa.get(t.id), puntos: 0, razones: [] }))
+    const base = buscada.trim() ? buscarTareas(tareas, buscada, { analisis: mapa, max: 300 }) : quitarDuplicados(tareas.map((t) => ({ tarea: t, analisis: mapa.get(t.id), puntos: 0, razones: [] })), (x) => x.tarea)
     return base.filter(({ tarea: t, analisis: a }) => {
       if (f.soloFav && !fav.includes(t.id)) return false
       if (f.concepto && !a.conceptos.includes(f.concepto)) return false
@@ -44,6 +44,8 @@ export default function BancoInteligenteView() {
     })
   }, [tareas, mapa, buscada, f, fav])
 
+  const repetidas = resultados.reduce((s, x) => s + (x.duplicados || 0), 0)
+  const [mostrar, setMostrar] = useState(48)
   const carencias = useMemo(() => carenciasBanco(todas), [todas])
   const tiposMet = [...new Set(todas.map((a) => a.metodologia.tipo))]
   const sel = abierta ? { tarea: tareas.find((t) => t.id === abierta), analisis: mapa.get(abierta) } : null
@@ -69,7 +71,7 @@ export default function BancoInteligenteView() {
       {pestana === 'buscar' && (
         <>
           <section className="card" style={{ marginTop: 0 }}>
-            <form className="row" style={{ gap: 8 }} onSubmit={(e) => { e.preventDefault(); setBuscada(consulta) }}>
+            <form className="row" style={{ gap: 8 }} onSubmit={(e) => { e.preventDefault(); setBuscada(consulta); setMostrar(48) }}>
               <div className="input-icon" style={{ flex: 1 }}><Search size={15} /><input type="text" value={consulta} onChange={(e) => setConsulta(e.target.value)} placeholder="Busca por idea: «agresividad defensiva en la trayectoria», «salir ante presión», «tercer hombre»…" aria-label="Buscar por conceptos" /></div>
               <button type="submit" className="btn btn-primary">Buscar</button>
               {buscada && <button type="button" className="btn btn-ghost" onClick={() => { setConsulta(''); setBuscada('') }}><X size={14} /> Limpiar</button>}
@@ -89,7 +91,7 @@ export default function BancoInteligenteView() {
           </section>
 
           <div className="row spread" style={{ margin: '4px 0 10px' }}>
-            <span className="muted" style={{ fontSize: 13 }}>{resultados.length} tareas{buscada ? ` para «${buscada}»` : ''}</span>
+            <span className="muted" style={{ fontSize: 13 }}>{resultados.length} tareas{buscada ? ` para «${buscada}», de más a menos relevante` : ''}{repetidas ? ` · ${repetidas} repetidas agrupadas` : ''}</span>
             <div className="segmented" role="group" aria-label="Vista">
               <button type="button" className={vista === 'tarjetas' ? 'is-active' : ''} onClick={() => setVista('tarjetas')}><LayoutGrid size={13} /> Tarjetas</button>
               <button type="button" className={vista === 'tabla' ? 'is-active' : ''} onClick={() => setVista('tabla')}><Table2 size={13} /> Tabla</button>
@@ -98,20 +100,21 @@ export default function BancoInteligenteView() {
 
           {vista === 'tarjetas' ? (
             <div className="banco-grid">
-              {resultados.slice(0, 120).map(({ tarea: t, analisis: a, razones }) => (
+              {resultados.slice(0, mostrar).map(({ tarea: t, analisis: a, razones, duplicados }) => (
                 <article key={t.id} className="banco-card" onClick={() => setAbierta(t.id)} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setAbierta(t.id)}>
                   <div className="banco-card__img"><TareaThumb fileId={t.fotoFileId} /></div>
                   <div className="banco-card__body">
                     <div className="row spread" style={{ alignItems: 'flex-start', gap: 6 }}>
-                      <strong>{t.nombre}</strong>
+                      <strong>{t.nombre}{duplicados > 0 && <small className="muted" title="La misma tarea aparece varias veces en tu biblioteca"> (×{duplicados + 1})</small>}</strong>
                       <button type="button" className={`banco-fav${fav.includes(t.id) ? ' is-on' : ''}`} onClick={(e) => { e.stopPropagation(); alternarFav(t.id) }} aria-label="Favorita" aria-pressed={fav.includes(t.id)}><Star size={14} /></button>
                     </div>
-                    <div className="banco-chips">{a.provocados.slice(0, 4).map((id) => <span key={id} className="banco-chip">{conceptoPorId(id)?.label}</span>)}</div>
+                    <div className="banco-chips">{[...new Set([...a.declarados, ...a.provocados])].slice(0, 4).map((id) => <span key={id} className={`banco-chip${a.declarados.includes(id) ? ' is-declarado' : ''}`} title={a.declarados.includes(id) ? 'Lo dice la tarea' : 'Lo provocan sus reglas'}>{conceptoPorId(id)?.label}</span>)}</div>
                     <small className="muted">{a.metodologia.tipo} · partido {a.metodologia.transferencia.toLowerCase()} · físico {a.fisico.nivel}</small>
                     {razones.length > 0 && <small className="banco-razon"><Lightbulb size={11} /> {razones.slice(0, 2).join('; ')}</small>}
                   </div>
                 </article>
               ))}
+              {resultados.length > mostrar && <button type="button" className="btn btn-ghost" style={{ gridColumn: '1 / -1' }} onClick={() => setMostrar(mostrar + 48)}>Ver más ({resultados.length - mostrar} restantes)</button>}
             </div>
           ) : (
             <table className="eval-table ib-tabla">
@@ -119,7 +122,7 @@ export default function BancoInteligenteView() {
               <tbody>{resultados.slice(0, 300).map(({ tarea: t, analisis: a }) => (
                 <tr key={t.id} onClick={() => setAbierta(t.id)} style={{ cursor: 'pointer' }}>
                   <td>{fav.includes(t.id) ? '★ ' : ''}{t.nombre}</td>
-                  <td>{a.provocados.slice(0, 3).map((id) => conceptoPorId(id)?.label).join(', ')}</td>
+                  <td>{[...new Set([...a.declarados, ...a.provocados])].slice(0, 3).map((id) => conceptoPorId(id)?.label).join(', ')}</td>
                   <td>{a.metodologia.tipo}</td><td className="num">{a.metodologia.transferencia}</td><td className="num">{a.fisico.nivel}</td>
                   <td className="num">{a.extraccion.jugadores ?? '—'}</td><td className="num">{a.extraccion.espacio ? `${a.extraccion.espacio.largo}x${a.extraccion.espacio.ancho}` : '—'}</td>
                 </tr>

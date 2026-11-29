@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { extraer, analizarTarea, analizarBanco, buscarTareas, conceptosDeConsulta, relacionadas, carenciasBanco } from '../src/tareasConocimiento.js'
+import { extraer, analizarTarea, analizarBanco, buscarTareas, conceptosDeConsulta, relacionadas, carenciasBanco, quitarDuplicados } from '../src/tareasConocimiento.js'
 
 const rondo = { id: 'r', nombre: 'Rondo 4 vs 1', descripcion: 'Rondo 4 vs 1 a un toque en 8 x 8 m. 3 series de 2 minutos', momento: 'Calentamiento' }
 const partido = { id: 'p', nombre: 'TJ 5 vs 5 + porteros en 40 x 20 m', objetivo: 'presión alta y transición defensiva', descripcion: 'Al robar en campo rival, gol vale doble. Si pierde, repliegue.' }
@@ -62,4 +62,22 @@ test('salir ante presión es atacar, no presionar; las medidas no son jugadores'
   assert.ok(!c.includes('presion'))
   assert.equal(extraer({ nombre: '40X20 trabajo pivot-cierre zona delimitada' }).enfrentamiento, null)
   assert.deepEqual(extraer({ nombre: '40X20 4 vs 4 + porteros' }).enfrentamiento, { a: 4, b: 4 })
+})
+
+test('búsqueda: manda lo escrito por el entrenador, prefijos del club y sin repetidas', () => {
+  const t = [
+    { id: 'a', nombre: '1X1 en eje pierna dominante', descripcion: 'Situaciones de 1X1 en banda' },
+    { id: 'b', nombre: 'TJ 5 vs 5 + porteros en 28 x 20 m', descripcion: 'duelos y marcaje individual' },
+    { id: 'c', nombre: 'PJ 5x4', descripcion: 'posesión con portero-jugador' },
+    { id: 'd', nombre: 'SP y metemos 4', descripcion: 'iniciamos desde el portero' },
+    { id: 'e', nombre: 'Salidas de presión con oposición pasiva', descripcion: 'iniciar el juego' },
+    { id: 'f', nombre: 'Salidas de presión con oposición pasiva', descripcion: 'iniciar el juego' },
+  ]
+  assert.equal(buscarTareas(t, '1x1')[0].tarea.id, 'a')
+  assert.equal(buscarTareas(t, '5x4')[0].tarea.id, 'c')
+  const sp = buscarTareas(t, 'salir ante presión').map((x) => x.tarea.id)
+  assert.ok(sp.includes('d') && sp.includes('e') && !sp.includes('f'))
+  assert.ok(!analizarTarea(t[4]).declarados.includes('presion'))
+  assert.equal(quitarDuplicados(t).length, 5)
+  assert.equal(extraer({ nombre: 'AT Partido real en 40 x 20 m.' }).enfrentamiento.a, 5)
 })

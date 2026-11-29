@@ -12,7 +12,7 @@ const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 // ---------- Taxonomía: conceptos y sus fundamentos ----------
 export const CONCEPTOS = [
   { id: 'conservacion', dim: 'ataque', label: 'Conservación / posesión', claves: ['posesion', 'conservar', 'conservacion', 'mantener el balon', 'rondo'], fundamentos: ['apoyos', 'perfil corporal', 'exploración visual', 'pase', 'control orientado'] },
-  { id: 'salida-presion', dim: 'ataque', label: 'Salida de balón ante presión', claves: ['salida de presion', 'salida de balon', 'salir de la presion', 'superar la presion', 'iniciacion', 'ante presion', 'contra presion'], fundamentos: ['superioridad con el portero', 'apoyos por detrás del balón', 'fijar al presionante', 'pase al jugador libre', 'atacar la espalda de la primera línea'] },
+  { id: 'salida-presion', dim: 'ataque', label: 'Salida de balón ante presión', claves: ['salida de presion', 'salidas de presion', 'salir de presion', 'salida de balon', 'salir de la presion', 'superar la presion', 'iniciacion', 'ante presion', 'contra presion'], fundamentos: ['superioridad con el portero', 'apoyos por detrás del balón', 'fijar al presionante', 'pase al jugador libre', 'atacar la espalda de la primera línea'] },
   { id: 'progresion', dim: 'ataque', label: 'Progresión', claves: ['progresion', 'progresar', 'avanzar', 'superar linea', 'pase hacia delante', 'no se puede dar pase hacia atras'], fundamentos: ['orientación hacia portería', 'pase interior', 'conducción', 'fijación'] },
   { id: 'finalizacion', dim: 'ataque', label: 'Finalización', claves: ['finaliz', 'tiro', 'disparo', 'remate', 'definicion', 'segundo palo'], fundamentos: ['golpeo', 'perfil de tiro', 'llegada al segundo palo', 'decisión rápida'] },
   { id: 'amplitud', dim: 'ataque', label: 'Amplitud y profundidad', claves: ['amplitud', 'profundidad', 'abrir el campo', 'estirar'], fundamentos: ['ocupación de espacios', 'distancias entre jugadores', 'fijar al defensor'] },
@@ -68,7 +68,10 @@ export function extraer(t) {
   const txt = textoDe(t)
   const n = norm(txt)
   // En fútbol sala nunca hay más de 12 por equipo: «40x20» son medidas, no jugadores.
-  const enf = [...n.matchAll(/(\d{1,2})\s*(?:vs|v|x|contra)\s*(\d{1,2})(?!\s*m)/g)].find((m) => Number(m[1]) <= 12 && Number(m[2]) <= 12) || null
+  const enf = [...n.matchAll(/(\d{1,2})\s*(?:vs|v|x|contra)\s*(\d{1,2})(?!\s*m)/g)].find((m) => Number(m[1]) <= 12 && Number(m[2]) <= 12)
+    // «2 equipos de 5 jugadores» = 5 contra 5; «partido real» = 5 contra 5 con porteros.
+    || (() => { const m = n.match(/2 equipos de (\d)\b/); return m ? [null, m[1], m[1]] : null })()
+    || (/partido real|^(at |tj )?partido (en|real)/.test(norm(t.nombre || t.titulo)) ? [null, '5', '5'] : null)
   const comodines = (() => {
     const m = n.match(/\+\s*(\d)\s*(?:c\b|comod)/) || n.match(/(\d)\s*comodin/)
     if (m) return Number(m[1])
@@ -78,7 +81,7 @@ export function extraer(t) {
   const org = norm(textoDe({ ...t, objetivo: '', objetivosTexto: '' }))
   const dim = n.match(/(\d{1,2})\s*x\s*(\d{1,2})\s*(?:m\b|metros)/) || n.match(/(\d{2})\s*x\s*(\d{2})/) || String(t.espacio || '').match(/(\d{1,2})\s*x\s*(\d{1,2})/)
   const espacio = dim ? { largo: Math.max(Number(dim[1]), Number(dim[2])), ancho: Math.min(Number(dim[1]), Number(dim[2])) } : null
-  const porteros = /\bporteros?\b|\bgk\b|\+\s*p\b/.test(org) && !/sin portero/.test(org)
+  const porteros = (/\bporteros?\b|\bgk\b|\+\s*p\b|partido real/.test(org) && !/sin portero/.test(org)) || /^manos\b/.test(norm(t.nombre))
   const porterias = porteros || (/porteri|\bgol\b|finaliz|tiro|miniporter/.test(org) && !/sin porteri/.test(org))
   const dur = n.match(/(\d{1,2})\s*(?:'|’|´|min\b|minutos)/) || String(t.duracion || '').match(/(\d+)/)
   const series = n.match(/(\d{1,2})\s*(?:series de|x)\s*(\d{1,2})\s*(?:'|min)/)
@@ -159,12 +162,21 @@ const contiene = (n, k) => {
 const conceptosEn = (texto) => {
   // «movilidad articular» es físico, no movilidad táctica.
   const n = ` ${norm(texto).replace(/movilidad articular/g, 'flexibilidad articular')} `
-  return CONCEPTOS.filter((c) => c.claves.some((k) => contiene(n, k))).map((c) => c.id)
+  const ids = CONCEPTOS.filter((c) => c.claves.some((k) => contiene(n, k))).map((c) => c.id)
+  // «Salida de presión» es atacar la presión: solo cuenta como presionar si se nombra aparte.
+  if (ids.includes('salida-presion') && ids.includes('presion') && !POR_ID.presion.claves.some((k) => contiene(n.replace(SALIDA_PRESION, ' '), k))) return ids.filter((id) => id !== 'presion')
+  return ids
 }
+const SALIDA_PRESION = /sal(ir|ida|idas|imos)( de)?( la)? presion|superar la presion|ante (la )?presion|contra (la )?presion/g
+
+// Prefijos con los que el club nombra las tareas («FIN Oleadas…», «PJ 5x4»…).
+const PREFIJOS = { FIN: ['finalizacion'], TRA: ['transicion-of', 'transicion-def'], PJ: ['portero-jugador'], ABP: ['abp-faltas'], MANOS: ['porteros'], SP: ['salida-presion'], SBC: ['abp-banda'], SBM: ['abp-banda'], SBL: ['abp-banda'] }
+export const prefijoDe = (t) => String(t.nombre || t.titulo || '').trim().match(/^([A-Za-z]{2,5})\b/)?.[1].toUpperCase() || ''
 
 function conceptosDeclarados(t) {
   const ids = new Set(conceptosEn([t.nombre, t.titulo, t.objetivo, t.objetivosTexto, t.accionTactica, t.estrategia].filter(Boolean).join(' ')))
   ;(CONTENIDO_CONCEPTOS[t.contenido] || []).forEach((id) => ids.add(id))
+  String(t.nombre || '').split(/\s+/).slice(0, 2).forEach((w) => (PREFIJOS[w.toUpperCase()] && w === w.toUpperCase() ? PREFIJOS[w.toUpperCase()] : []).forEach((id) => ids.add(id)))
   return [...ids]
 }
 
@@ -298,38 +310,78 @@ const SINONIMOS = [
   [/esquina|corner/, ['abp-esquina']], [/banda/, ['abp-banda']],
 ]
 
-export function conceptosDeConsulta(texto) {
+// Conceptos de la consulta con su peso: lo dicho directamente pesa 1; lo
+// deducido por sinónimos, 0,5.
+function conceptosConPeso(texto) {
   const n = ` ${norm(texto)} `
-  const directos = CONCEPTOS.filter((c) => c.claves.some((k) => contiene(n, k)) || n.includes(norm(c.label))).map((c) => c.id)
-  const indirectos = SINONIMOS.filter(([re]) => re.test(n)).flatMap(([, ids]) => ids)
+  const pesos = new Map()
+  const poner = (id, p) => pesos.set(id, Math.max(pesos.get(id) || 0, p))
+  CONCEPTOS.filter((c) => c.claves.some((k) => contiene(n, k)) || n.includes(norm(c.label))).forEach((c) => poner(c.id, 1))
+  SINONIMOS.filter(([re]) => re.test(n)).forEach(([, ids]) => ids.forEach((id) => poner(id, 0.5)))
   // «Salir ante (la) presión» es atacar contra la presión, no presionar.
   if (/sal(ir|ida|imos).{0,25}presion|superar la presion|contra la presion|ante (la )?presion/.test(n)) {
-    return [...new Set(['salida-presion', 'conservacion', 'progresion', 'superioridad', ...directos.filter((id) => id !== 'presion'), ...indirectos.filter((id) => id !== 'presion')])]
+    pesos.delete('presion')
+    poner('salida-presion', 1)
   }
-  return [...new Set([...directos, ...indirectos])]
+  return pesos
 }
 
-const VACIAS = new Set(['tareas', 'tarea', 'para', 'mejorar', 'trabajar', 'ejercicio', 'ejercicios', 'quiero', 'equipo', 'nuestro', 'nuestra', 'como', 'donde', 'cuando', 'sobre'])
+export const conceptosDeConsulta = (texto) => [...conceptosConPeso(texto).keys()]
+
+const VACIAS = new Set(['tareas', 'tarea', 'para', 'mejorar', 'trabajar', 'ejercicio', 'ejercicios', 'quiero', 'equipo', 'nuestro', 'nuestra', 'como', 'donde', 'cuando', 'sobre', 'con', 'sin', 'los', 'las', 'del', 'una', 'que', 'por'])
+const limpio = (s) => norm(s).replace(/[^a-z0-9]+/g, ' ').trim()
+
+// Dos tareas son la misma si coinciden nombre (sin prefijo) y comienzo de la descripción.
+export const claveDuplicado = (t) => `${limpio(t.nombre || t.titulo).replace(/^(tj|at|df|tarea jugada) /, '')}|${limpio(t.descripcion || textoDe(t)).slice(0, 80)}`
+
+export function quitarDuplicados(lista, tareaDe = (x) => x) {
+  const vistos = new Map()
+  const out = []
+  lista.forEach((x) => {
+    const k = claveDuplicado(tareaDe(x))
+    if (vistos.has(k)) { vistos.get(k).duplicados++; return }
+    const y = { ...x, duplicados: 0 }
+    vistos.set(k, y)
+    out.push(y)
+  })
+  return out
+}
 
 export function buscarTareas(tareas, consulta, { analisis = null, max = 30 } = {}) {
-  const ids = conceptosDeConsulta(consulta)
-  const palabras = norm(consulta).split(/\W+/).filter((w) => w.length > 3)
+  const pesos = conceptosConPeso(consulta)
+  const q = norm(consulta)
+  const frase = limpio(consulta)
+  const palabras = frase.split(' ').filter((w) => w.length > 2 && !VACIAS.has(w))
+  const enfQ = q.match(/(\d{1,2})\s*(?:vs|v|x|contra)\s*(\d{1,2})/)
+  const quiere = {
+    calentamiento: /calenta|activacion/.test(q),
+    calma: /vuelta a la calma/.test(q),
+    porteros: /\bporter|\bgk\b/.test(q) && !/portero.jugador|5x4|4x5/.test(q),
+  }
   const lista = tareas.map((t) => {
     const a = analisis?.get(t.id) || analizarTarea(t)
     let puntos = 0
     const razones = []
-    ids.forEach((id) => {
-      if (a.provocados.includes(id)) { puntos += 3; razones.push(`sus reglas provocan ${POR_ID[id].label.toLowerCase()}`) } else if (a.declarados.includes(id)) { puntos += 2; razones.push(`dice trabajar ${POR_ID[id].label.toLowerCase()}`) } else if (a.conceptos.includes(id)) puntos += 1
+    const nombre = limpio(t.nombre || t.titulo)
+    const objetivo = limpio(t.objetivo || t.objetivosTexto)
+    const texto = limpio(textoDe(t))
+    // Lo que el entrenador escribió manda: la frase buscada en el nombre o en el objetivo.
+    if (frase.length >= 3 && nombre.includes(frase)) { puntos += 6; razones.push('el nombre coincide con lo que buscas') } else if (frase.length >= 3 && objetivo.includes(frase)) { puntos += 4; razones.push('su objetivo lo dice') } else if (frase.length >= 4 && texto.includes(frase)) puntos += 2
+    pesos.forEach((p, id) => {
+      if (a.declarados.includes(id)) { puntos += 4 * p; razones.push(`dice trabajar ${POR_ID[id].label.toLowerCase()}`) } else if (a.provocados.includes(id)) { puntos += 2 * p; if (p === 1) razones.push(`sus reglas provocan ${POR_ID[id].label.toLowerCase()}`) } else if (a.conceptos.includes(id)) puntos += 1 * p
     })
-    // Si la consulta trae conceptos, manda el concepto; las palabras solo desempatan.
-    const porConcepto = puntos
-    const texto = norm(textoDe(t))
-    puntos += palabras.filter((w) => !VACIAS.has(w) && texto.includes(w)).length * 0.5
-    return { tarea: t, analisis: a, puntos, razones, porConcepto }
-  }).filter((x) => (ids.length ? x.porConcepto >= 2 : x.puntos > 0)).sort((a, b) => b.puntos - a.puntos)
-  // Solo las claramente relevantes: al menos la mitad de la puntuación de la mejor.
+    if (enfQ && a.extraccion.enfrentamiento && String(a.extraccion.enfrentamiento.a) === enfQ[1] && String(a.extraccion.enfrentamiento.b) === enfQ[2]) { puntos += 5; razones.push(`${enfQ[1]} contra ${enfQ[2]}`) }
+    if (quiere.calentamiento && (t.momento === 'Calentamiento' || /calenta/.test(nombre))) { puntos += 4; razones.push('es de calentamiento') }
+    if (quiere.calma && t.momento === 'Vuelta a la calma') { puntos += 4; razones.push('es de vuelta a la calma') }
+    if (quiere.porteros && a.declarados.includes('porteros')) { puntos += 5; razones.push('trabajo específico de porteros') } else if (quiere.porteros && a.extraccion.porteros) puntos += 1
+    puntos += palabras.filter((w) => nombre.includes(w)).length + palabras.filter((w) => texto.includes(w)).length * 0.3
+    return { tarea: t, analisis: a, puntos: Math.round(puntos * 10) / 10, razones }
+  }).filter((x) => x.puntos >= 2).sort((a, b) => b.puntos - a.puntos)
+  // Solo las claramente relevantes (cerca de la mejor), sin repetidas; si quedan
+  // muy pocas, se abre un poco el margen.
   const mejor = lista[0]?.puntos || 0
-  return lista.filter((x) => x.puntos >= mejor * 0.5).slice(0, max)
+  const cerca = lista.filter((x) => x.puntos >= mejor * 0.6)
+  return quitarDuplicados(cerca.length >= 8 ? cerca : lista.filter((x) => x.puntos >= mejor * 0.4), (x) => x.tarea).slice(0, max)
 }
 
 // ---------- Relaciones ----------
