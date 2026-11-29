@@ -38,6 +38,6 @@ if (-not $existe) { gh repo create $Repo --public --source . --push --descriptio
 else { git remote get-url origin 2>$null; if ($LASTEXITCODE -ne 0) { git remote add origin "https://github.com/$Repo.git" }; git push -u origin main --force }
 
 Write-Host "4/4 Activando GitHub Pages..."
-gh api -X POST "repos/$Repo/pages" -f "source[branch]=main" -f "source[path]=/" 2>$null
+if (-not $existe) { gh api -X POST "repos/$Repo/pages" -f "source[branch]=main" -f "source[path]=/" 2>$null }
 Pop-Location
 Write-Host "Listo. En unos minutos: https://$($Repo.Split('/')[0]).github.io/$nombre/"
