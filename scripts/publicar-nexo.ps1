@@ -1,4 +1,4 @@
-# Publica la VERSIÓN COMERCIAL de Nexo (sin datos del club ni prompts
+﻿# Publica la VERSIÓN COMERCIAL de Nexo (sin datos del club ni prompts
 # personales) en GitHub Pages, en un repositorio aparte que solo contiene la
 # app ya construida (no el código fuente). No toca noia-planificador.
 #
@@ -7,19 +7,23 @@
 #   .\scripts\publicar-nexo.ps1 -Repo usuario/otro    # otro nombre
 param([string]$Repo = 'impablo13-gif/nexo')
 
-$ErrorActionPreference = 'Stop'
+# Windows PowerShell 5.1 trata como error cualquier aviso que un programa
+# escriba en stderr (vite, git): se comprueba el código de salida de cada paso.
+$ErrorActionPreference = 'Continue'
 $nombre = $Repo.Split('/')[1]
 $salida = Join-Path $env:USERPROFILE "Documents\nexo-publico"
 
 Write-Host "1/4 Construyendo la versión pública..."
 $env:NEXO_PUBLICO = '1'
 $env:NEXO_BASE = "/$nombre/"
-npx vite build --outDir $salida --emptyOutDir
+cmd /c "npx vite build --outDir `"$salida`" --emptyOutDir 2>&1" | Select-Object -Last 2
+if ($LASTEXITCODE -ne 0) { Remove-Item Env:NEXO_PUBLICO; Remove-Item Env:NEXO_BASE; throw 'La construcción ha fallado. No se publica.' }
 Remove-Item Env:NEXO_PUBLICO; Remove-Item Env:NEXO_BASE
 
 Write-Host "2/4 Comprobando que no van datos personales..."
-$prohibido = 'Portus|Alonso Rodr|Pablo1|Trepalio|METODOLOG'
-$hallado = Select-String -Path (Join-Path $salida 'assets\*.js') -Pattern $prohibido -List
+$prohibido = 'Portus|Alonso Rodr|Pablo|Trepalio|METODOLOG|NPA Stats|Noia'
+$hallado = Select-String -Path (Join-Path $salida 'assets\*.js'), (Join-Path $salida 'index.html') -Pattern $prohibido -CaseSensitive -List
+if (-not (Test-Path (Join-Path $salida 'index.html'))) { throw "No se ha generado la app. No se publica." }
 if ($hallado) { throw "Aparecen datos personales en la build: $($hallado.Filename -join ', '). No se publica." }
 New-Item -ItemType File -Force (Join-Path $salida '.nojekyll') | Out-Null
 Copy-Item (Join-Path $salida 'index.html') (Join-Path $salida '404.html') -Force
