@@ -34,27 +34,32 @@ export function tiposDeSesion(s) {
 
 const turno = (hora) => (hora && Number(String(hora).slice(0, 2)) < 14 ? 'manana' : 'tarde')
 
-export function microciclo(lunes, { eventos = {}, sesiones = [], partidos = [], rivales = [] }) {
+// `ediciones`: días cambiados a mano ({ fecha: [items] }); sustituyen a lo automático.
+// `pabellon`: nombre del pabellón propio, para entrenos y partidos en casa.
+export function microciclo(lunes, { eventos = {}, sesiones = [], partidos = [], rivales = [], ediciones = {}, pabellon = '' }) {
   const fin = sumarDias(lunes, 6)
   const partidoSemana = partidos.filter((m) => m.date >= lunes && m.date <= fin).sort((a, b) => (a.date < b.date ? -1 : 1))[0]
   const dias = DIAS.map((nombre, i) => {
     const fecha = sumarDias(lunes, i)
-    const items = []
-    partidos.filter((m) => m.date === fecha).forEach((m) => {
-      const rival = rivales.find((o) => o.id === m.opponentId)?.name || 'rival'
-      items.push({ tipo: 'partido', hora: m.time || '', label: m.competition && m.competition !== 'Liga' ? m.competition : 'Liga', sub: `${m.isHome === false ? '@ ' : 'vs '}${rival}` })
-    })
-    const delDia = sesiones.filter((s) => s.fecha === fecha)
-    const entrenos = (eventos[fecha]?.trainings || []).filter((t) => !t.cancelled)
-    delDia.forEach((s) => {
-      tiposDeSesion(s).forEach((tipo, k) => items.push({ tipo, hora: k === 0 ? (s.hora || entrenos[0]?.time || '') : '', label: TIPOS[tipo].label, sub: k === 0 && s.titulo && !/^(sesion|entreno)/i.test(s.titulo) ? s.titulo : '' }))
-    })
-    if (!delDia.length) entrenos.forEach((t) => items.push({ tipo: 'tactica', hora: t.time || '', label: 'Entrenamiento', sub: '' }))
+    const editado = Array.isArray(ediciones[fecha])
+    const items = editado ? ediciones[fecha].map((x) => ({ ...x, tipo: TIPOS[x.tipo] ? x.tipo : 'tactica' })) : []
+    if (!editado) {
+      partidos.filter((m) => m.date === fecha).forEach((m) => {
+        const r = rivales.find((o) => o.id === m.opponentId)
+        items.push({ tipo: 'partido', hora: m.time || '', label: `${m.isHome === false ? '@ ' : 'vs '}${r?.name || 'rival'}`, sub: m.competition || 'Liga', lugar: m.venue || (m.isHome !== false ? pabellon : ''), escudo: r?.shieldFileId || null })
+      })
+      const delDia = sesiones.filter((s) => s.fecha === fecha)
+      const entrenos = (eventos[fecha]?.trainings || []).filter((t) => !t.cancelled)
+      delDia.forEach((s) => {
+        tiposDeSesion(s).forEach((tipo, k) => items.push({ tipo, hora: k === 0 ? (s.hora || entrenos[0]?.time || '') : '', label: TIPOS[tipo].label, sub: k === 0 && s.titulo && !/^(sesion|entreno)/i.test(s.titulo) ? s.titulo : '', lugar: k === 0 ? pabellon : '' }))
+      })
+      if (!delDia.length) entrenos.forEach((t) => items.push({ tipo: 'tactica', hora: t.time || '', label: TIPOS.tactica.label, sub: t.label && !/entren/i.test(t.label) ? t.label : '', lugar: pabellon }))
+    }
     const md = partidoSemana ? (() => { const d = Math.round((new Date(`${fecha}T12:00:00`) - new Date(`${partidoSemana.date}T12:00:00`)) / 864e5); return d === 0 ? 'MD' : d < 0 ? `MD${d}` : `MD+${d}` })() : ''
     const horaDia = items.find((y) => y.hora)?.hora || ''
     const llenos = items.map((x) => (x.hora ? x : { ...x, hora: horaDia }))
     return {
-      fecha, nombre, corta: corta(fecha), md,
+      fecha, nombre, corta: corta(fecha), md, editado, items: llenos,
       manana: llenos.filter((x) => x.hora && turno(x.hora) === 'manana'),
       tarde: llenos.filter((x) => !x.hora || turno(x.hora) === 'tarde'),
       descanso: !items.length,

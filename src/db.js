@@ -58,6 +58,7 @@ const KEYS = {
   videoInicios: 'noia-plan:videoInicios',
   prepFisica: 'noia-plan:prepFisica',
   segundo: 'noia-plan:segundo',
+  planSemanal: 'noia-plan:planSemanal',
 }
 
 // Perfiles por equipo: fuera del equipo principal, cada clave lleva el
@@ -1742,6 +1743,19 @@ export function getSegundo() {
 export function updateSegundo(patch) {
   const next = { ...getSegundo(), ...patch }
   writeJSON(KEYS.segundo, next)
+  return next
+}
+
+// Ediciones a mano del calendario semanal: { 'YYYY-MM-DD': [ { tipo, hora, label, sub, lugar } ] }.
+// Un día con edición sustituye a lo generado automáticamente; borrarlo lo restaura.
+export function getPlanSemanal() {
+  return readJSON(KEYS.planSemanal, {})
+}
+export function setDiaPlanSemanal(fecha, items) {
+  const next = { ...getPlanSemanal() }
+  if (items) next[fecha] = items
+  else delete next[fecha]
+  writeJSON(KEYS.planSemanal, next)
   return next
 }
 
