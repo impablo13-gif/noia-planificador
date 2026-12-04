@@ -4,7 +4,7 @@
 // - Recursos con hash (JS/CSS/fuentes/iconos): primero la caché.
 // Los datos del equipo NO pasan por aquí: viven en el navegador (localStorage
 // e IndexedDB) y no se envían a ningún sitio.
-const CACHE = 'nexo-v1'
+const CACHE = 'nexo-v2'
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => {

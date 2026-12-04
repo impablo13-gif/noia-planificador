@@ -1,6 +1,6 @@
 import { esNuestroEquipo } from '../marca.js'
 import { useMemo, useState } from 'react'
-import { Trophy, Copy, Check, Printer, Star, Wand2, AlertTriangle, ClipboardPen, Users, FileText, House, Plane, Luggage, Timer, UserRoundPlus } from 'lucide-react'
+import { Trophy, Copy, Check, Printer, Star, Wand2, AlertTriangle, ClipboardPen, Users, FileText, House, Plane, Luggage, Timer, UserRoundPlus, ImageDown } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
 import { PreguntarAqui, DictadoBoton } from './IaComponents.jsx'
 import LogisticaPanel from './LogisticaPanel.jsx'
@@ -9,7 +9,8 @@ import { CamposForm } from './CamposPersonalizados.jsx'
 import { EstadoPill } from './DisponibilidadPanel.jsx'
 import SugerenciasPanel from './SugerenciasPanel.jsx'
 import PlanPartidoPanel from './PlanPartidoPanel.jsx'
-import { getMatches, getOpponents, getPlayers, getPartidosNpa, getInjuries, updateMatch, disponibilidadDe, getJugadoresExternos, getAsistencia, getMovimientosManuales, getPlaybookJugadas, getPlaybookCarpetas } from '../db.js'
+import { getMatches, getOpponents, getPlayers, getPartidosNpa, getInjuries, updateMatch, disponibilidadDe, getJugadoresExternos, getAsistencia, getMovimientosManuales, getPlaybookJugadas, getPlaybookCarpetas, getFile, saveFile, deleteFile, getClubCrestFileId, updateOrganizacion } from '../db.js'
+import { datosCartel, dibujarCartel } from '../cartel.js'
 import { EQUIPOS_CLUB_POR_DEFECTO, listaMovimientos } from '../movimientos.js'
 import { avisosConvocatoria } from '../analisisEquipo.js'
 import { compararMinutos } from '../utilidades.js'
@@ -93,6 +94,32 @@ export default function JornadaView({ org, onOrgChange }) {
 
   function setConv(patch) {
     guardar({ convocatoria: { ...conv, ...patch } })
+  }
+
+  async function descargarCartel() {
+    const imagen = async (id) => {
+      const rec = id ? await getFile(id) : null
+      // una imagen ilegible no impide generar el cartel
+      return rec ? createImageBitmap(rec.blob).catch(() => null) : null
+    }
+    const [fondo, escudo] = await Promise.all([imagen(org.cartelFondoFileId), imagen(getClubCrestFileId())])
+    await document.fonts?.ready
+    const canvas = document.createElement('canvas')
+    dibujarCartel(canvas, datosCartel({ match, rival: rival?.name, convocados, sede, capitan: conv.capitan }), { fondo, escudo })
+    canvas.toBlob((blob) => {
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob)
+      a.download = `convocatoria-${match.jornada ? `J${match.jornada}` : match.date}.png`
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+    }, 'image/png')
+  }
+
+  async function cambiarFondoCartel(file) {
+    const anterior = org.cartelFondoFileId
+    const id = file ? await saveFile(file) : null
+    onOrgChange(updateOrganizacion({ cartelFondoFileId: id }))
+    if (anterior) await deleteFile(anterior)
   }
 
   function toggleConvocado(id) {
@@ -298,7 +325,24 @@ export default function JornadaView({ org, onOrgChange }) {
               <textarea rows={2} value={conv.notas || ''} onChange={(e) => setConv({ notas: e.target.value })} placeholder="Ej. traed DNI y las dos equipaciones; salida del bus a las 15:30" />
             </div>
             <textarea className="prompt-editor prompt-editor--sm" readOnly value={mensaje} aria-label="Mensaje de convocatoria" />
+            <div className="grid cols-2" style={{ marginTop: 8 }}>
+              <div className="field">
+                <label className="field__label" htmlFor="cartel-capitan">Capitán (cartel)</label>
+                <select id="cartel-capitan" value={conv.capitan || ''} onChange={(e) => setConv({ capitan: e.target.value })}>
+                  <option value="">Sin marcar</option>
+                  {convocados.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+                </select>
+              </div>
+              <div className="field">
+                <label className="field__label" htmlFor="cartel-fondo">Foto de fondo del cartel (opcional)</label>
+                <input id="cartel-fondo" type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) cambiarFondoCartel(f) }} />
+                {org.cartelFondoFileId && <button type="button" className="btn btn-sm" onClick={() => cambiarFondoCartel(null)}>Quitar foto</button>}
+              </div>
+            </div>
             <div className="row" style={{ justifyContent: 'flex-end', marginTop: 8 }}>
+              <button type="button" className="btn btn-sm" disabled={convocados.length === 0} onClick={descargarCartel}>
+                <ImageDown size={14} /> Descargar cartel
+              </button>
               <button type="button" className="btn btn-primary btn-sm" disabled={convocados.length === 0} onClick={async () => { await copiar(mensaje); setCopied(true); setTimeout(() => setCopied(false), 1600) }}>
                 {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copiado' : 'Copiar para WhatsApp'}
               </button>
