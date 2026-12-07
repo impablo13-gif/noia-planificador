@@ -25,3 +25,14 @@ caso de Apple).
 
 Las ediciones (Esencial, Completo…) se eligen hoy en Ajustes como vista
 previa; cuando haya licencias, la edición la fijará la licencia.
+
+## Con cuenta en la nube (`nexo-personal`)
+
+`.\scripts\publicar-nexo.ps1 -ConNube` construye con `NEXO_CON_NUBE=1` y conserva el login de Firebase. Cada repositorio de salida tiene su propia carpeta y remoto (`nexo-publico`, `nexo-publico-<nombre>`), así que no se pisan.
+
+## Clasificación automática
+
+`scripts/rfef-clasificacion.mjs` descarga la tabla pública de la RFEF (con la cookie de sesión que exige la web) y escribe `clasificacion.json`. Un repositorio público `nexo-datos` la ejecuta cada 3 h con `scripts/nexo-datos-clasificacion.yml` (se copia a `.github/workflows/`). La app lo lee desde *Clasificación → Actualización automática*.
+
+- Solo el equipo en curso (espacio principal de tu versión) trae la dirección de serie; la versión pública y los demás equipos empiezan en blanco y pueden añadir la suya (otro grupo: variables `RFEF_COMP` y `RFEF_GRUPO` del script).
+- Si la RFEF cambia su web, el script falla y se conserva la última tabla.

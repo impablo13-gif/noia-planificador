@@ -206,6 +206,59 @@ export async function extraerTextoOffice(buffer, nombre) {
   return null
 }
 
+// ---- Lectura de texto de cualquier documento (para buscar dentro y para la IA) ----
+const inflar = async (datos) => new Uint8Array(await new Response(new Blob([datos]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())
+const cadenaPdf = (s) => s.replace(/\\([nrtbf()\\]|[0-7]{1,3}|\r?\n)/g, (_, c) => ({ n: '\n', r: '', t: ' ', b: '', f: '' })[c] ?? (/^[0-7]+$/.test(c) ? String.fromCharCode(parseInt(c, 8)) : c.length > 1 ? '' : c))
+
+// PDF con texto normal (Word, Google Docs, informes exportados). shortcut: sin OCR ni fuentes con CMap propio; un PDF escaneado devuelve ''.
+export async function textoPdf(buffer) {
+  const bytes = new Uint8Array(buffer)
+  const s = new TextDecoder('latin1').decode(bytes)
+  const lineas = []
+  for (const m of s.matchAll(/stream\r?\n/g)) {
+    const ini = m.index + m[0].length
+    const fin = s.indexOf('endstream', ini)
+    if (fin < 0) continue
+    let cont
+    try {
+      let f = fin
+      if (bytes[f - 1] === 10) f--
+      if (bytes[f - 1] === 13) f--
+      cont = new TextDecoder('latin1').decode(await inflar(bytes.subarray(ini, f)))
+    } catch { continue }
+    if (!/\bBT\b/.test(cont)) continue
+    let actual = ''
+    for (const t of cont.matchAll(/\[((?:[^\]\\]|\\.)*)\]\s*TJ|\(((?:[^)\\]|\\.)*)\)\s*(?:Tj|'|")|(T\*|\bET\b|-?[\d.]+\s+-?[\d.]+\s+T[dD])/g)) {
+      if (t[1] != null) actual += [...t[1].matchAll(/\(((?:[^)\\]|\\.)*)\)|(-?[\d.]+)/g)].map((x) => (x[1] != null ? cadenaPdf(x[1]) : Number(x[2]) < -200 ? ' ' : '')).join('')
+      else if (t[2] != null) actual += cadenaPdf(t[2])
+      else if (/^T\*|^ET/.test(t[3]) || Math.abs(Number(t[3].split(/\s+/)[1])) > 1) { if (actual.trim()) lineas.push(actual.trim()); actual = '' }
+    }
+    if (actual.trim()) lineas.push(actual.trim())
+  }
+  const txt = lineas.join('\n')
+  return txt.replace(/\s/g, '').length < 20 ? '' : txt
+}
+
+const sinEtiquetas = (xml) => xml.replace(/<text:(?:line-break|tab)\/>/g, ' ').replace(/<\/text:[ph]>/g, '\n').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')
+
+// Texto plano de un archivo; '' si no se puede leer (imagen, vídeo, PDF escaneado…).
+export async function extraerTexto(buffer, nombre) {
+  const e = EXT(nombre)
+  if (['txt', 'md', 'csv'].includes(e)) return new TextDecoder().decode(buffer)
+  if (e === 'pdf') return textoPdf(buffer)
+  if (e === 'pptx' || e === 'docx') return textoParaModelo(await extraerTextoOffice(buffer, nombre), nombre).replace(/^— De .*? —\n/, '')
+  if (e === 'odt') {
+    const c = listarZip(buffer).find((x) => x.nombre === 'content.xml')
+    return c ? sinEtiquetas(new TextDecoder().decode(await leerEntradaZip(buffer, c))).trim() : ''
+  }
+  if (e === 'xlsx') {
+    const XLSX = await import('xlsx-js-style')
+    const libro = XLSX.read(buffer, { type: 'array' })
+    return libro.SheetNames.map((n) => `[${n}]\n${XLSX.utils.sheet_to_csv(libro.Sheets[n]).replace(/(,+)?\n/g, '\n').trim()}`).join('\n\n')
+  }
+  return ''
+}
+
 // Texto plano para pegar en una sección del modelo de juego.
 export function textoParaModelo(extraido, nombreArchivo) {
   if (!extraido) return ''

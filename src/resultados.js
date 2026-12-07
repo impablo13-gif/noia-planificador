@@ -55,4 +55,10 @@ export function leerClasificacion(texto = '') {
   return filas.filter((f) => (vistos.has(norm(f.equipo)) ? false : vistos.add(norm(f.equipo)))).sort((a, b) => a.pos - b.pos)
 }
 
+// JSON publicado por la descarga automática ({actualizado, jornada, texto}): devuelve el texto solo si trae una tabla válida.
+export function leerClasificacionJson(datos) {
+  const texto = typeof datos?.texto === 'string' ? datos.texto : ''
+  return leerClasificacion(texto).length >= 4 ? { texto, actualizado: String(datos.actualizado || ''), jornada: datos.jornada || null } : null
+}
+
 export const mismoNombre = (a, b) => { const x = norm(a); const y = norm(b); return !!x && !!y && (x === y || x.includes(y) || y.includes(x)) }

@@ -1,10 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Trophy } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
 import { getMatches, getPartidosNpa, getOpponents, getOrganizacion, updateOrganizacion, updateMatch } from '../db.js'
-import { resultadosPropios, puntosDe, esLiga, sinResultado, leerClasificacion, mismoNombre } from '../resultados.js'
+import { resultadosPropios, puntosDe, esLiga, sinResultado, leerClasificacion, leerClasificacionJson, mismoNombre } from '../resultados.js'
 import { nombreNuestro } from '../marca.js'
 import { toISODate } from '../dateUtils.js'
+import { espacioActivo, PRINCIPAL } from '../espacios.js'
+
+// Solo el equipo en curso (espacio principal de tu versión) trae dirección; cualquier otro equipo empieza en blanco y puede añadir la suya.
+const URL_AUTO_PRINCIPAL = 'https://raw.githubusercontent.com/impablo13-gif/nexo-datos/main/clasificacion.json'
+const urlPorDefecto = () => (!import.meta.env.NEXO_PUBLICO && espacioActivo() === PRINCIPAL ? URL_AUTO_PRINCIPAL : '')
 
 const fecha = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
 
@@ -55,6 +60,27 @@ export default function ClasificacionView() {
   const rivalProx = proximo ? tabla.find((f) => mismoNombre(f.equipo, proximo.rival)) : null
   const guardarTabla = () => { updateOrganizacion({ clasificacionTexto: texto, clasificacionFecha: hoy }); setPegadaEl(hoy) }
 
+  // Descarga automática: un JSON público que una tarea programada mantiene al día (ver docs/PUBLICAR.md).
+  const [url, setUrl] = useState(org.clasificacionUrl ?? urlPorDefecto())
+  const [auto, setAuto] = useState({ cargando: false, error: '', actualizado: org.clasificacionActualizada || '' })
+  const traer = async (u = url) => {
+    if (!u.trim()) return
+    setAuto((a) => ({ ...a, cargando: true, error: '' }))
+    try {
+      const r = await fetch(u.trim(), { cache: 'no-store' })
+      if (!r.ok) throw new Error(`HTTP ${r.status}`)
+      const d = leerClasificacionJson(await r.json())
+      if (!d) throw new Error('El archivo no trae una tabla válida.')
+      updateOrganizacion({ clasificacionUrl: u.trim(), clasificacionTexto: d.texto, clasificacionFecha: hoy, clasificacionActualizada: d.actualizado })
+      setTexto(d.texto); setPegadaEl(hoy); setAuto({ cargando: false, error: '', actualizado: d.actualizado })
+    } catch (e) { setAuto((a) => ({ ...a, cargando: false, error: `No se pudo actualizar (${e.message}). Se mantiene la última tabla.` })) }
+  }
+  useEffect(() => {
+    const ult = Date.parse(org.clasificacionActualizada || '') || 0
+    const u = org.clasificacionUrl ?? urlPorDefecto()
+    if (u && Date.now() - ult > 3600e3) traer(u) // como mucho una vez por hora
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <div>
       <PageHeader icon={Trophy} title="Clasificación y jornada" hint="Tus puntos, tu posición y tu próxima jornada se calculan solos con tus resultados. La tabla de los demás equipos se pega de la web de la RFEF." />
@@ -79,6 +105,12 @@ export default function ClasificacionView() {
           )}
         </section>
         <section className="card" style={{ marginTop: 0 }}>
+          <h3 className="card-title">Actualización automática</h3>
+          <div className="row" style={{ gap: 8, marginBottom: 6 }}>
+            <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Dirección del archivo clasificacion.json" aria-label="Dirección de la clasificación automática" style={{ flex: 1, minWidth: 0 }} />
+            <button type="button" className="btn btn-secondary btn-sm" disabled={auto.cargando || !url.trim()} onClick={() => traer()}>{auto.cargando ? 'Actualizando…' : 'Actualizar'}</button>
+          </div>
+          <p className="muted" style={{ fontSize: 12.5, margin: '0 0 10px' }}>{auto.error || (auto.actualizado ? `Tabla de la RFEF actualizada el ${new Date(auto.actualizado).toLocaleString('es-ES')}.` : 'Este equipo no tiene dirección automática: añade la suya o pega la tabla a mano aquí abajo.')}</p>
           <h3 className="card-title">Pegar la clasificación</h3>
           <textarea rows={6} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="En la web de la RFEF: Clasificación → selecciona la tabla → copia y pega aquí." aria-label="Clasificación pegada" style={{ width: '100%', fontFamily: 'inherit' }} />
           <div className="row" style={{ gap: 8, marginTop: 6 }}>

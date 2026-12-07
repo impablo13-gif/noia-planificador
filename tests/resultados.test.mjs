@@ -35,3 +35,12 @@ test('nombres de equipo: tolera mayúsculas, tildes y nombre completo vs corto',
   assert.equal(mismoNombre('Noia Portus Apostoli', 'Noia'), true)
   assert.equal(mismoNombre('Guardo FS', 'Carballiño F.S.'), false)
 })
+
+test('leerClasificacionJson acepta el JSON de la descarga automática y rechaza basura', async () => {
+  const { leerClasificacionJson } = await import('../src/resultados.js')
+  const texto = ['1\tA F.S.\t31\t6\t4\t1\t1\t6\t6\t0\t0\t58\t30', '2\tB\t29\t5\t3\t2\t0\t6\t6\t0\t0\t53\t17', '3\tC\t20\t6\t4\t1\t1\t6\t2\t1\t3\t53\t46', '4\tD\t10\t6\t2\t1\t3\t6\t1\t0\t5\t44\t60'].join('\n')
+  const ok = leerClasificacionJson({ actualizado: '2026-12-07T10:00:00Z', jornada: 12, texto })
+  assert.equal(ok.jornada, 12)
+  assert.equal(leerClasificacionJson({ texto: 'nada' }), null)
+  assert.equal(leerClasificacionJson(null), null)
+})

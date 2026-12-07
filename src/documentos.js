@@ -23,7 +23,7 @@ export function filtrarDocumentos(docs, { texto = '', carpeta = '', etiqueta = '
   return docs
     .filter((d) => !carpeta || d.carpeta === carpeta)
     .filter((d) => !etiqueta || (d.etiquetas || []).includes(etiqueta))
-    .filter((d) => !q || [d.nombre, d.notas, d.carpeta, ...(d.etiquetas || [])].join(' ').toLowerCase().includes(q))
+    .filter((d) => !q || [d.nombre, d.notas, d.carpeta, d.texto, ...(d.etiquetas || [])].join(' ').toLowerCase().includes(q))
     .sort((a, b) => ((a.fecha || '') < (b.fecha || '') ? 1 : -1))
 }
 

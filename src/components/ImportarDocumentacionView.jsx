@@ -7,7 +7,7 @@ import {
   getOpponents, updateOpponent, saveDocumento,
 } from '../db.js'
 import { CARPETAS_POR_DEFECTO } from '../documentos.js'
-import { TIPOS, DESTINOS, proponer, jugadaDuplicada, listarZip, leerEntradaZip, archivosUtilesZip, extraerTextoOffice, textoParaModelo, formatoTamano, tipoArchivo } from '../docImport.js'
+import { TIPOS, DESTINOS, proponer, jugadaDuplicada, listarZip, leerEntradaZip, archivosUtilesZip, extraerTextoOffice, extraerTexto, textoParaModelo, formatoTamano, tipoArchivo } from '../docImport.js'
 import { toISODate } from '../dateUtils.js'
 
 const SECCIONES_MODELO = [
@@ -149,7 +149,9 @@ export default function ImportarDocumentacionView({ onNavigate }) {
           updateOpponent(f.rivalId, { scoutingFileIds: [...(r?.scoutingFileIds || []), fileId] })
           resumen.rival++
         } else {
-          saveDocumento({ nombre: f.nombre, carpeta: f.carpetaDoc, etiquetas: f.carpeta ? [f.carpeta] : [], fileId, url: '', fecha: hoy, caduca: '', notas: f.ruta !== f.file.name ? `Origen: ${f.ruta}` : '' })
+          // El texto del archivo se guarda aparte (tope 30 000 caracteres) para poder buscar dentro del documento.
+          const texto = f.file.size < 25e6 ? (await extraerTexto(await f.file.arrayBuffer(), f.file.name).catch(() => '')).slice(0, 30000) : ''
+          saveDocumento({ nombre: f.nombre, carpeta: f.carpetaDoc, etiquetas: f.carpeta ? [f.carpeta] : [], fileId, url: '', fecha: hoy, caduca: '', notas: f.ruta !== f.file.name ? `Origen: ${f.ruta}` : '', ...(texto.trim() ? { texto } : {}) })
           resumen.documentos++
         }
       } catch (err) {
