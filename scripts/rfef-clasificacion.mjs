@@ -46,13 +46,16 @@ export async function descargar() {
   const jornada = q.jor
   const html = await pedir(`${BASE}NFG_VisClasificacion?cod_primaria=${q.prim}${jornada ? `&codjornada=${jornada}` : ''}&codcompeticion=${q.comp}&codgrupo=${q.grupo}`)
   const filas = tablaDesdeHtml(html)
-  if (filas.length < 8) throw new Error(`La RFEF devolvió ${filas.length} filas: la web ha cambiado o pide otra sesión.`)
+  if (filas.length < 8) throw new Error(`La RFEF devolvió ${filas.length} filas: la web ha cambiado o pide otra sesión. Respuesta (${html.length} bytes): ${html.replace(/\s+/g, ' ').slice(0, 300)}`)
   return { actualizado: new Date().toISOString(), jornada: Math.max(...filas.map((l) => { const n = l.split('	').map(Number); return n[3] + n[7] })), texto: filas.join('\n') }
 }
 
 if (process.argv[1] && process.argv[1].endsWith('rfef-clasificacion.mjs')) {
   const salida = process.argv[2] || 'clasificacion.json'
-  const datos = await descargar()
+  let datos
+  for (let n = 1; ; n++) { // la web de la RFEF falla de vez en cuando: 3 intentos
+    try { datos = await descargar(); break } catch (e) { if (n === 3) throw e; await new Promise((r) => setTimeout(r, 5000)) }
+  }
   writeFileSync(salida, JSON.stringify(datos, null, 1) + '\n')
   console.log(`${datos.texto.split('\n').length} equipos, jornada ${datos.jornada} → ${salida}`)
 }
