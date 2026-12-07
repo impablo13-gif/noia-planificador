@@ -443,7 +443,7 @@ export function upsertPartidosNpa(nuevos) {
   let added = 0
   let updated = 0
   nuevos.forEach((m) => {
-    if (byId.has(m.id)) updated++
+    if (byId.has(m.id)) { if (byId.get(m.id).editado) return; updated++ } // lo corregido a mano no se pisa al resubir
     else added++
     byId.set(m.id, m)
   })
@@ -464,7 +464,7 @@ export function updatePartidoNpaPlayer(matchId, playerName, patch) {
   const next = getPartidosNpa().map((m) => {
     if (m.id !== matchId) return m
     const players = (m.players || []).map((p) => (p.name === playerName ? { ...p, ...patch } : p))
-    return { ...m, players }
+    return { ...m, editado: true, players }
   })
   savePartidosNpa(next)
   return next
@@ -473,7 +473,7 @@ export function updatePartidoNpaPlayer(matchId, playerName, patch) {
 // Corrige a mano campos propios del partido (resultado final…), no de un
 // jugador — mismo criterio: solo tiene sentido sobre un partido concreto.
 export function updatePartidoNpa(matchId, patch) {
-  const next = getPartidosNpa().map((m) => (m.id === matchId ? { ...m, ...patch } : m))
+  const next = getPartidosNpa().map((m) => (m.id === matchId ? { ...m, editado: true, ...patch } : m))
   savePartidosNpa(next)
   return next
 }
@@ -486,7 +486,7 @@ export function addPartidoNpaPlayer(matchId, playerName) {
     if (m.id !== matchId) return m
     if ((m.players || []).some((p) => p.name === playerName)) return m
     const empty = { name: playerName, goals: 0, assists: 0, shotsOn: 0, shotsOff: 0, shotsPost: 0, saves: 0, fouls: 0, yellow: 0, red: 0, turnovers: 0, recoveries: 0, seconds: 0 }
-    return { ...m, players: [...(m.players || []), empty] }
+    return { ...m, editado: true, players: [...(m.players || []), empty] }
   })
   savePartidosNpa(next)
   return next
@@ -497,7 +497,7 @@ export function addPartidoNpaPlayer(matchId, playerName) {
 export function removePartidoNpaPlayer(matchId, playerName) {
   const next = getPartidosNpa().map((m) => {
     if (m.id !== matchId) return m
-    return { ...m, players: (m.players || []).filter((p) => p.name !== playerName) }
+    return { ...m, editado: true, players: (m.players || []).filter((p) => p.name !== playerName) }
   })
   savePartidosNpa(next)
   return next
@@ -510,7 +510,7 @@ export function updatePartidoGoalEvent(matchId, eventId, patch) {
   const next = getPartidosNpa().map((m) => {
     if (m.id !== matchId) return m
     const goalEvents = (m.goalEvents || []).map((ev) => (ev.id === eventId ? { ...ev, ...patch } : ev))
-    return { ...m, goalEvents }
+    return { ...m, editado: true, goalEvents }
   })
   savePartidosNpa(next)
   return next
@@ -523,7 +523,7 @@ export function addPartidoGoalEvent(matchId, { type, phase }) {
   const next = getPartidosNpa().map((m) => {
     if (m.id !== matchId) return m
     const event = { id: uid(), type, phase, authorName: '', onCourt: [] }
-    return { ...m, goalEvents: [...(m.goalEvents || []), event] }
+    return { ...m, editado: true, goalEvents: [...(m.goalEvents || []), event] }
   })
   savePartidosNpa(next)
   return next
@@ -533,7 +533,7 @@ export function addPartidoGoalEvent(matchId, { type, phase }) {
 export function removePartidoGoalEvent(matchId, eventId) {
   const next = getPartidosNpa().map((m) => {
     if (m.id !== matchId) return m
-    return { ...m, goalEvents: (m.goalEvents || []).filter((ev) => ev.id !== eventId) }
+    return { ...m, editado: true, goalEvents: (m.goalEvents || []).filter((ev) => ev.id !== eventId) }
   })
   savePartidosNpa(next)
   return next

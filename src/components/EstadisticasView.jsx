@@ -1,7 +1,7 @@
 import { esNuestroEquipo, nombreNuestro } from '../marca.js'
 import { useState } from 'react'
 import { Upload, ChevronRight, ArrowLeft, BarChart3, ListOrdered, Trash2 } from 'lucide-react'
-import { getPartidosNpa, getPlayers, getMatches, removeMatch, updateMatch, removePartidoNpa } from '../db.js'
+import { getPartidosNpa, getPlayers, getMatches, removeMatch, updateMatch, removePartidoNpa, updatePartidoNpa } from '../db.js'
 import { isNpaExport, syncNpaExport, previewNpaMatchImport } from '../npaSync.js'
 import { buildMatchRows, filterByCompetition } from '../statsEngine.js'
 import { formatDateShort, formatDateLong, parseISODate } from '../dateUtils.js'
@@ -125,6 +125,36 @@ export default function EstadisticasView() {
               Eliminar
             </button>
           </PageHeader>
+          <div className="card" style={{ marginBottom: 14 }}>
+            <h4 style={{ margin: '0 0 8px', fontSize: 14 }}>Datos del partido (editables)</h4>
+            <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
+              {[
+                ['Rival', 'rivalName', 'text', openMatch.rivalName || ''],
+                ['Fecha', 'date', 'date', openMatch.date.slice(0, 10)],
+                ['Hora', 'startTime', 'time', openMatch.startTime || ''],
+                ['Pabellón', 'venue', 'text', openMatch.venue || ''],
+                ['Minutos por parte', 'halfLength', 'number', openMatch.halfLength ?? 20],
+              ].map(([label, field, type, value]) => (
+                <label key={`${openMatch.id}-${field}`} className="field__help" style={{ display: 'grid', gap: 3 }}>
+                  {label}
+                  <input
+                    type={type}
+                    defaultValue={value}
+                    min={type === 'number' ? 1 : undefined}
+                    onBlur={(e) => {
+                      let v = e.target.value
+                      if (field === 'date') { if (!v) return; v = v + openMatch.date.slice(10) } // conserva la hora del ISO original
+                      if (field === 'halfLength') v = Math.max(1, Math.round(Number(v)) || 20)
+                      if (v === openMatch[field]) return
+                      updatePartidoNpa(openMatch.id, { [field]: v })
+                      bump()
+                    }}
+                    style={{ fontSize: 13, padding: '5px 8px', width: type === 'text' ? 170 : 130 }}
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
           <StatsDashboard matches={[openMatch]} players={players} onChanged={bump} />
         </>
       ) : (
