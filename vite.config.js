@@ -14,7 +14,8 @@ const SUSTITUTOS = {
   // Las tareas (catálogo de 200 ejercicios) SÍ van en la versión pública.
   'assistantPrompt.md': 'src/publico/assistantPrompt.md',
   'mesocicloPrompt.md': 'src/publico/mesocicloPrompt.md',
-  'nubeConfig.js': 'src/publico/nubeConfig.js',
+  // NEXO_CON_NUBE=1: build pública sin datos de club pero con el login de la cuenta de su dueño.
+  ...(process.env.NEXO_CON_NUBE === '1' ? {} : { 'nubeConfig.js': 'src/publico/nubeConfig.js' }),
 }
 
 function sinDatosPersonales() {
@@ -34,5 +35,5 @@ export default defineConfig(({ command }) => ({
   // NEXO_BASE manda si se da (p. ej. '/' para la app local instalable).
   base: command === 'build' ? (process.env.NEXO_BASE || (PUBLICO ? '/nexo/' : '/noia-planificador/')) : '/',
   plugins: [react(), ...(PUBLICO ? [sinDatosPersonales()] : [])],
-  define: { 'import.meta.env.NEXO_PUBLICO': JSON.stringify(PUBLICO) },
+  define: { 'import.meta.env.NEXO_PUBLICO': JSON.stringify(PUBLICO), 'import.meta.env.NEXO_CON_NUBE': JSON.stringify(process.env.NEXO_CON_NUBE === '1') },
 }))
