@@ -4,6 +4,7 @@ import PageHeader from './PageHeader.jsx'
 import { getSesiones, getMatches, getOpponents, getOrganizacion, updateOrganizacion, getWeeklyGoals, inicioTemporada, getFile, getClubCrestFileId, getPlanSemanal, setDiaPlanSemanal } from '../db.js'
 import { getEventsInRange } from '../eventsEngine.js'
 import { microciclo, mesociclo, numeroMicrociclo, lunesDe, sumarDias, TIPOS } from '../planVisual.js'
+import { MICROCICLO_DEFECTO } from '../futsalPro.js'
 
 const hoyIso = () => new Date().toISOString().slice(0, 10)
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
@@ -17,6 +18,7 @@ function datosRango(desde, hasta, ediciones, pabellon) {
     rivales: getOpponents(),
     ediciones,
     pabellon,
+    tipo: { ...MICROCICLO_DEFECTO, ...(getOrganizacion().microciclo || {}) },
   }
 }
 
@@ -103,6 +105,7 @@ function PaginaMicro({ micro, numero, equipo, nota, enlaceMeso, onEditar }) {
             <span className="pv-dia__nombre">{d.nombre.slice(0, 3)}</span>
             <strong className="pv-dia__num">{Number(d.fecha.slice(8, 10))}</strong>
             <span className="pv-dia__md">{d.md || ' '}</span>
+            {d.ref && <small className="pv-dia__ref" title={`${d.ref.objetivo} · ${d.ref.contenidos || ''}`}>RPE {d.ref.rpe} · {d.ref.duracion}′</small>}
           </div>
         ))}
         {filas.map(([franja, label]) => (
@@ -110,6 +113,7 @@ function PaginaMicro({ micro, numero, equipo, nota, enlaceMeso, onEditar }) {
         ))}
       </div>
       <Leyenda dias={micro.dias} />
+      {micro.dias.some((d) => d.ref) && <p className="pv-nota no-print">Carga prevista (microciclo tipo): <strong>{micro.dias.reduce((a, d) => a + d.ua, 0)} UA</strong> · el RPE y los minutos bajo cada día salen de «Microciclo tipo».</p>}
       {nota && <p className="pv-nota">{nota}</p>}
     </section>
   )

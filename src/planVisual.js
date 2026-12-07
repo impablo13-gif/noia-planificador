@@ -36,7 +36,9 @@ const turno = (hora) => (hora && Number(String(hora).slice(0, 2)) < 14 ? 'manana
 
 // `ediciones`: días cambiados a mano ({ fecha: [items] }); sustituyen a lo automático.
 // `pabellon`: nombre del pabellón propio, para entrenos y partidos en casa.
-export function microciclo(lunes, { eventos = {}, sesiones = [], partidos = [], rivales = [], ediciones = {}, pabellon = '' }) {
+// `tipo`: microciclo tipo ({ 'MD-3': { objetivo, rpe, duracion, contenidos… } }); cada día con entreno
+// recibe `ref` con lo previsto para su MD y `ua` (RPE × minutos). Un día de descanso o de partido no lleva referencia.
+export function microciclo(lunes, { eventos = {}, sesiones = [], partidos = [], rivales = [], ediciones = {}, pabellon = '', tipo = null }) {
   const fin = sumarDias(lunes, 6)
   const partidoSemana = partidos.filter((m) => m.date >= lunes && m.date <= fin).sort((a, b) => (a.date < b.date ? -1 : 1))[0]
   const dias = DIAS.map((nombre, i) => {
@@ -58,8 +60,10 @@ export function microciclo(lunes, { eventos = {}, sesiones = [], partidos = [], 
     const md = partidoSemana ? (() => { const d = Math.round((new Date(`${fecha}T12:00:00`) - new Date(`${partidoSemana.date}T12:00:00`)) / 864e5); return d === 0 ? 'MD' : d < 0 ? `MD${d}` : `MD+${d}` })() : ''
     const horaDia = items.find((y) => y.hora)?.hora || ''
     const llenos = items.map((x) => (x.hora ? x : { ...x, hora: horaDia }))
+    const ref = !items.length || items.some((x) => x.tipo === 'partido') ? null : (tipo?.[md] || null)
     return {
       fecha, nombre, corta: corta(fecha), md, editado, items: llenos,
+      ref, ua: ref ? (Number(ref.rpe) || 0) * (Number(ref.duracion) || 0) : 0,
       manana: llenos.filter((x) => x.hora && turno(x.hora) === 'manana'),
       tarde: llenos.filter((x) => !x.hora || turno(x.hora) === 'tarde'),
       descanso: !items.length,

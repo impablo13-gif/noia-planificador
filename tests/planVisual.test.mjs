@@ -48,3 +48,16 @@ test('microciclo: un día editado a mano sustituye a lo automático', () => {
   assert.equal(m.dias[3].descanso, true)
   assert.equal(m.dias[1].editado, false)
 })
+
+test('microciclo tipo: referencia solo en días con entreno y UA = RPE × minutos', () => {
+  const tipo = { 'MD-4': { objetivo: 'Fuerza', rpe: 7, duracion: 90 }, 'MD-3': { objetivo: 'Específica', rpe: 8, duracion: 60 }, 'MD-1': { objetivo: 'Activación', rpe: 3, duracion: 45 } }
+  const m = microciclo('2026-11-16', { ...datos, tipo })
+  assert.equal(m.dias[0].ref, null, 'MD-5 no está en el tipo')
+  assert.equal(m.dias[1].ref.objetivo, 'Fuerza')
+  assert.equal(m.dias[1].ua, 630)
+  assert.equal(m.dias[2].ua, 480)
+  assert.equal(m.dias[3].ref, null, 'día de descanso sin referencia')
+  assert.equal(m.dias[4].ref, null, 'MD-1 sin entreno no lleva referencia')
+  assert.equal(m.dias[5].ref, null, 'día de partido sin referencia')
+  assert.equal(microciclo('2026-11-16', datos).dias[1].ref, null, 'sin tipo, comportamiento anterior')
+})
