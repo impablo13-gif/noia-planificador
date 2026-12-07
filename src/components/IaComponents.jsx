@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Sparkles, Square, Mic, MicOff, Cpu, Globe2, Laptop, KeyRound, Ban, ShieldAlert, Check, Copy } from 'lucide-react'
 import {
-  getIaConfig, setIaConfig, iaActiva, saleDelDispositivo, preguntar, describirMotor, diagnostico, MODELOS_NAVEGADOR, PRESETS_LOCAL, PRESETS_API, detectarOllama, baseOllama,
+  getIaConfig, setIaConfig, iaActiva, saleDelDispositivo, preguntar, describirMotor, diagnostico, MODELOS_NAVEGADOR, PRESETS_LOCAL, PRESETS_API, detectarOllama, baseOllama, getUso, resumenUso, borrarUso,
 } from '../ia.js'
 
 // Respuesta de la IA integrada dentro de cualquier pantalla: botón
@@ -245,6 +245,42 @@ export function IaAjustes() {
           </div>
         </div>
       )}
+      {cfg.motor !== 'ninguno' && <ReservaYUso cfg={cfg} set={set} />}
     </section>
+  )
+}
+
+const NOMBRE_MOTOR = { navegador: 'En este navegador', chrome: 'IA de Chrome', local: 'En tu PC', api: 'API propia' }
+
+// Reserva (si el motor elegido falla, prueba estos, solo los que marques) y registro de uso real.
+function ReservaYUso({ cfg, set }) {
+  const [uso, setUso] = useState(getUso)
+  const reserva = cfg.reserva || []
+  const alternativas = Object.keys(NOMBRE_MOTOR).filter((m) => m !== cfg.motor)
+  const resumen = resumenUso(uso, Date.now() - 864e5)
+  const marcar = (m) => set({ reserva: reserva.includes(m) ? reserva.filter((x) => x !== m) : [...reserva, m] })
+  return (
+    <div style={{ marginTop: 14 }}>
+      <label className="field__label">Si falla, probar también (en este orden)</label>
+      <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
+        {alternativas.map((m) => (
+          <label key={m} className="row" style={{ gap: 5, fontSize: 13 }}>
+            <input type="checkbox" checked={reserva.includes(m)} onChange={() => marcar(m)} /> {NOMBRE_MOTOR[m]}{m === 'api' ? ' (los datos salen del equipo)' : ''}
+          </label>
+        ))}
+      </div>
+      <p className="section-hint">Ninguna se usa si no la marcas. Sin reserva, un fallo (límite diario, sin conexión) te lo dice y puedes seguir con «Copiar».</p>
+      <label className="field__label" style={{ marginTop: 10 }}>Uso en las últimas 24 h <span className="muted">(solo este dispositivo; caracteres de respuesta, no tokens)</span></label>
+      {Object.keys(resumen).length === 0 ? <p className="muted" style={{ fontSize: 13 }}>Aún sin consultas.</p> : (
+        <table className="table" style={{ fontSize: 13 }}>
+          <thead><tr><th>Motor</th><th>Consultas</th><th>Errores</th><th>Tiempo medio</th><th>Último error</th></tr></thead>
+          <tbody>{Object.entries(resumen).map(([m, r]) => <tr key={m}><td>{NOMBRE_MOTOR[m] || m}</td><td>{r.n}</td><td>{r.errores}</td><td>{Math.round(r.msMedio / 100) / 10} s</td><td className="muted">{r.ultimoError}</td></tr>)}</tbody>
+        </table>
+      )}
+      <div className="row" style={{ gap: 6 }}>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setUso(getUso())}>Actualizar</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => { borrarUso(); setUso([]) }}>Vaciar registro</button>
+      </div>
+    </div>
   )
 }

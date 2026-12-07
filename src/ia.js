@@ -63,7 +63,7 @@ export function iaActiva(cfg = getIaConfig()) {
 }
 
 export function saleDelDispositivo(cfg = getIaConfig()) {
-  return cfg.motor === 'api'
+  return cfg.motor === 'api' || (cfg.motor !== 'ninguno' && (cfg.reserva || []).includes('api'))
 }
 
 export async function diagnostico() {
@@ -202,6 +202,57 @@ const SISTEMA = 'Eres un asistente de un cuerpo técnico de fútbol sala. Respon
 // respuesta a medida que llega.
 export async function preguntar(texto, opciones = {}) {
   const cfg = getIaConfig()
+  const modeloDe = (m) => (m === 'navegador' ? cfg.modeloNavegador : m === 'local' ? cfg.local.modelo : m === 'api' ? cfg.api.modelo : '')
+  return conReserva(cadenaMotores(cfg), (motor) => ejecutarMotor({ ...cfg, motor }, texto, opciones), {
+    signal: opciones.signal,
+    registrar: (e) => guardarUso({ ...e, modelo: modeloDe(e.motor) }),
+  })
+}
+
+// ---------- reserva y registro de uso ----------
+// El motor elegido va primero; `cfg.reserva` (ids de motor, p. ej. ['local']) solo se usa si
+// el usuario la ha marcado: así nada sale del dispositivo sin que lo haya decidido.
+export const cadenaMotores = (cfg) => [...new Set([cfg.motor, ...(cfg.reserva || [])])].filter((m) => m && m !== 'ninguno')
+
+export async function conReserva(cadena, ejecutar, { signal, registrar = () => {} } = {}) {
+  if (!cadena.length) throw new Error('No hay ninguna IA configurada. Actívala en Ajustes > Inteligencia artificial, o usa «Copiar».')
+  let ultimo
+  for (const motor of cadena) {
+    const t0 = Date.now()
+    try {
+      const r = await ejecutar(motor)
+      registrar({ motor, ok: true, ms: Date.now() - t0, chars: String(r ?? '').length })
+      return r
+    } catch (e) {
+      registrar({ motor, ok: false, ms: Date.now() - t0, error: String(e?.message || e).slice(0, 160) })
+      if (signal?.aborted) throw e
+      ultimo = e
+    }
+  }
+  throw ultimo
+}
+
+const KEY_USO = 'nexo:ia-uso'
+export function getUso() {
+  try { return JSON.parse(localStorage.getItem(KEY_USO)) || [] } catch { return [] }
+}
+function guardarUso(e) {
+  try { localStorage.setItem(KEY_USO, JSON.stringify([...getUso(), { t: Date.now(), ...e }].slice(-100))) } catch { /* sin almacenamiento: no se registra */ }
+}
+export const borrarUso = () => { try { localStorage.removeItem(KEY_USO) } catch { /* nada */ } }
+
+// Resumen por motor. `chars` son caracteres de respuesta, NO tokens: los tokens reales solo los da el proveedor.
+export function resumenUso(reg, desde = 0) {
+  const out = {}
+  for (const r of reg.filter((x) => x.t >= desde)) {
+    const o = (out[r.motor] ||= { n: 0, errores: 0, ms: 0, chars: 0, ultimoError: '' })
+    o.n += 1; o.ms += r.ms || 0; o.chars += r.chars || 0
+    if (!r.ok) { o.errores += 1; o.ultimoError = r.error || '' }
+  }
+  return Object.fromEntries(Object.entries(out).map(([m, o]) => [m, { ...o, msMedio: Math.round(o.ms / o.n) }]))
+}
+
+async function ejecutarMotor(cfg, texto, opciones) {
   const mensajes = [{ role: 'system', content: opciones.sistema || SISTEMA }, { role: 'user', content: texto }]
   if (cfg.motor === 'navegador') {
     try {
