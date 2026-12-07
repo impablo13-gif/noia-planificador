@@ -100,94 +100,84 @@ async function leerRemotas() {
   Object.values(base).forEach((x) => {
     const partes = [x.v]
     for (let i = 1; i < (x.partes || 1); i++) partes.push(trozos[x.id]?.[i] ?? '')
-    out[x.clave] = { v: unir(partes), t: x.t || 0, disp: x.disp }
+    out[x.clave] = { v: unir(partes) }
   })
   return out
 }
 
-async function subirClave(clave, valor, t) {
+async function subirClave(clave, valor) {
   const { db, F } = fb
   const col = colClaves(F, db, usuario.uid)
   const id = idDoc(clave)
   const partes = partir(valor)
   const lote = F.writeBatch(db)
-  lote.set(F.doc(col, id), { clave, v: partes[0], partes: partes.length, t, disp: dispositivo() })
+  lote.set(F.doc(col, id), { clave, v: partes[0], partes: partes.length, t: Date.now(), disp: dispositivo() })
   for (let i = 1; i < partes.length; i++) lote.set(F.doc(col, `${id}__p${i}`), { parteDe: id, i, v: partes[i] })
   await lote.commit()
 }
 
-function marcarSincronizado(clave, valor, t) {
-  const h = leerLS('nexo:nube:h', {})
-  const ts = leerLS('nexo:nube:t', {})
+// Huellas de lo último sincronizado, por cuenta y equipo.
+const claveBase = () => `nexo:nube:base:${usuario.uid}:${espacioActivo()}`
+function marcarSincronizado(clave, valor) {
+  const h = leerLS(claveBase(), {})
   h[clave] = huella(valor)
-  ts[clave] = t
-  escribirLS('nexo:nube:h', h)
-  escribirLS('nexo:nube:t', ts)
+  escribirLS(claveBase(), h)
 }
 
-// Sincronización completa: baja lo nuevo de la cuenta, sube lo nuevo de
-// aquí. La primera vez en un dispositivo con datos, FUSIONA (no pierde nada).
+// Sincronización completa: baja lo nuevo de la cuenta, sube lo nuevo de aquí
+// y, si algo cambió en los dos sitios, lo fusiona. Nunca dos a la vez.
+let enCurso = false
+let repetir = false
 export async function sincronizarAhora() {
   if (!usuario || !fb) return
+  // sin conexión las escrituras no terminan nunca: se espera a tener red
+  if (!navigator.onLine) { setEstado({ fase: 'sin_conexion' }); return null }
+  if (enCurso) { repetir = true; return }
+  enCurso = true
   setEstado({ fase: 'sincronizando', error: '' })
+  let bajadas = 0
+  let subidas = 0
   try {
-    await sincronizarEspacios()
-    const remotas = await leerRemotas()
-    const ts = leerLS('nexo:nube:t', {})
-    const vinculado = leerLS('nexo:nube:vinculado', {})
-    const primera = !vinculado[`${usuario.uid}:${espacioActivo()}`]
-    let bajadas = 0
-    let subidas = 0
-    const claves = new Set([...clavesLocales(), ...Object.keys(remotas).filter((k) => clavesLocales().includes(k))])
-    for (const clave of claves) {
-      const local = localStorage.getItem(clave)
-      const r = remotas[clave]
-      if (primera && local != null && r && huella(local) !== huella(r.v)) {
-        let fusion
-        try { fusion = JSON.stringify(fusionarValor(JSON.parse(local), JSON.parse(r.v))) } catch { fusion = local }
-        localStorage.setItem(clave, fusion)
-        const t = Date.now()
-        await subirClave(clave, fusion, t)
-        marcarSincronizado(clave, fusion, t)
-        bajadas++
-        subidas++
-        continue
+    do {
+      repetir = false
+      await sincronizarEspacios()
+      const remotas = await leerRemotas()
+      const base = leerLS(claveBase(), {})
+      for (const clave of clavesLocales()) {
+        const local = localStorage.getItem(clave)
+        const remoto = remotas[clave]?.v ?? null
+        const d = decidir({ local, remoto, base: base[clave] })
+        if (d === 'bajar') { localStorage.setItem(clave, remoto); marcarSincronizado(clave, remoto); bajadas++ }
+        else if (d === 'subir') { await subirClave(clave, local); marcarSincronizado(clave, local); subidas++ }
+        else if (d === 'fusionar') {
+          // shortcut: si los dos lados cambiaron la misma lista, un borrado puede volver; haría falta registrar borrados
+          let fusion
+          try { fusion = JSON.stringify(fusionarValor(JSON.parse(local), JSON.parse(remoto))) } catch { fusion = local }
+          if (fusion !== local) { localStorage.setItem(clave, fusion); bajadas++ }
+          if (fusion !== remoto) { await subirClave(clave, fusion); subidas++ }
+          marcarSincronizado(clave, fusion)
+        } else if (local != null) marcarSincronizado(clave, local)
       }
-      const d = decidir({ local, tLocal: ts[clave] || 0, remoto: r?.v ?? null, tRemoto: r?.t || 0 })
-      if (d === 'bajar') { localStorage.setItem(clave, r.v); marcarSincronizado(clave, r.v, r.t); bajadas++ }
-      else if (d === 'subir' && local != null) { const t = ts[clave] || Date.now(); await subirClave(clave, local, t); marcarSincronizado(clave, local, t); subidas++ }
-      else if (d === 'igual' && local != null) marcarSincronizado(clave, local, Math.max(ts[clave] || 0, r?.t || 0))
-    }
-    vinculado[`${usuario.uid}:${espacioActivo()}`] = new Date().toISOString()
-    escribirLS('nexo:nube:vinculado', vinculado)
+    } while (repetir)
     setEstado({ fase: 'al_dia', ultima: new Date().toISOString() })
-    if (bajadas) oyentesDatos.forEach((f) => f({ bajadas }))
     sincronizarArchivos().catch(() => {})
     return { bajadas, subidas }
   } catch (e) {
     setEstado({ fase: navigator.onLine ? 'error' : 'sin_conexion', error: e.message || String(e) })
     return null
+  } finally {
+    enCurso = false
+    // también si falló a medias: la pantalla debe releer lo ya bajado
+    if (bajadas) oyentesDatos.forEach((f) => f({ bajadas }))
   }
 }
 
-// Cambios hechos aquí: se detectan comparando huellas y se suben solos.
+// Cambios hechos aquí: se detectan comparando huellas y se sincronizan solos.
+// Pasa por sincronizarAhora para no pisar lo que otro dispositivo haya subido.
 async function subirCambios() {
-  if (!usuario || !fb || !navigator.onLine) return
-  const h = leerLS('nexo:nube:h', {})
-  const cambiadas = clavesLocales().filter((k) => { const v = localStorage.getItem(k); return v != null && huella(v) !== h[k] })
-  if (!cambiadas.length) return
-  setEstado({ fase: 'sincronizando' })
-  try {
-    for (const clave of cambiadas) {
-      const v = localStorage.getItem(clave)
-      const t = Date.now()
-      await subirClave(clave, v, t)
-      marcarSincronizado(clave, v, t)
-    }
-    setEstado({ fase: 'al_dia', ultima: new Date().toISOString(), error: '' })
-  } catch (e) {
-    setEstado({ fase: 'error', error: e.message || String(e) })
-  }
+  if (!usuario || !fb || !navigator.onLine || enCurso) return
+  const h = leerLS(claveBase(), {})
+  if (clavesLocales().some((k) => { const v = localStorage.getItem(k); return v != null && huella(v) !== h[k] })) await sincronizarAhora()
 }
 
 async function sincronizarEspacios() {

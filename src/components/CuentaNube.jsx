@@ -38,7 +38,7 @@ export function AccesoNube({ onSinCuenta }) {
         {info && <p className="pos" style={{ fontSize: 13 }}>{info}</p>}
         <button type="submit" className="btn btn-primary" disabled={cargando}>{cargando ? 'Un momento…' : modo === 'entrar' ? 'Entrar' : 'Crear cuenta'}</button>
         <div className="row spread" style={{ marginTop: 10, flexWrap: 'wrap', gap: 6 }}>
-          <button type="button" className="link-btn" onClick={() => { setModo(modo === 'entrar' ? 'crear' : 'entrar'); setError('') }}>{modo === 'entrar' ? 'No tengo cuenta: crearla' : 'Ya tengo cuenta: entrar'}</button>
+          {!import.meta.env.NEXO_CON_NUBE && <button type="button" className="link-btn" onClick={() => { setModo(modo === 'entrar' ? 'crear' : 'entrar'); setError('') }}>{modo === 'entrar' ? 'No tengo cuenta: crearla' : 'Ya tengo cuenta: entrar'}</button>}
           {modo === 'entrar' && <button type="button" className="link-btn" onClick={async () => { if (!email) { setError('Escribe tu correo y pulsa de nuevo.'); return } try { await recuperarContrasena(email); setInfo('Te hemos enviado un correo para cambiar la contraseña.') } catch (err) { setError(err.message) } }}>He olvidado la contraseña</button>}
         </div>
         <button type="button" className="btn btn-ghost btn-sm" style={{ marginTop: 14 }} onClick={onSinCuenta}>Seguir sin cuenta (solo este dispositivo)</button>

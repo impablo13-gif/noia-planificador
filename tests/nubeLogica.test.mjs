@@ -15,11 +15,14 @@ test('huella cambia con el contenido', () => {
   assert.notEqual(huella('[1,2]'), huella('[1,3]'))
 })
 
-test('decidir subir, bajar o igual', () => {
+test('decidir subir, bajar, fusionar o igual', () => {
+  const base = huella('a')
   assert.equal(decidir({ local: 'a', remoto: null }), 'subir')
   assert.equal(decidir({ local: null, remoto: 'a' }), 'bajar')
-  assert.equal(decidir({ local: 'a', remoto: 'a', tLocal: 1, tRemoto: 9 }), 'igual')
-  assert.equal(decidir({ local: 'a', remoto: 'b', tLocal: 5, tRemoto: 9 }), 'bajar')
-  assert.equal(decidir({ local: 'a', remoto: 'b', tLocal: 9, tRemoto: 5 }), 'subir')
+  assert.equal(decidir({ local: 'a', remoto: 'a' }), 'igual')
+  assert.equal(decidir({ local: 'a', remoto: 'b', base }), 'bajar')
+  assert.equal(decidir({ local: 'b', remoto: 'a', base }), 'subir')
+  assert.equal(decidir({ local: 'b', remoto: 'c', base }), 'fusionar')
+  assert.equal(decidir({ local: 'a', remoto: 'b' }), 'fusionar')
   assert.equal(idDoc('noia-plan:x/y'), 'noia-plan:x_y')
 })

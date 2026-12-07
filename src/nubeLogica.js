@@ -27,17 +27,23 @@ export function huella(texto) {
   return (h >>> 0).toString(36) + ':' + s.length
 }
 
-// Decide qué hacer con una clave comparando la versión local (con su
-// marca de tiempo de la última vez que cambió aquí) y la de la cuenta.
-//  - 'subir': lo de este dispositivo es más nuevo o la cuenta no lo tiene
-//  - 'bajar': la cuenta es más nueva
+// Decide qué hacer con una clave comparando la de aquí, la de la cuenta y
+// la huella de lo último que ambas tenían igual (base). Sin relojes: así lo
+// cambiado sin conexión no se pisa con lo de otro dispositivo.
+//  - 'subir': solo cambió aquí, o la cuenta no lo tiene
+//  - 'bajar': solo cambió en la cuenta, o aquí no está
+//  - 'fusionar': cambió en los dos (o es la primera vez en este dispositivo)
 //  - 'igual': mismo contenido
-export function decidir({ local, tLocal = 0, remoto, tRemoto = 0 }) {
+export function decidir({ local, remoto, base }) {
   if (remoto == null && local == null) return 'igual'
   if (remoto == null) return 'subir'
   if (local == null) return 'bajar'
-  if (huella(local) === huella(remoto)) return 'igual'
-  return tRemoto > tLocal ? 'bajar' : 'subir'
+  const hl = huella(local)
+  const hr = huella(remoto)
+  if (hl === hr) return 'igual'
+  if (hl === base) return 'bajar'
+  if (hr === base) return 'subir'
+  return 'fusionar'
 }
 
 // Nombre seguro de documento para una clave de localStorage.
