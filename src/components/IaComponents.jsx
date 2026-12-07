@@ -270,6 +270,10 @@ function ReservaYUso({ cfg, set }) {
         ))}
       </div>
       <p className="section-hint">Ninguna se usa si no la marcas. Sin reserva, un fallo (límite diario, sin conexión) te lo dice y puedes seguir con «Copiar».</p>
+      <label className="field__label" style={{ marginTop: 10 }}>Límite diario de la API propia <span className="muted">(consultas al día; 0 = sin límite)</span></label>
+      <input type="number" min="0" value={cfg.limiteApiDia || 0} onChange={(e) => set({ limiteApiDia: Math.max(0, Number(e.target.value) || 0) })} style={{ width: 100 }} />
+      <label className="field__label" style={{ marginTop: 10 }}>Memoria de la IA <span className="muted">(notas tuyas que se añaden a cada consulta; se guardan solo en este dispositivo)</span></label>
+      <textarea rows={3} maxLength={1500} value={cfg.memoria || ''} onChange={(e) => set({ memoria: e.target.value })} placeholder="Ej.: Juvenil DH, 5 en pista con portero-jugador, prefiero tareas de 10-15 min." />
       <label className="field__label" style={{ marginTop: 10 }}>Uso en las últimas 24 h <span className="muted">(solo este dispositivo; caracteres de respuesta, no tokens)</span></label>
       {Object.keys(resumen).length === 0 ? <p className="muted" style={{ fontSize: 13 }}>Aún sin consultas.</p> : (
         <table className="table" style={{ fontSize: 13 }}>

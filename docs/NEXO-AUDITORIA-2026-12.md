@@ -42,6 +42,9 @@ Relación microciclo → sesiones → tareas → objetivos → contenidos → ca
   Verificado en pantalla; 194/194 tests.
   LÍMITE (comprobado 07/12/2026): la tabla de los demás equipos NO se actualiza sola. `resultados.rfef.es` exige sesión con cookies (un `fetch` desde la
   app recibe una redirección a login) y los marcadores de cada partido van ofuscados con scripts/estilos; no se descifran. Se pega la tabla copiada de la web.
+- Plan vs real en el calendario semanal: bajo cada día con referencia, y si el día ya pasó, se ve el RPE real medio del grupo (solo en pantalla, no en el PDF).
+- IA: límite diario de consultas para la API propia (`cadenaConLimite`; al llegar al tope la API sale de la cadena y avisa) y «Memoria de la IA»
+  (notas del entrenador, máx. 1500 caracteres, solo en el dispositivo, añadidas al mensaje de sistema). 200/200 tests.
 - NO implementado: entidad «microciclo» única compartida, enlace con tareas/sesiones por objetivo, plan vs hecho dentro del calendario semanal.
 
 ## 3. IA actual (`src/ia.js`)

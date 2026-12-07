@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { cadenaMotores, conReserva, resumenUso, saleDelDispositivo } from '../src/ia.js'
+import { cadenaMotores, cadenaConLimite, conReserva, resumenUso, saleDelDispositivo } from '../src/ia.js'
 
 test('cadena: motor elegido primero, reserva solo si está marcada, sin duplicados', () => {
   assert.deepEqual(cadenaMotores({ motor: 'api' }), ['api'])
@@ -35,4 +35,12 @@ test('privacidad: la API como reserva también cuenta como "sale del dispositivo
   assert.equal(saleDelDispositivo({ motor: 'local', reserva: ['api'] }), true)
   assert.equal(saleDelDispositivo({ motor: 'local', reserva: ['chrome'] }), false)
   assert.equal(saleDelDispositivo({ motor: 'ninguno', reserva: ['api'] }), false)
+})
+
+test('límite diario: la API sale de la cadena al llegar al tope de hoy, el resto no', () => {
+  const ahora = new Date('2026-12-07T15:00:00').getTime()
+  const reg = [{ motor: 'api', t: ahora - 3600e3 }, { motor: 'api', t: ahora - 7200e3 }, { motor: 'api', t: ahora - 30 * 3600e3 }, { motor: 'local', t: ahora }]
+  assert.deepEqual(cadenaConLimite(['api', 'local'], { limiteApiDia: 2 }, reg, ahora), ['local'])
+  assert.deepEqual(cadenaConLimite(['api', 'local'], { limiteApiDia: 3 }, reg, ahora), ['api', 'local'])
+  assert.deepEqual(cadenaConLimite(['api'], { limiteApiDia: 0 }, reg, ahora), ['api'])
 })

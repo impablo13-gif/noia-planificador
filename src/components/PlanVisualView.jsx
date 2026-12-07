@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { CalendarRange, ChevronLeft, ChevronRight, FileDown, MapPin, Plus, Trash2, RotateCcw, X, Pencil } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
 import { getSesiones, getMatches, getOpponents, getOrganizacion, updateOrganizacion, getWeeklyGoals, inicioTemporada, getFile, getClubCrestFileId, getPlanSemanal, setDiaPlanSemanal } from '../db.js'
+import { rpeForDate } from '../bienestarStats.js'
 import { getEventsInRange } from '../eventsEngine.js'
 import { microciclo, mesociclo, numeroMicrociclo, lunesDe, sumarDias, TIPOS } from '../planVisual.js'
 import { MICROCICLO_DEFECTO } from '../futsalPro.js'
@@ -105,7 +106,7 @@ function PaginaMicro({ micro, numero, equipo, nota, enlaceMeso, onEditar }) {
             <span className="pv-dia__nombre">{d.nombre.slice(0, 3)}</span>
             <strong className="pv-dia__num">{Number(d.fecha.slice(8, 10))}</strong>
             <span className="pv-dia__md">{d.md || ' '}</span>
-            {d.ref && <small className="pv-dia__ref" title={`${d.ref.objetivo} · ${d.ref.contenidos || ''}`}>RPE {d.ref.rpe} · {d.ref.duracion}′</small>}
+            {d.ref && <small className="pv-dia__ref" title={`${d.ref.objetivo} · ${d.ref.contenidos || ''}`}>RPE {d.ref.rpe} · {d.ref.duracion}′{d.fecha <= hoy && (() => { const r = rpeForDate(d.fecha).avg; return r != null ? <b className="no-print" title="RPE real medio del grupo"> · real {Math.round(r * 10) / 10}</b> : null })()}</small>}
           </div>
         ))}
         {filas.map(([franja, label]) => (
