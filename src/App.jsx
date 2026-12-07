@@ -68,6 +68,7 @@ import MaterialView from './components/MaterialView.jsx'
 import AnalisisJuegoView from './components/AnalisisJuegoView.jsx'
 import MicrocicloView from './components/MicrocicloView.jsx'
 import LigaView from './components/LigaView.jsx'
+import ClasificacionView from './components/ClasificacionView.jsx'
 import CompetenciasView from './components/CompetenciasView.jsx'
 import PrevencionView from './components/PrevencionView.jsx'
 import TendenciasView from './components/TendenciasView.jsx'
@@ -434,6 +435,7 @@ export default function App() {
           {tab === 'juego' && <AnalisisJuegoView />}
           {tab === 'microciclo' && <MicrocicloView />}
           {tab === 'liga' && <LigaView />}
+          {tab === 'clasificacion' && <ClasificacionView />}
           {tab === 'competencias' && <CompetenciasView />}
           {tab === 'prevencion' && <PrevencionView />}
           {tab === 'tendencias' && <TendenciasView />}

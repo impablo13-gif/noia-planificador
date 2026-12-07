@@ -36,6 +36,7 @@ export const NAV_GROUPS = [
     items: [
       { id: 'estadisticas', label: 'Estadísticas', icon: BarChart3 },
       { id: 'analisis', label: 'Vídeo', icon: Video },
+      { id: 'clasificacion', label: 'Clasificación', icon: Trophy },
       { id: 'rivales', label: 'Rivales', icon: ShieldHalf },
       { id: 'informes', label: 'Informes', icon: FileBarChart },
     ],
@@ -79,6 +80,10 @@ export const SUBSECCIONES = {
     { id: 'rivales', label: 'Rivales', icon: ShieldHalf },
     { id: 'rival-ficha', label: 'Ficha automática', icon: ScanSearch },
     { id: 'tendencias', label: 'Tendencias de la liga', icon: TrendingUp },
+  ],
+  clasificacion: [
+    { id: 'clasificacion', label: 'Clasificación y jornada', icon: Trophy },
+    { id: 'liga', label: 'Liga y objetivos', icon: Trophy },
     { id: 'actas', label: 'Actas de la liga', icon: ClipboardList },
   ],
   bienestar: [
@@ -94,7 +99,6 @@ export const SUBSECCIONES = {
     { id: 'informes-periodo', label: 'Resumen de periodo', icon: CalendarDays },
     { id: 'relaciones', label: 'Trabajo y resultados', icon: Network },
     { id: 'memoria', label: 'Memoria de temporada', icon: BookOpenCheck },
-    { id: 'liga', label: 'Liga y objetivos', icon: Trophy },
   ],
   plantilla: [
     { id: 'plantilla', label: 'Plantilla', icon: Users },

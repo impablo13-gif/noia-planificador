@@ -122,6 +122,9 @@ export default function MatchModal({ match, opponents, onClose, onSaved, onGoToR
   // inventar que son en casa al guardarlos (AUD-024).
   const [isHome, setIsHome] = useState(match.isHome === undefined ? true : match.isHome)
   const [resultText, setResultText] = useState(match.resultText || '')
+  // Marcador a mano para los partidos sin informe de NPA STATS (con informe manda el informe).
+  const [golesF, setGolesF] = useState(match.golesF ?? '')
+  const [golesC, setGolesC] = useState(match.golesC ?? '')
   const [reportText, setReportText] = useState(match.reportText || '')
   // Migra el antiguo campo de un solo archivo (reportFileId) a la lista, si
   // el partido todavía no se ha vuelto a guardar desde que existen varios.
@@ -136,6 +139,8 @@ export default function MatchModal({ match, opponents, onClose, onSaved, onGoToR
   const opponent = opponents.find((o) => o.id === opponentId)
   const isLiga = match.competition === 'Liga'
   const npaMatch = match.npaMatchId ? getPartidosNpa().find((m) => m.id === match.npaMatchId) : null
+
+  const marcador = golesF !== '' && golesC !== '' && Number(golesF) >= 0 && Number(golesC) >= 0
 
   function handleSave() {
     let finalOpponentId = opponentId || null
@@ -153,11 +158,13 @@ export default function MatchModal({ match, opponents, onClose, onSaved, onGoToR
       observaciones,
       opponentId: finalOpponentId,
       isHome,
-      resultText,
+      resultText: marcador && !resultText.trim() ? `${nombreNuestro()} ${golesF} - ${golesC} ${opponent?.name || newRivalName.trim() || 'Rival'}`.trim() : resultText,
+      golesF: marcador ? Number(golesF) : null,
+      golesC: marcador ? Number(golesC) : null,
       reportText,
       reportFileIds,
       reportFileId: null,
-      status,
+      status: marcador && status === 'pendiente' ? 'jugado' : status,
       horaCitacion,
       calentamientoUrl,
     }
@@ -403,6 +410,19 @@ export default function MatchModal({ match, opponents, onClose, onSaved, onGoToR
         <hr className="divider" />
         <h4 style={{ fontSize: 13.5, color: 'var(--ink-700)' }}>Informe del partido</h4>
 
+        {!npaMatch && (
+          <div className="field">
+            <label className="field__label">Marcador <span className="field__optional">(si no hay informe de NPA STATS)</span></label>
+            <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+              <span>{nombreNuestro()}</span>
+              <input type="number" min={0} max={99} value={golesF} onChange={(e) => setGolesF(e.target.value)} aria-label="Goles nuestros" style={{ width: 64 }} />
+              <span>-</span>
+              <input type="number" min={0} max={99} value={golesC} onChange={(e) => setGolesC(e.target.value)} aria-label="Goles del rival" style={{ width: 64 }} />
+              <span>{opponent?.name || 'Rival'}</span>
+            </div>
+            <p className="section-hint">Cuenta para los puntos y la clasificación. Cuando llegue el informe de NPA STATS, manda el informe.</p>
+          </div>
+        )}
         <div className="field">
           <label className="field__label">Resultado</label>
           <input type="text" value={resultText} onChange={(e) => setResultText(e.target.value)} placeholder={`Ej. ${nombreNuestro()} 4 - 2 Rival`} />

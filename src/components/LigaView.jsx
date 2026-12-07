@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { Trophy } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
 import { getMatches, getPartidosNpa, getOrganizacion, updateOrganizacion, getOpponents } from '../db.js'
-import { proyeccionLiga, parsearClasificacion } from '../futsalPro.js'
+import { proyeccionLiga } from '../futsalPro.js'
+import { resultadosPropios, esLiga, leerClasificacion } from '../resultados.js'
 import { toISODate } from '../dateUtils.js'
 
 // Liga y objetivos: puntos, ritmo, proyección y lo que falta para el
@@ -13,10 +14,10 @@ export default function LigaView() {
   const [objetivo, setObjetivo] = useState(org.objetivoPuntos || '')
   const [texto, setTexto] = useState(org.clasificacionTexto || '')
   const calendario = useMemo(() => getMatches().filter((m) => (m.competition || '').toLowerCase() !== 'amistoso'), [])
-  const npa = useMemo(() => getPartidosNpa(), [])
-  const jugados = npa.filter((m) => m.date <= hoy && (m.competition || '').toLowerCase() !== 'amistoso')
+  // Informe NPA STATS, o el marcador anotado a mano si ese partido no tiene informe.
+  const jugados = useMemo(() => resultadosPropios({ matches: getMatches(), partidosNpa: getPartidosNpa(), opponents: getOpponents() }).filter((r) => esLiga(r) && r.fecha <= hoy && r.gf != null).map((r) => ({ teamGoals: r.gf, rivalScore: r.gc })), [hoy])
   const p = proyeccionLiga({ partidos: jugados, objetivo: Number(objetivo) || 0, totalJornadas: Number(org.totalJornadas) || calendario.length })
-  const tabla = parsearClasificacion(texto)
+  const tabla = leerClasificacion(texto)
   const opp = getOpponents()
   const proximos = calendario.filter((m) => m.date >= hoy).slice(0, 6).map((m) => {
     const nombre = opp.find((o) => o.id === m.opponentId)?.name || 'Rival'

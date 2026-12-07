@@ -35,6 +35,13 @@ Relación microciclo → sesiones → tareas → objetivos → contenidos → ca
   Semana y mesociclo · Microciclo tipo · Mesociclo con IA · Control de contenidos · Plan vs hecho. Tareas queda con Biblioteca, Banco, Sesiones y Del problema a la sesión.
   Las rutas no cambian (`#/mesociclos` sigue valiendo). Quien tuviera «Mesociclos» fijado en su menú personal debe fijar «Planificación».
   Verificado en pantalla; 190/190 tests. Es una fusión de ubicación: las 5 vistas siguen siendo independientes.
+- Resultados y clasificación (`src/resultados.js`, `ClasificacionView.jsx`, 07/12/2026): marcador a mano (`golesF`/`golesC`) en la ficha del partido
+  si no hay informe NPA STATS (con informe manda el informe; orden: NPA > manual > texto del resultado). «Liga y objetivos» cuenta también esos marcadores.
+  Nueva sección **Clasificación** (Análisis): Clasificación y jornada · Liga y objetivos · Actas de la liga. Calcula sola: puntos, próximo partido y rival en la
+  tabla, último resultado, partidos jugados sin resultado (se anotan ahí mismo) y posición estimada si Nexo tiene más puntos que la tabla pegada.
+  Verificado en pantalla; 194/194 tests.
+  LÍMITE (comprobado 07/12/2026): la tabla de los demás equipos NO se actualiza sola. `resultados.rfef.es` exige sesión con cookies (un `fetch` desde la
+  app recibe una redirección a login) y los marcadores de cada partido van ofuscados con scripts/estilos; no se descifran. Se pega la tabla copiada de la web.
 - NO implementado: entidad «microciclo» única compartida, enlace con tareas/sesiones por objetivo, plan vs hecho dentro del calendario semanal.
 
 ## 3. IA actual (`src/ia.js`)
