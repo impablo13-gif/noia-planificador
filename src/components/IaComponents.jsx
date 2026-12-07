@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Sparkles, Square, Mic, MicOff, Cpu, Globe2, Laptop, KeyRound, Ban, ShieldAlert, Check, Copy } from 'lucide-react'
 import {
-  getIaConfig, setIaConfig, iaActiva, saleDelDispositivo, preguntar, describirMotor, diagnostico, MODELOS_NAVEGADOR, PRESETS_LOCAL, PRESETS_API, detectarOllama, baseOllama, getUso, resumenUso, borrarUso,
+  getIaConfig, setIaConfig, cadenaMotores, iaActiva, saleDelDispositivo, preguntar, describirMotor, diagnostico, MODELOS_NAVEGADOR, PRESETS_LOCAL, PRESETS_API, detectarOllama, baseOllama, getUso, resumenUso, borrarUso,
 } from '../ia.js'
 
 // Respuesta de la IA integrada dentro de cualquier pantalla: botón
@@ -26,6 +26,7 @@ export function PreguntarAqui({ prompt, etiqueta = 'Preguntar aquí', disabled, 
     setError('')
     try {
       await preguntar(prompt, {
+        tarea: 'generador',
         signal: ctrl.current.signal,
         onToken: (t) => { setRespuesta(t); setEstado('escribiendo') },
         onProgreso: (p) => setProgreso(p),
@@ -250,6 +251,7 @@ export function IaAjustes() {
   )
 }
 
+const nombreMotor = (cfg, m) => (String(m).startsWith('extra:') ? `${PRESETS_API.find((p) => p.id === cfg.extras?.[Number(m.slice(6))]?.id)?.label || 'IA extra'} (${Number(m.slice(6)) + 1})` : NOMBRE_MOTOR[m] || m)
 const NOMBRE_MOTOR = { navegador: 'En este navegador', chrome: 'IA de Chrome', local: 'En tu PC', api: 'API propia' }
 
 // Reserva (si el motor elegido falla, prueba estos, solo los que marques) y registro de uso real.
@@ -258,6 +260,7 @@ function ReservaYUso({ cfg, set }) {
   const reserva = cfg.reserva || []
   const alternativas = Object.keys(NOMBRE_MOTOR).filter((m) => m !== cfg.motor)
   const resumen = resumenUso(uso, Date.now() - 864e5)
+  const setExtra = (i, patch) => set({ extras: (cfg.extras || []).map((e, k) => (k === i ? { ...e, ...patch } : e)) })
   const marcar = (m) => set({ reserva: reserva.includes(m) ? reserva.filter((x) => x !== m) : [...reserva, m] })
   return (
     <div style={{ marginTop: 14 }}>
@@ -270,6 +273,31 @@ function ReservaYUso({ cfg, set }) {
         ))}
       </div>
       <p className="section-hint">Ninguna se usa si no la marcas. Sin reserva, un fallo (límite diario, sin conexión) te lo dice y puedes seguir con «Copiar».</p>
+      <label className="field__label" style={{ marginTop: 10 }}>Más IA gratuitas <span className="muted">(cada una con su clave: la cuota total es la suma; se prueban en orden si la anterior falla o llega a su límite)</span></label>
+      {(cfg.extras || []).map((e, i) => (
+        <div key={i} className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
+          <select value={e.id} style={{ width: 'auto' }} onChange={(ev) => { const p = PRESETS_API.find((x) => x.id === ev.target.value); setExtra(i, { id: p.id, url: p.url, modelo: p.modelo, tipo: p.tipo }) }}>
+            {PRESETS_API.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+          </select>
+          <input type="password" placeholder="Clave" value={e.clave || ''} onChange={(ev) => setExtra(i, { clave: ev.target.value })} style={{ width: 150 }} />
+          <input placeholder="Modelo" value={e.modelo || ''} onChange={(ev) => setExtra(i, { modelo: ev.target.value })} style={{ width: 190 }} />
+          <input type="number" min="0" title="Consultas al día (0 = sin límite)" value={e.limiteDia || 0} onChange={(ev) => setExtra(i, { limiteDia: Math.max(0, Number(ev.target.value) || 0) })} style={{ width: 70 }} />
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => set({ extras: (cfg.extras || []).filter((_, k) => k !== i) })}>Quitar</button>
+        </div>
+      ))}
+      <button type="button" className="btn btn-ghost btn-sm" onClick={() => { const p = PRESETS_API[(cfg.extras || []).length % 6]; set({ extras: [...(cfg.extras || []), { id: p.id, url: p.url, modelo: p.modelo, tipo: p.tipo, clave: '', limiteDia: 0 }] }) }}>+ Añadir IA gratuita</button>
+      <p className="section-hint">Las claves gratuitas las creas tú en cada servicio; se guardan solo en este navegador. Con ellas los datos de la consulta salen del equipo. Los límites de cada plan cambian: mira la web del proveedor.</p>
+      <label className="field__label" style={{ marginTop: 10 }}>Motor preferido por tarea <span className="muted">(si no eliges, manda el principal)</span></label>
+      <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
+        {[['asistente', 'Asistente'], ['generador', 'Generador de tareas']].map(([t, nombre]) => (
+          <label key={t} className="row" style={{ gap: 5, fontSize: 13 }}>{nombre}
+            <select value={cfg.porTarea?.[t] || ''} style={{ width: 'auto' }} onChange={(ev) => set({ porTarea: { ...(cfg.porTarea || {}), [t]: ev.target.value } })}>
+              <option value="">Automático</option>
+              {cadenaMotores(cfg).map((m) => <option key={m} value={m}>{nombreMotor(cfg, m)}</option>)}
+            </select>
+          </label>
+        ))}
+      </div>
       <label className="field__label" style={{ marginTop: 10 }}>Límite diario de la API propia <span className="muted">(consultas al día; 0 = sin límite)</span></label>
       <input type="number" min="0" value={cfg.limiteApiDia || 0} onChange={(e) => set({ limiteApiDia: Math.max(0, Number(e.target.value) || 0) })} style={{ width: 100 }} />
       <label className="field__label" style={{ marginTop: 10 }}>Memoria de la IA <span className="muted">(notas tuyas que se añaden a cada consulta; se guardan solo en este dispositivo)</span></label>
@@ -278,7 +306,7 @@ function ReservaYUso({ cfg, set }) {
       {Object.keys(resumen).length === 0 ? <p className="muted" style={{ fontSize: 13 }}>Aún sin consultas.</p> : (
         <table className="table" style={{ fontSize: 13 }}>
           <thead><tr><th>Motor</th><th>Consultas</th><th>Errores</th><th>Tiempo medio</th><th>Último error</th></tr></thead>
-          <tbody>{Object.entries(resumen).map(([m, r]) => <tr key={m}><td>{NOMBRE_MOTOR[m] || m}</td><td>{r.n}</td><td>{r.errores}</td><td>{Math.round(r.msMedio / 100) / 10} s</td><td className="muted">{r.ultimoError}</td></tr>)}</tbody>
+          <tbody>{Object.entries(resumen).map(([m, r]) => <tr key={m}><td>{nombreMotor(cfg, m)}</td><td>{r.n}</td><td>{r.errores}</td><td>{Math.round(r.msMedio / 100) / 10} s</td><td className="muted">{r.ultimoError}</td></tr>)}</tbody>
         </table>
       )}
       <div className="row" style={{ gap: 6 }}>

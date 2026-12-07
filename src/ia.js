@@ -33,6 +33,9 @@ export const PRESETS_API = [
   { id: 'groq', label: 'Groq (plan gratuito)', url: 'https://api.groq.com/openai/v1', modelo: 'llama-3.3-70b-versatile', tipo: 'openai' },
   { id: 'gemini', label: 'Google Gemini (plan gratuito)', url: 'https://generativelanguage.googleapis.com/v1beta/openai', modelo: 'gemini-2.5-flash', tipo: 'openai' },
   { id: 'openrouter', label: 'OpenRouter (modelos gratuitos)', url: 'https://openrouter.ai/api/v1', modelo: 'meta-llama/llama-3.3-70b-instruct:free', tipo: 'openai' },
+  { id: 'cerebras', label: 'Cerebras (plan gratuito)', url: 'https://api.cerebras.ai/v1', modelo: 'llama3.1-8b', tipo: 'openai' },
+  { id: 'mistral', label: 'Mistral (plan gratuito)', url: 'https://api.mistral.ai/v1', modelo: 'mistral-small-latest', tipo: 'openai' },
+  { id: 'huggingface', label: 'Hugging Face (créditos gratuitos)', url: 'https://router.huggingface.co/v1', modelo: 'meta-llama/Llama-3.3-70B-Instruct', tipo: 'openai' },
   { id: 'anthropic', label: 'Anthropic · Claude (de pago)', url: 'https://api.anthropic.com/v1', modelo: 'claude-sonnet-5-5', tipo: 'anthropic' },
 ]
 
@@ -62,8 +65,13 @@ export function iaActiva(cfg = getIaConfig()) {
   return cfg.motor !== 'ninguno'
 }
 
+// APIs gratuitas adicionales (cfg.extras): cada una con su propia clave y límite diario. Se prueban tras el motor
+// elegido y su reserva, así la cuota total es la suma de todas. Sin clave no se usan.
+const extrasActivos = (cfg) => (cfg.extras || []).map((e, i) => (e?.clave ? `extra:${i}` : null)).filter(Boolean)
+const extraDe = (cfg, m) => (String(m).startsWith('extra:') ? (cfg.extras || [])[Number(String(m).slice(6))] : null)
+
 export function saleDelDispositivo(cfg = getIaConfig()) {
-  return cfg.motor === 'api' || (cfg.motor !== 'ninguno' && (cfg.reserva || []).includes('api'))
+  return cfg.motor === 'api' || (cfg.motor !== 'ninguno' && extrasActivos(cfg).length > 0) || (cfg.motor !== 'ninguno' && (cfg.reserva || []).includes('api'))
 }
 
 export async function diagnostico() {
@@ -202,9 +210,9 @@ const SISTEMA = 'Eres un asistente de un cuerpo técnico de fútbol sala. Respon
 // respuesta a medida que llega.
 export async function preguntar(texto, opciones = {}) {
   const cfg = getIaConfig()
-  const modeloDe = (m) => (m === 'navegador' ? cfg.modeloNavegador : m === 'local' ? cfg.local.modelo : m === 'api' ? cfg.api.modelo : '')
-  const cadena = cadenaConLimite(cadenaMotores(cfg), cfg, getUso())
-  if (!cadena.length && cadenaMotores(cfg).length) throw new Error(`Límite diario de la API propia alcanzado (${cfg.limiteApiDia} consultas). Sube el límite en Ajustes > Inteligencia artificial, o usa «Copiar».`)
+  const modeloDe = (m) => (m === 'navegador' ? cfg.modeloNavegador : m === 'local' ? cfg.local.modelo : m === 'api' ? cfg.api.modelo : extraDe(cfg, m)?.modelo || '')
+  const cadena = cadenaParaTarea(cadenaConLimite(cadenaMotores(cfg), cfg, getUso()), cfg, opciones.tarea)
+  if (!cadena.length && cadenaMotores(cfg).length) throw new Error(`Límite diario alcanzado en todas las IA externas configuradas. Sube el límite en Ajustes > Inteligencia artificial, o usa «Copiar».`)
   return conReserva(cadena, (motor) => ejecutarMotor({ ...cfg, motor }, texto, opciones), {
     signal: opciones.signal,
     registrar: (e) => guardarUso({ ...e, modelo: modeloDe(e.motor) }),
@@ -214,15 +222,19 @@ export async function preguntar(texto, opciones = {}) {
 // ---------- reserva y registro de uso ----------
 // El motor elegido va primero; `cfg.reserva` (ids de motor, p. ej. ['local']) solo se usa si
 // el usuario la ha marcado: así nada sale del dispositivo sin que lo haya decidido.
-export const cadenaMotores = (cfg) => [...new Set([cfg.motor, ...(cfg.reserva || [])])].filter((m) => m && m !== 'ninguno')
+export const cadenaMotores = (cfg) => (!cfg.motor || cfg.motor === 'ninguno' ? [] : [...new Set([cfg.motor, ...(cfg.reserva || []), ...extrasActivos(cfg)])])
+
+// Modelo por tarea: si el usuario asignó un motor a esa tarea (cfg.porTarea) y está en la cadena, va primero.
+export function cadenaParaTarea(cadena, cfg, tarea) {
+  const m = cfg.porTarea?.[tarea]
+  return m && cadena.includes(m) ? [m, ...cadena.filter((x) => x !== m)] : cadena
+}
 
 // Límite diario (consultas desde las 00:00) solo para la API propia, que es la que tiene cuota externa. 0 = sin límite.
 export function cadenaConLimite(cadena, cfg, reg, ahora = Date.now()) {
-  const max = Number(cfg.limiteApiDia) || 0
-  if (!max) return cadena
   const d = new Date(ahora); d.setHours(0, 0, 0, 0)
-  const hoy = reg.filter((r) => r.motor === 'api' && r.t >= d.getTime()).length
-  return hoy >= max ? cadena.filter((m) => m !== 'api') : cadena
+  const tope = (m) => Number(m === 'api' ? cfg.limiteApiDia : extraDe(cfg, m)?.limiteDia) || 0
+  return cadena.filter((m) => !tope(m) || reg.filter((r) => r.motor === m && r.t >= d.getTime()).length < tope(m))
 }
 
 export async function conReserva(cadena, ejecutar, { signal, registrar = () => {} } = {}) {
@@ -286,6 +298,8 @@ ${memoria}` : ''}`
       throw e
     }
   }
+  const extra = extraDe(cfg, cfg.motor)
+  if (extra) return extra.tipo === 'anthropic' ? motorAnthropic({ ...cfg, api: extra }, mensajes, opciones) : motorOpenAI(extra.url, extra.modelo, extra.clave, mensajes, opciones)
   if (cfg.motor === 'chrome') return motorChrome(cfg, mensajes, opciones)
   if (cfg.motor === 'local') return motorOpenAI(cfg.local.url, cfg.local.modelo, '', mensajes, opciones)
   if (cfg.motor === 'api') {

@@ -44,3 +44,13 @@ test('límite diario: la API sale de la cadena al llegar al tope de hoy, el rest
   assert.deepEqual(cadenaConLimite(['api', 'local'], { limiteApiDia: 3 }, reg, ahora), ['api', 'local'])
   assert.deepEqual(cadenaConLimite(['api'], { limiteApiDia: 0 }, reg, ahora), ['api'])
 })
+
+test('extras: entran en la cadena solo con clave, con límite propio y modelo por tarea', async () => {
+  const { cadenaParaTarea } = await import('../src/ia.js')
+  const cfg = { motor: 'local', extras: [{ clave: 'k', limiteDia: 1 }, { clave: '' }, { clave: 'k2' }] }
+  assert.deepEqual(cadenaMotores(cfg), ['local', 'extra:0', 'extra:2'])
+  const ahora = Date.now()
+  assert.deepEqual(cadenaConLimite(cadenaMotores(cfg), cfg, [{ motor: 'extra:0', t: ahora }], ahora), ['local', 'extra:2'])
+  assert.deepEqual(cadenaParaTarea(['local', 'extra:2'], { porTarea: { asistente: 'extra:2' } }, 'asistente'), ['extra:2', 'local'])
+  assert.equal(saleDelDispositivo(cfg), true)
+})

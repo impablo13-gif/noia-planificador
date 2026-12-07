@@ -61,3 +61,10 @@ test('microciclo tipo: referencia solo en días con entreno y UA = RPE × minuto
   assert.equal(m.dias[5].ref, null, 'día de partido sin referencia')
   assert.equal(microciclo('2026-11-16', datos).dias[1].ref, null, 'sin tipo, comportamiento anterior')
 })
+
+test('ficha del microciclo enlaza sesiones, tareas, objetivo y carga real', async () => {
+  const { fichaMicrociclo, microciclo } = await import('../src/planVisual.js')
+  const micro = microciclo('2026-12-07', {})
+  const f = fichaMicrociclo(micro, { sesiones: [{ fecha: '2026-12-08', duracion: 60, bloques: [{ tareaId: 'a' }, { tareaId: 'a' }, { tareaId: 'b' }] }, { fecha: '2027-01-01', bloques: [{ tareaId: 'z' }] }], objetivos: { '2026-12-07': { objetivos: 'Presión' } }, rpePorFecha: (d) => (d === '2026-12-08' ? 5 : null) })
+  assert.deepEqual([f.sesiones, f.tareas, f.objetivo, f.uaReales], [1, 2, 'Presión', 300])
+})

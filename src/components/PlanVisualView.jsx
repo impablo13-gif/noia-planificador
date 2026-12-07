@@ -4,7 +4,7 @@ import PageHeader from './PageHeader.jsx'
 import { getSesiones, getMatches, getOpponents, getOrganizacion, updateOrganizacion, getWeeklyGoals, inicioTemporada, getFile, getClubCrestFileId, getPlanSemanal, setDiaPlanSemanal } from '../db.js'
 import { rpeForDate } from '../bienestarStats.js'
 import { getEventsInRange } from '../eventsEngine.js'
-import { microciclo, mesociclo, numeroMicrociclo, lunesDe, sumarDias, TIPOS } from '../planVisual.js'
+import { fichaMicrociclo, microciclo, mesociclo, numeroMicrociclo, lunesDe, sumarDias, TIPOS } from '../planVisual.js'
 import { MICROCICLO_DEFECTO } from '../futsalPro.js'
 
 const hoyIso = () => new Date().toISOString().slice(0, 10)
@@ -94,6 +94,7 @@ function PaginaMicro({ micro, numero, equipo, nota, enlaceMeso, onEditar }) {
   const hayTarde = micro.dias.some((d) => d.tarde.length)
   const hayManana = micro.dias.some((d) => d.manana.length)
   const hoy = hoyIso()
+  const ficha = fichaMicrociclo(micro, { sesiones: getSesiones(), objetivos: getWeeklyGoals(), rpePorFecha: (f) => rpeForDate(f).avg })
   const filas = [hayManana && ['manana', 'Mañana'], (hayTarde || !hayManana) && ['tarde', 'Tarde']].filter(Boolean)
   return (
     <section className="pv-pagina" id={`micro-${micro.lunes}`}>
@@ -115,6 +116,7 @@ function PaginaMicro({ micro, numero, equipo, nota, enlaceMeso, onEditar }) {
       </div>
       <Leyenda dias={micro.dias} />
       {micro.dias.some((d) => d.ref) && <p className="pv-nota no-print">Carga prevista (microciclo tipo): <strong>{micro.dias.reduce((a, d) => a + d.ua, 0)} UA</strong> · el RPE y los minutos bajo cada día salen de «Microciclo tipo».</p>}
+      <p className="pv-nota no-print">Esta semana: <strong>{ficha.sesiones}</strong> sesiones · <strong>{ficha.tareas}</strong> tareas de la biblioteca{ficha.objetivo ? <> · objetivo: {ficha.objetivo}</> : null}{ficha.uaPrevistas ? <> · carga prevista {ficha.uaPrevistas} UA{ficha.uaReales ? `, real ${ficha.uaReales} UA` : ''}</> : null}</p>
       {nota && <p className="pv-nota">{nota}</p>}
     </section>
   )

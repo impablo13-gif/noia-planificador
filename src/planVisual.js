@@ -86,3 +86,17 @@ export function mesociclo(lunesInicio, semanas, datos, objetivosPorSemana = {}) 
     return { ...micro, semana: i + 1, sesiones: todos.filter((x) => x.tipo !== 'partido').length, partidos: todos.filter((x) => x.tipo === 'partido').length, objetivos: g.objetivos || '', contenidos: g.contenidos || '' }
   })
 }
+
+// Ficha del microciclo: lo enlaza todo sin guardar nada nuevo (sesiones de la semana, tareas de su biblioteca
+// que usan, objetivo de la semana y carga prevista frente a real). `rpePorFecha(fecha)` devuelve el RPE medio o null.
+export function fichaMicrociclo(micro, { sesiones = [], objetivos = {}, rpePorFecha = () => null } = {}) {
+  const delaSemana = sesiones.filter((s) => s.fecha >= micro.lunes && s.fecha <= micro.fin)
+  const tareas = [...new Set(delaSemana.flatMap((s) => (s.bloques || []).map((b) => b.tareaId).filter(Boolean)))]
+  const g = objetivos[micro.lunes] || {}
+  const real = micro.dias.reduce((a, d) => {
+    const rpe = rpePorFecha(d.fecha)
+    const min = delaSemana.filter((s) => s.fecha === d.fecha).reduce((m, s) => m + (Number(s.duracion) || (s.bloques || []).reduce((x, b) => x + (Number(b.minutos) || 0), 0)), 0) || Number(d.ref?.duracion) || 0
+    return rpe != null ? a + Math.round(rpe * min) : a
+  }, 0)
+  return { sesiones: delaSemana.length, tareas: tareas.length, objetivo: g.objetivos || '', contenidos: g.contenidos || '', uaPrevistas: micro.dias.reduce((a, d) => a + d.ua, 0), uaReales: real }
+}

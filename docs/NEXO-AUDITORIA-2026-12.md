@@ -45,7 +45,10 @@ Relación microciclo → sesiones → tareas → objetivos → contenidos → ca
 - Plan vs real en el calendario semanal: bajo cada día con referencia, y si el día ya pasó, se ve el RPE real medio del grupo (solo en pantalla, no en el PDF).
 - IA: límite diario de consultas para la API propia (`cadenaConLimite`; al llegar al tope la API sale de la cadena y avisa) y «Memoria de la IA»
   (notas del entrenador, máx. 1500 caracteres, solo en el dispositivo, añadidas al mensaje de sistema). 200/200 tests.
-- NO implementado: entidad «microciclo» única compartida, enlace con tareas/sesiones por objetivo, plan vs hecho dentro del calendario semanal.
+- IA (08/12/2026): «Más IA gratuitas» (`cfg.extras`, presets Cerebras, Mistral, Hugging Face además de Groq/Gemini/OpenRouter; cada una con clave y límite diario propios;
+  entran tras el motor elegido y su reserva) y «Motor preferido por tarea» (`cfg.porTarea`, tareas `asistente` y `generador`). Los límites reales de cada plan NO están comprobados.
+- Microciclo: `fichaMicrociclo()` deriva (sin guardar nada) sesiones, tareas de biblioteca, objetivo semanal y UA previstas/reales; se ve bajo cada semana en pantalla. 202/202 tests.
+- (Superado arriba) entidad «microciclo» única compartida, enlace con tareas/sesiones por objetivo, plan vs hecho dentro del calendario semanal.
 
 ## 3. IA actual (`src/ia.js`)
 - Una función `preguntar()`, 4 motores: WebLLM (navegador), Chrome integrado, local (Ollama/LM Studio), API propia.

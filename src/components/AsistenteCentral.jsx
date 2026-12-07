@@ -100,6 +100,7 @@ export default function AsistenteCentral({ seccion, onClose, onNavigate }) {
     ctrl.current = new AbortController()
     try {
       const final = await preguntar(prompt, {
+        tarea: 'asistente',
         signal: ctrl.current.signal,
         onToken: (t) => setHilo((h) => h.map((x) => (x.id === id ? { ...x, respuesta: t } : x))),
         onProgreso: (p) => setHilo((h) => h.map((x) => (x.id === id ? { ...x, progreso: p.texto } : x))),
