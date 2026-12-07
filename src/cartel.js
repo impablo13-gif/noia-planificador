@@ -76,7 +76,8 @@ function icono(ctx, tipo, x, y) {
 }
 
 // fondo y escudo: ImageBitmap opcionales del propio usuario.
-export function dibujarCartel(canvas, datos, { fondo, escudo } = {}) {
+// plantilla: el fondo ya trae título y escudo, solo se escriben los datos.
+export function dibujarCartel(canvas, datos, { fondo, escudo, plantilla } = {}) {
   canvas.width = ANCHO
   canvas.height = ALTO
   const ctx = canvas.getContext('2d')
@@ -90,19 +91,21 @@ export function dibujarCartel(canvas, datos, { fondo, escudo } = {}) {
   const letra = (px) => { ctx.font = `italic 800 ${px}px Montserrat, "Segoe UI", sans-serif` }
 
   ctx.textAlign = 'center'
-  letra(112)
-  ctx.fillText('CONVOCATORIA', ANCHO / 2, 520, 1000)
-  letra(42)
-  ctx.fillText(datos.partido.toUpperCase(), ANCHO / 2, 592, 1000)
-  letra(35)
-  ctx.fillText(datos.cuando, ANCHO / 2, 652, 1000)
+  if (!(plantilla && fondo)) {
+    letra(112)
+    ctx.fillText('CONVOCATORIA', ANCHO / 2, 520, 1000)
+  }
+  letra(41)
+  ctx.fillText(datos.partido.toUpperCase(), ANCHO / 2, 587, 1000)
+  letra(38)
+  ctx.fillText(datos.cuando, ANCHO / 2, 650, 1000)
 
   const filas = Math.max(datos.columnas[0].length, 1)
-  const salto = Math.min(61, 400 / filas)
+  const salto = Math.min(61, 430 / filas)
   datos.columnas.forEach((col, c) => {
-    const x = c === 0 ? 63 : 580
+    const x = c === 0 ? 63 : 598
     col.forEach((j, i) => {
-      const y = 780 + i * salto
+      const y = 786 + i * salto
       ctx.textAlign = 'left'
       letra(Math.min(44, salto * 0.8))
       ctx.fillText(j.texto, x, y, 385)
@@ -115,7 +118,7 @@ export function dibujarCartel(canvas, datos, { fondo, escudo } = {}) {
     })
   })
 
-  if (escudo) {
+  if (escudo && !(plantilla && fondo)) {
     // El diseño lleva el escudo en blanco: se conserva la silueta y el detalle en gris claro.
     const k = Math.min(160 / escudo.width, 160 / escudo.height)
     ctx.filter = 'grayscale(1) brightness(1.9)'

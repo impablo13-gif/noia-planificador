@@ -105,7 +105,7 @@ export default function JornadaView({ org, onOrgChange }) {
     const [fondo, escudo] = await Promise.all([imagen(org.cartelFondoFileId), imagen(getClubCrestFileId())])
     await document.fonts?.ready
     const canvas = document.createElement('canvas')
-    dibujarCartel(canvas, datosCartel({ match, rival: rival?.name, convocados, sede, capitan: conv.capitan }), { fondo, escudo })
+    dibujarCartel(canvas, datosCartel({ match, rival: rival?.name, convocados, sede, capitan: conv.capitan }), { fondo, escudo, plantilla: org.cartelPlantilla })
     canvas.toBlob((blob) => {
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
@@ -337,6 +337,9 @@ export default function JornadaView({ org, onOrgChange }) {
                 <label className="field__label" htmlFor="cartel-fondo">Foto de fondo del cartel (opcional)</label>
                 <input id="cartel-fondo" type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) cambiarFondoCartel(f) }} />
                 {org.cartelFondoFileId && <button type="button" className="btn btn-sm" onClick={() => cambiarFondoCartel(null)}>Quitar foto</button>}
+                {org.cartelFondoFileId && (
+                  <label><input type="checkbox" checked={!!org.cartelPlantilla} onChange={(e) => onOrgChange(updateOrganizacion({ cartelPlantilla: e.target.checked }))} /> La imagen ya lleva título y escudo</label>
+                )}
               </div>
             </div>
             <div className="row" style={{ justifyContent: 'flex-end', marginTop: 8 }}>
