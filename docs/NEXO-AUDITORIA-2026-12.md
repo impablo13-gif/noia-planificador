@@ -1,0 +1,69 @@
+# Nexo — auditoría y propuesta (07/12/2026)
+
+Estado: SOLO diagnóstico y propuesta. Nada de esto está implementado. Documento de continuidad.
+
+## 1. Verificado en pantalla (dev, puerto 5195, perfil vacío + calendario incluido)
+- 16 entradas en el menú lateral + 55 pestañas hijas = **71 rutas**. Las 71 cargan sin errores de JS no capturados
+  (recorrido automático por hash; con datos casi vacíos, así que "carga" no prueba que funcionen con datos reales).
+- Ajustes: 126 botones y ~6.600 caracteres en una sola pantalla (la más cargada).
+- Mi Nexo concentra 13 pestañas (rutinas, proyectos, estado del equipo, jornada, segundo entrenador, modo pista,
+  cuerpo técnico virtual, automatizaciones, diario, revisión, tiempo).
+- Pestañas casi vacías con perfil sin datos: Plantilla, Mercado, Bienestar, Lesiones (180-270 caracteres).
+
+## 2. Planificación: tres piezas sin conectar
+| Pieza | Ruta | Qué hace | Conexión |
+|---|---|---|---|
+| Microciclo tipo | `microciclo` (`MicrocicloView.jsx`, 43 líneas) | Plantilla MD+1…MD-1: objetivo, fase de carga, RPE, minutos, contenidos, UA previstas. Editable | Alimenta propuestas de sesión y control de carga («una referencia») |
+| Micro y mesociclo (PDF) | `plan-visual` (`PlanVisualView`, `planVisual.js`) | Genera «Calendario semanal» desde calendario, sesiones y partidos; edición por día; PDF A4 | Lee calendario/sesiones/partidos |
+| Mesociclos | `mesociclos` (`MesocicloView`) | Genera un PROMPT para pegar en Claude y pegar la respuesta de vuelta | Solo texto; sin enlace a sesiones |
+
+El «Calendario semanal» de la imagen del encargo es el que genera `plan-visual` (origen: `Nueva carpeta/microciclo-semanal/microciclo.html`).
+**No está confirmado** que ese sea el «diseñador de microciclo» de la otra conversación.
+
+Relación microciclo → sesiones → tareas → objetivos → contenidos → cargas → evaluación: existen eslabones sueltos
+(`contenidos`, `plan-real`, `carga`), pero no hay una entidad «microciclo» única que los enlace. Pendiente de medir en código.
+
+### Implementado (07/12/2026)
+- `planVisual.js` `microciclo(..., { tipo })`: cada día con entreno recibe `ref` (objetivo, RPE, minutos del «Microciclo tipo» para su MD) y `ua`.
+- `PlanVisualView`: muestra «RPE x · y′» bajo el día y la carga semanal prevista (solo en pantalla, no en el PDF). Test añadido; 185/185 pasan.
+- IA (`src/ia.js`): `preguntar()` ahora recorre `cadenaMotores(cfg)` = motor elegido + `cfg.reserva` (solo lo que el usuario marca, en Ajustes → IA)
+  con `conReserva()`; registra cada intento en `nexo:ia-uso` (últimas 100: motor, modelo, ms, ok, error, caracteres; nunca el texto de la consulta).
+  `saleDelDispositivo` cuenta también `api` como reserva (los avisos de privacidad siguen saltando). Panel «Uso en las últimas 24 h» en Ajustes.
+  Verificado en pantalla con Ollama local real (respuesta en 16,9 s) y con un fallo forzado (404 → reserva Chrome, ambos registrados). 190/190 tests.
+  Límites: no hay tokens reales del proveedor (solo caracteres), ni control de cuota diaria, ni elección de modelo por tarea.
+- Navegación (`navigation.js`): sección **Planificación** (ruta `plan-visual`, sustituye a «Mesociclos» en el menú) con 5 pestañas:
+  Semana y mesociclo · Microciclo tipo · Mesociclo con IA · Control de contenidos · Plan vs hecho. Tareas queda con Biblioteca, Banco, Sesiones y Del problema a la sesión.
+  Las rutas no cambian (`#/mesociclos` sigue valiendo). Quien tuviera «Mesociclos» fijado en su menú personal debe fijar «Planificación».
+  Verificado en pantalla; 190/190 tests. Es una fusión de ubicación: las 5 vistas siguen siendo independientes.
+- NO implementado: entidad «microciclo» única compartida, enlace con tareas/sesiones por objetivo, plan vs hecho dentro del calendario semanal.
+
+## 3. IA actual (`src/ia.js`)
+- Una función `preguntar()`, 4 motores: WebLLM (navegador), Chrome integrado, local (Ollama/LM Studio), API propia.
+- Solo 2 consumidores: `AsistenteCentral.jsx`, `IaComponents.jsx` (la abstracción es fácil de ampliar).
+- Faltan: enrutado por tarea, reserva automática entre proveedores, cuotas/consumo, herramientas con permisos, memoria.
+- Presets de API posiblemente desactualizados: `llama-3.3-70b-versatile` en Groq (ver §4).
+- `nubeConfig.js` contiene una clave web de Firebase (pública por diseño; depende de las reglas de Firebase, no revisadas).
+
+## 4. APIs gratuitas — comprobado 07/12/2026 en documentación oficial
+| Proveedor | Comprobado | Fuente |
+|---|---|---|
+| Gemini | Los límites por modelo del plan gratuito **ya no están en la doc**: solo se ven en AI Studio con cuenta. Límites por proyecto; RPD se reinicia a medianoche del Pacífico | ai.google.dev/gemini-api/docs/rate-limits |
+| Groq | Plan Free con límites propios. Ej.: `openai/gpt-oss-120b` 30 RPM, 1K RPD, 8K TPM, 200K TPD. La lista cambia (gpt-oss, qwen3.8). El modelo del preset no apareció en la parte leída | console.groq.com/docs/rate-limits |
+| OpenRouter | Límites de modelos gratuitos por petición/día (la doc muestra un ejemplo de 1.000/día; depende de la cuenta). Errores 402/429 documentados | openrouter.ai/docs/api-reference/limits |
+| Cerebras, Hugging Face, Ollama | **No comprobados** | — |
+
+Privacidad/retención de datos de cada proveedor: **no comprobada**. Para datos de menores, usar local por defecto.
+
+## 5. Propuesta (por validar con el entrenador)
+1. Navegación: mantener menú de 5 grupos; mover «Estado del equipo» a Bienestar/Equipo; unir las 3 entradas de IA en un solo
+   «Centro de IA»; fusionar «Microciclo tipo» + «Micro y mesociclo» + «Mesociclos» en una sección «Planificación» con el
+   microciclo como entidad central.
+2. Dashboard: «Mi Nexo» con 4 bloques máximo (hoy, semana vs plan, carga/disponibilidad, pendientes). Solo con datos existentes
+   (RPE, asistencia, sesiones, partidos).
+3. IA: router sobre `preguntar()` (principal → secundario → local → sin IA), contador de uso real por respuesta del proveedor,
+   herramientas de solo consulta primero; las que modifican datos, solo como propuesta con confirmación y registro.
+4. Orden: (a) commitear lo pendiente; (b) router + contador; (c) Planificación; (d) dashboard.
+
+## 6. Pendiente de verificar
+Contenido de las vistas con datos reales; reglas de Firebase; cuotas de Cerebras/HF; calidad en español de cada modelo;
+suite de tests (`npm test`) no ejecutada en esta auditoría.

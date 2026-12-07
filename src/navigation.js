@@ -46,7 +46,7 @@ export const NAV_GROUPS = [
       { id: 'modelo', label: 'Modelo de juego', icon: Compass },
       { id: 'playbook', label: 'Playbook', icon: FolderKanban },
       { id: 'tareas', label: 'Tareas', icon: Dumbbell },
-      { id: 'mesociclos', label: 'Mesociclos', icon: LayoutGrid },
+      { id: 'plan-visual', label: 'Planificación', icon: CalendarRange },
     ],
   },
 ]
@@ -111,11 +111,15 @@ export const SUBSECCIONES = {
     { id: 'tareas', label: 'Biblioteca de tareas', icon: Dumbbell },
     { id: 'banco', label: 'Banco inteligente', icon: Library },
     { id: 'sesiones', label: 'Sesiones', icon: NotebookPen },
+    { id: 'problema', label: 'Del problema a la sesión', icon: Lightbulb },
+  ],
+  // Planificación: de lo previsto (microciclo tipo, semana, mesociclo) a lo hecho (contenidos, plan vs hecho).
+  'plan-visual': [
+    { id: 'plan-visual', label: 'Semana y mesociclo', icon: CalendarRange },
+    { id: 'microciclo', label: 'Microciclo tipo', icon: CalendarCog },
+    { id: 'mesociclos', label: 'Mesociclo con IA', icon: LayoutGrid },
     { id: 'contenidos', label: 'Control de contenidos', icon: PieChart },
     { id: 'plan-real', label: 'Plan vs hecho', icon: GitCompareArrows },
-    { id: 'plan-visual', label: 'Micro y mesociclo (PDF)', icon: CalendarRange },
-    { id: 'microciclo', label: 'Microciclo tipo', icon: CalendarCog },
-    { id: 'problema', label: 'Del problema a la sesión', icon: Lightbulb },
   ],
   herramientas: [
     { id: 'herramientas', label: 'Todas', icon: Wrench },
