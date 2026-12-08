@@ -4,6 +4,7 @@ import PageHeader from './PageHeader.jsx'
 import { generarInformeGrupal } from '../informeGrupal/datos.js'
 import { rangoPeriodo } from '../informe.js'
 import { toISODate } from '../dateUtils.js'
+import InformeGrupalManual from './InformeGrupalManual.jsx'
 
 const fmt = (i) => (i?.valor == null ? '—' : i.valor)
 
@@ -72,6 +73,8 @@ export default function InformeGrupalView() {
         <div className="pc-kpis">{['asistencia', 'ausenciaLesion', 'lesionesNuevas', 'rpeMedio', 'bienestarMedio', 'sesiones', 'minutosEntreno'].map((k) => <Kpi key={k} i={I[k]} suf={k === 'asistencia' || k === 'ausenciaLesion' ? '%' : ''} />)}</div>
         <p className="hint">RPE y bienestar son percepción de los jugadores. Lesiones: solo recuento colectivo. Cantidad de entreno no mide calidad de aprendizaje.</p>
       </section>
+
+      <InformeGrupalManual dimensiones={inf.dimensiones} idsIndicadores={Object.values(I).filter((x) => x && x.id && x.label).map((x) => ({ id: x.id, label: x.label }))} />
     </div>
   )
 }

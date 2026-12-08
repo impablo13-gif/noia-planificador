@@ -52,6 +52,7 @@ const KEYS = {
   analisisAtalaya: 'noia-plan:analisisAtalaya',
   proyectos: 'noia-plan:proyectos',
   informesGuardados: 'noia-plan:informesGuardados',
+  informeGrupal: 'noia-plan:informeGrupal',
   diario: 'noia-plan:diario',
   material: 'noia-plan:material',
   gastos: 'noia-plan:gastos',
@@ -1270,7 +1271,7 @@ const AREA_POR_CLAVE = {
   organizacion: 'Organización', disponibilidad: 'Disponibilidad', pizarraAcciones: 'Pizarra táctica',
   trainingOverrides: 'Entrenamientos', preseasonTrainings: 'Entrenamientos', trainingRule: 'Entrenamientos',
   agendaClub: 'Agenda del club', agendaPersonal: 'Recordatorios', generadorFavoritos: 'Generador de tareas',
-  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente', automatizaciones: 'Automatizaciones', analisisAtalaya: 'Análisis de Atalaya', proyectos: 'Proyectos', informesGuardados: 'Informes', diario: 'Diario del entrenador', material: 'Material', gastos: 'Gastos', videoInicios: 'Vídeo de partidos',
+  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente', automatizaciones: 'Automatizaciones', analisisAtalaya: 'Análisis de Atalaya', proyectos: 'Proyectos', informesGuardados: 'Informes', informeGrupal: 'Informes', diario: 'Diario del entrenador', material: 'Material', gastos: 'Gastos', videoInicios: 'Vídeo de partidos',
 }
 
 function registrarActividad(storageKey) {
@@ -1775,4 +1776,16 @@ export function setVideoInicios(partidoId, inicios) {
   const next = { ...getVideoInicios(), [partidoId]: { ...(getVideoInicios()[partidoId] || {}), ...inicios } }
   writeJSON(KEYS.videoInicios, next)
   return next
+}
+
+// ---------- Informe grupal (capa manual: DAFO, plan, rúbrica, texto del staff) ----------
+// Una sola ficha por equipo/temporada (el espacio ya separa equipos). La lógica vive en informeGrupal/manual.js.
+
+export function getInformeGrupal() {
+  return readJSON(KEYS.informeGrupal, null)
+}
+
+export function saveInformeGrupal(estado) {
+  writeJSON(KEYS.informeGrupal, estado)
+  return estado
 }
