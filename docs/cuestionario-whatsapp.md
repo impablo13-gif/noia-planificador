@@ -7,7 +7,7 @@ Aviso importante: si los jugadores contestan por WhatsApp (al grupo o en privado
 Equipo 👋 Queremos mejorar entre todos y necesitamos vuestra opinión SINCERA.
 Es un cuestionario ANÓNIMO (no pide nombre ni correo, no sabemos quién responde). Son 5 minutos.
 👉 [ENLACE AL FORMULARIO]
-Tiene 3 partes: 1) cómo veis al grupo (del 1 al 5), 2) vuestro DAFO del equipo (lo bueno, lo que falla, oportunidades y amenazas), 3) unas preguntas abiertas.
+Tiene 4 partes: 1) cómo veis al grupo y al cuerpo técnico (del 1 al 5), 2) vuestro DAFO del equipo (lo bueno, lo que falla, oportunidades y amenazas), 3) preguntas abiertas, 4) un espacio libre para escribir lo que queráis.
 No hay respuestas buenas ni malas. Con lo que salga elegiremos 3-5 cosas para mejorar juntos y os lo contaremos. Plazo: [FECHA]. Gracias 💪
 
 ## Para anonimato real en el formulario

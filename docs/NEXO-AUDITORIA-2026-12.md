@@ -80,3 +80,10 @@ Privacidad/retención de datos de cada proveedor: **no comprobada**. Para datos 
 ## 6. Pendiente de verificar
 Contenido de las vistas con datos reales; reglas de Firebase; cuotas de Cerebras/HF; calidad en español de cada modelo;
 suite de tests (`npm test`) no ejecutada en esta auditoría.
+
+### Implementado (08/12/2026): panel de gráficos y ciclo de amarillas opcional
+- `src/graficos.js` (series puras) + `components/Graficos.jsx` (LineChart/BarChart SVG, accesibles, sin dependencias) + `components/DashboardNexo.jsx` en Mi Nexo:
+  pendientes por vencimiento, asistencia semanal %, RPE medio semanal, puntos de liga acumulados. Selector 4/8/12 semanas, ocultable, «Ver registros» a la pantalla de origen,
+  estado vacío sin datos; los huecos cortan la línea (no se inventan valores). Verificado en pantalla con datos de prueba (G/E/P y goles cuadran). 231/231 tests.
+- Ciclo de amarillas: por defecto 0 (sin ciclo); 0 sigue registrando tarjetas. Quien ya guardó 5 lo conserva.
+- Pendiente de gráficos: dashboards por área (proyectos, documentos, jugadores), filtros por jugador/proyecto, widgets reordenables, apertura del registro concreto desde un punto.
