@@ -14,6 +14,8 @@ import { NAV_GROUPS, ALL_SECTIONS } from '../navigation.js'
 
 const PALETA = ['#3355d1', '#0f766e', '#7c3aed', '#c2410c', '#be123c', '#15803d', '#1e293b', '#b45309']
 
+const SECCIONES = [['club', 'Club y entrenos'], ['equipo', 'Cuerpo técnico'], ['menu', 'Apariencia y menú'], ['avisos', 'Avisos y dispositivos'], ['ia', 'IA'], ['privacidad', 'Privacidad']]
+
 const DIAS_SEMANA = [[1, 'L'], [2, 'M'], [3, 'X'], [4, 'J'], [5, 'V'], [6, 'S'], [7, 'D']]
 
 // Regla de entrenos recurrentes (antes fija en el código: L-M-J desde el
@@ -135,6 +137,7 @@ function AparienciaYMenu() {
 // escrito en el código; un club nuevo solo rellena esta pantalla.
 export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
   const [draft, setDraft] = useState(org)
+  const [tab, setTab] = useState('club')
 
   function patch(p) {
     const next = { ...draft, ...p }
@@ -158,6 +161,12 @@ export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
     <div>
       <PageHeader icon={Settings} title="Ajustes" hint={`${BRAND.name} · ${BRAND.tagline}`} />
 
+      <div className="segmented" role="tablist" aria-label="Secciones de Ajustes" style={{ marginBottom: 12, flexWrap: 'wrap' }}>
+        {SECCIONES.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'is-active' : ''} onClick={() => setTab(id)}>{label}</button>)}
+      </div>
+
+      {tab === 'club' && (
+      <>
       <section className="card">
         <h3 className="card-title"><Building2 size={16} style={{ verticalAlign: -3 }} /> Organización</h3>
         <div className="grid cols-2">
@@ -177,8 +186,8 @@ export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
           </div>
           <div className="field">
             <label className="field__label">Ciclo de amarillas para sanción</label>
-            <input type="number" min={0} value={draft.cicloAmarillas ?? 5} onChange={(e) => patch({ cicloAmarillas: Number(e.target.value) })} />
-            <span className="section-hint">Compruébalo en el reglamento de tu competición. 0 = no avisar.</span>
+            <input type="number" min={0} value={draft.cicloAmarillas ?? 0} onChange={(e) => patch({ cicloAmarillas: Number(e.target.value) })} />
+            <span className="section-hint">Compruébalo en el reglamento de tu competición. 0 = sin ciclo (se siguen registrando las tarjetas).</span>
           </div>
           <div className="field">
             <label className="field__label">Inicio de temporada (para los contadores)</label>
@@ -208,13 +217,11 @@ export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
         </div>
       </section>
 
-      <AppDispositivos />
-      <AparienciaYMenu />
-
-      <NotificacionesAjustes />
-
       <EntrenosHabituales />
-
+      </>
+      )}
+      {tab === 'equipo' && (
+      <>
       <section className="card">
         <h3 className="card-title">¿Cómo es tu cuerpo técnico?</h3>
         <div className="mode-picker">
@@ -322,9 +329,23 @@ export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
       </section>
 
       <CamposEditor org={draft} onChange={refreshStaff} />
+      </>
+      )}
+      {tab === 'menu' && <AparienciaYMenu />}
+      {tab === 'avisos' && (
+      <>
+      <AppDispositivos />
 
+      <NotificacionesAjustes />
+      </>
+      )}
+      {tab === 'ia' && (
+      <>
       <IaAjustes />
-
+      </>
+      )}
+      {tab === 'privacidad' && (
+      <>
       <section className="card card--warn">
         <h3 className="card-title"><ShieldAlert size={16} style={{ verticalAlign: -3 }} /> Privacidad y límites (léelo)</h3>
         <ul className="plain-list">
@@ -334,6 +355,8 @@ export default function AjustesView({ org, onChange, perfil, onPerfilChange }) {
           <li>Colaboración en tiempo real, cuentas y permisos reales requieren un servidor; está documentado como siguiente paso en el informe del proyecto.</li>
         </ul>
       </section>
+      </>
+      )}
     </div>
   )
 }

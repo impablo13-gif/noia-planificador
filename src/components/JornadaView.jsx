@@ -60,7 +60,7 @@ export default function JornadaView({ org, onOrgChange }) {
       const agg = computePlayerStats(npa, p.nombre).agg
       const yellow = agg.partidos > 0 ? agg.yellow : p.stats?.amarillas || 0
       const red = agg.partidos > 0 ? agg.red : p.stats?.rojas || 0
-      return { id: p.id, player: p, minutos: Math.round(agg.seconds / 60), partidos: agg.partidos, disp: disponibilidadDe(p.id, injuries), tarjetas: situacionTarjetas(yellow, red, Number(org.cicloAmarillas ?? 5)) }
+      return { id: p.id, player: p, minutos: Math.round(agg.seconds / 60), partidos: agg.partidos, disp: disponibilidadDe(p.id, injuries), tarjetas: situacionTarjetas(yellow, red, Number(org.cicloAmarillas ?? 0)) }
     })
     return repartoMinutos(base)
   }, [players, org.cicloAmarillas])

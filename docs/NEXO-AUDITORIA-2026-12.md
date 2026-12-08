@@ -87,3 +87,4 @@ suite de tests (`npm test`) no ejecutada en esta auditoría.
   estado vacío sin datos; los huecos cortan la línea (no se inventan valores). Verificado en pantalla con datos de prueba (G/E/P y goles cuadran). 231/231 tests.
 - Ciclo de amarillas: por defecto 0 (sin ciclo); 0 sigue registrando tarjetas. Quien ya guardó 5 lo conserva.
 - Pendiente de gráficos: dashboards por área (proyectos, documentos, jugadores), filtros por jugador/proyecto, widgets reordenables, apertura del registro concreto desde un punto.
+- Ajustes (09/12/2026): dividido en 6 pestañas (Club y entrenos · Cuerpo técnico · Apariencia y menú · Avisos y dispositivos · IA · Privacidad). Antes una sola pantalla con ~126 botones; ahora 6-27 por pestaña salvo «Apariencia y menú» (89: es el editor que lista todas las secciones con subir/bajar/fijar). Pendiente: compactar ese editor. 231/231 tests.

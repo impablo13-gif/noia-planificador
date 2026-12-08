@@ -56,7 +56,7 @@ function SelectJugador({ value, onChange, lista, label }) {
 function Antes({ d, sg, guardar, match, rival, lista }) {
   const rot = sg.rotacion[match.id] || { bloques: [], defensaFinal: [] }
   const setRot = (r) => guardar({ rotacion: { ...sg.rotacion, [match.id]: r } })
-  const hoja = hojaBanquillo({ match, rival: rival?.name, players: d.players, abp: sg.abp, rotacion: rot, ciclo: Number(d.org.cicloAmarillas) || 5, scouting: rival?.scouting })
+  const hoja = hojaBanquillo({ match, rival: rival?.name, players: d.players, abp: sg.abp, rotacion: rot, ciclo: Number(d.org.cicloAmarillas) || 0, scouting: rival?.scouting })
   const base = sg.checklistBase || CHECKLIST_BASE
   const marcados = sg.checklist[match.id] || {}
   const ensayo = sugerenciaEnsayoAbp(match, getSesiones())

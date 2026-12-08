@@ -1114,7 +1114,7 @@ const DEFAULT_ORG = {
   modoTrabajo: 'solo',
   pabellonLocal: { nombre: '', direccion: '' },
   equipacion: '',
-  cicloAmarillas: 5,
+  cicloAmarillas: 0,
   maxConvocados: 12,
   equiposClub: EQUIPOS_CLUB_POR_DEFECTO,
   inicioTemporada: '',

@@ -35,3 +35,10 @@ test('debrief vacío no cuenta como hecho', () => {
   assert.equal(debriefCompleto({ bien: ['', ''], mejorar: [''], foco: ' ' }), false)
   assert.equal(debriefCompleto({ bien: ['Presión alta'], mejorar: [], foco: '' }), true)
 })
+
+test('ciclo 0 = sin ciclo: registra amarillas pero no avisa ni sanciona', () => {
+  const t = situacionTarjetas(7, 0, 0)
+  assert.equal(t.amarillas, 7)
+  assert.equal(t.aUnaDeSancion, false)
+  assert.equal(t.cicloCumplido, false)
+})

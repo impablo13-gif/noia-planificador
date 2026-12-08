@@ -62,7 +62,7 @@ export default function ConfiguracionRapida({ onListo, onAtras }) {
   const [d, setD] = useState({
     tipo: 'club', clubNombre: '', clubCorto: '', equipo: '', categoria: 'senior', temporada: temporadaActual(), pabellonNombre: '', pabellonDireccion: '', modoTrabajo: 'solo',
     federacion: '', webFederacion: '', competicion: '', grupo: '', alias: '',
-    dias: [], hora: '19:00', lugar: '', cicloAmarillas: 5, maxConvocados: 12,
+    dias: [], hora: '19:00', lugar: '', cicloAmarillas: 0, maxConvocados: 12,
   })
   const [escudoId, setEscudoId] = useState(null)
   const [textoCal, setTextoCal] = useState('')
@@ -101,7 +101,7 @@ export default function ConfiguracionRapida({ onListo, onAtras }) {
     updateOrganizacion({
       tipoEquipo: d.tipo, clubNombre: d.clubNombre.trim(), clubCorto, equipo: d.equipo.trim(), equipoCorto: d.equipo.trim(), temporada: d.temporada.trim(), modoTrabajo: d.modoTrabajo,
       categoria: cat?.label || '', pabellonLocal: { nombre: d.pabellonNombre.trim(), direccion: d.pabellonDireccion.trim() },
-      cicloAmarillas: Number(d.cicloAmarillas) || 5, maxConvocados: Number(d.maxConvocados) || 12,
+      cicloAmarillas: Number(d.cicloAmarillas) || 0, maxConvocados: Number(d.maxConvocados) || 12,
       federacion: { id: d.federacion, nombre: fed?.nombre || '', web: d.webFederacion.trim() || fed?.web || '', competicion: d.competicion.trim(), grupo: d.grupo.trim() },
     })
     if (escudoId) setClubCrestFileId(escudoId)
@@ -260,7 +260,7 @@ export default function ConfiguracionRapida({ onListo, onAtras }) {
             {(!sel || semanales) && <div className="field"><label className="field__label">Hora</label><input type="time" value={d.hora} onChange={(e) => set({ hora: e.target.value })} /></div>}
             {(!sel || semanales) && <div className="field"><label className="field__label">Lugar</label><input type="text" value={d.lugar} onChange={(e) => set({ lugar: e.target.value })} placeholder={d.pabellonNombre || 'Opcional'} /></div>}
             <div className="field"><label className="field__label">Convocados por partido</label><input type="number" min={5} max={20} value={d.maxConvocados} onChange={(e) => set({ maxConvocados: e.target.value })} /></div>
-            <div className="field"><label className="field__label">Ciclo de amarillas (sanción)</label><input type="number" min={2} max={10} value={d.cicloAmarillas} onChange={(e) => set({ cicloAmarillas: e.target.value })} /></div>
+            <div className="field"><label className="field__label">Ciclo de amarillas (sanción)</label><input type="number" min={0} max={10} value={d.cicloAmarillas} onChange={(e) => set({ cicloAmarillas: e.target.value })} /></div>
           </div>
           <label className="field__label" style={{ marginTop: 6 }}>{sel ? 'Convocatoria (opcional): una línea por jugador, con su club entre paréntesis' : 'Plantilla (opcional): una línea por jugador'}</label>
           <textarea rows={6} value={textoPlantilla} onChange={(e) => setTextoPlantilla(e.target.value)} placeholder={sel ? '1 Nombre Apellido Portero (Club de origen)\n7 Nombre Apellido Ala (Club de origen)' : '1 Nombre Apellido Portero\n7 Nombre Apellido Ala\n10 Nombre Pívot'} style={{ width: '100%', fontFamily: 'inherit' }} />

@@ -20,10 +20,10 @@ export const ABP_ROLES = [
 export const CHECKLIST_BASE = ['Licencias y actas', 'Equipaciones (dos juegos) y petos', 'Balones (6-8) e hinchador', 'Botiquín, hielo y vendas', 'Agua y bebidas', 'Pizarra y rotuladores', 'Tablet cargada y vídeo', 'Horario de salida y transporte', 'Llaves del pabellón / vestuario']
 
 // #1: hoja de banquillo de una página.
-export function hojaBanquillo({ match, rival, players = [], abp = {}, rotacion = {}, ciclo = 5, scouting = null }) {
+export function hojaBanquillo({ match, rival, players = [], abp = {}, rotacion = {}, ciclo = 0, scouting = null }) {
   const nombre = (id) => { const p = players.find((x) => x.id === id); return p ? `${p.dorsal != null && p.dorsal !== '' ? `${p.dorsal} ` : ''}${p.nombre}` : '—' }
   const conv = match?.convocatoria || {}
-  const riesgo = players.filter((p) => (conv.jugadores || []).includes(p.id) && (p.stats?.amarillas || 0) % ciclo === ciclo - 1).map((p) => p.nombre)
+  const riesgo = players.filter((p) => ciclo > 1 && (conv.jugadores || []).includes(p.id) && (p.stats?.amarillas || 0) % ciclo === ciclo - 1).map((p) => p.nombre)
   return {
     titulo: `${match?.isHome ? 'Casa' : 'Fuera'} · ${rival || 'rival'} · ${match?.date || ''}${match?.time ? ` ${match.time}` : ''}`,
     inicial: (conv.inicial || []).map(nombre),
