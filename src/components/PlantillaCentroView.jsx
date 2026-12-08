@@ -2,6 +2,7 @@ import { equipoPorDefecto } from '../marca.js'
 import { useMemo, useState } from 'react'
 import { Users, LayoutGrid, Rows3, Table2, UserPlus, ExternalLink, ArrowLeftRight, Bandage, CalendarCheck, Timer, Goal, Search, X, Activity } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
+import DashboardPlantilla from './DashboardPlantilla.jsx'
 import PlayerAvatar from './PlayerAvatar.jsx'
 import PlayerModal from './PlayerModal.jsx'
 import WellnessBadge from './WellnessBadge.jsx'
@@ -233,6 +234,7 @@ export default function PlantillaCentroView() {
         <button type="button" className="btn btn-primary btn-sm" onClick={() => setEditing({ stats: { partidos: 0, goles: 0, asistencias: 0, amarillas: 0, rojas: 0, minutos: 0, cargaFisica: 0 } })}><UserPlus size={14} /> Añadir jugador</button>
       </PageHeader>
 
+      {filas.length > 0 && <DashboardPlantilla />}
       {equipos.length > 1 && (
         <div className="chip-group" style={{ marginBottom: 12 }}>
           {equipos.map((eq) => <button key={eq} type="button" className={`chip${equipoAct === eq ? ' is-active' : ''}`} onClick={() => setEquipo(eq)}>{eq}</button>)}

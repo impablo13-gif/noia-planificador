@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { FolderKanban, Plus, Trash2, Target, Flag, CheckCircle2 } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
+import DashboardProyectos from './DashboardProyectos.jsx'
 import { getProyectos, saveProyecto, removeProyecto, getPendientes, addPendiente, updatePendiente } from '../db.js'
 import { ESTADOS_PROYECTO, PLANTILLAS_PROYECTO, progresoProyecto, diasRestantes } from '../proyectos.js'
 import { fechaCorta } from '../asistentesEngine.js'
@@ -95,6 +96,7 @@ export default function ProyectosView() {
       <PageHeader icon={FolderKanban} title="Proyectos" hint="Trabajos de varias semanas con objetivo, plazo, indicadores y tareas. Las tareas aparecen también en Mi Nexo.">
         <button type="button" className="btn btn-primary btn-sm" onClick={() => crear(null)}><Plus size={14} /> Nuevo proyecto</button>
       </PageHeader>
+      {proyectos.length > 0 && <DashboardProyectos proyectos={proyectos} />}
 
       {proyectos.length === 0 && (
         <section className="card">

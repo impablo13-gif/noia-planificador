@@ -58,3 +58,33 @@ export function resumenResultados(resultados = []) {
     puntos,
   }
 }
+
+// Cuenta elementos por categoría (clave = función o nombre de campo). Devuelve
+// las `max` mayores y agrupa el resto en «Otros»; lo vacío va a `vacio`.
+export function contarPor(lista = [], clave, { max = 8, vacio = 'Sin clasificar' } = {}) {
+  const f = typeof clave === 'function' ? clave : (x) => x?.[clave]
+  const m = new Map()
+  for (const x of lista) { const k = String(f(x) ?? '').trim() || vacio; m.set(k, (m.get(k) || 0) + 1) }
+  const orden = [...m].map(([label, v]) => ({ label, v })).sort((a, b) => b.v - a.v || a.label.localeCompare(b.label))
+  if (orden.length <= max) return orden
+  const resto = orden.slice(max - 1).reduce((a, b) => a + b.v, 0)
+  return [...orden.slice(0, max - 1), { label: 'Otros', v: resto }]
+}
+
+// Las `max` mayores barras por valor (jugadores con más minutos, tarjetas…); descarta ceros.
+export const topBarras = (barras = [], max = 8) => barras.filter((b) => b.v > 0).sort((a, b) => b.v - a.v).slice(0, max)
+
+// Lesiones por mes de inicio (últimos `n` meses hasta el de `hoy`), de más antiguo a más reciente.
+export function lesionesPorMes(lesiones = [], hoy, n = 6) {
+  const [a, m] = hoy.split('-').map(Number)
+  const meses = Array.from({ length: n }, (_, i) => { const d = new Date(Date.UTC(a, m - 1 - (n - 1 - i), 1)); return d.toISOString().slice(0, 7) })
+  const cuenta = Object.fromEntries(meses.map((k) => [k, 0]))
+  for (const l of lesiones) if (l.fechaLesion && cuenta[l.fechaLesion.slice(0, 7)] != null) cuenta[l.fechaLesion.slice(0, 7)]++
+  return meses.map((k) => ({ label: `${k.slice(5)}/${k.slice(2, 4)}`, v: cuenta[k], color: 'var(--danger-600)' }))
+}
+
+// Media de días de baja de las lesiones con fecha de lesión y alta real; null si no hay ninguna.
+export function mediaDiasBaja(lesiones = []) {
+  const dias = lesiones.filter((l) => l.fechaLesion && l.fechaAltaReal).map((l) => Math.round((Date.parse(l.fechaAltaReal) - Date.parse(l.fechaLesion)) / DIA)).filter((d) => d >= 0)
+  return dias.length ? { media: Math.round(dias.reduce((a, d) => a + d, 0) / dias.length), n: dias.length } : null
+}

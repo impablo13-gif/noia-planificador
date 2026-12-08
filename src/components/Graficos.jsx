@@ -58,7 +58,7 @@ export function BarChart({ barras, titulo }) {
         const h = (b.v / max) * (H - PAD.t - PAD.b - 12)
         return (
           <g key={b.label}>
-            <rect x={PAD.l + i * bw + bw * 0.15} y={H - PAD.b - h} width={bw * 0.7} height={h} rx="3" fill={b.color || 'var(--accent-600)'}><title>{`${b.label}: ${b.v}`}</title></rect>
+            <rect x={PAD.l + i * bw + bw / 2 - Math.min(bw * 0.7, 44) / 2} y={H - PAD.b - h} width={Math.min(bw * 0.7, 44)} height={h} rx="3" fill={b.color || 'var(--accent-600)'}><title>{`${b.label}: ${b.v}`}</title></rect>
             <text x={PAD.l + i * bw + bw / 2} y={H - PAD.b - h - 3} textAnchor="middle" fontSize="10" fill="currentColor">{b.v}</text>
             <text x={PAD.l + i * bw + bw / 2} y={H - 6} textAnchor="middle" fontSize="9" fill="currentColor" opacity="0.7">{b.label}</text>
           </g>

@@ -5,6 +5,7 @@ import { getInjuries, getPlayers } from '../db.js'
 import PlayerAvatar from './PlayerAvatar.jsx'
 import InjuryModal from './InjuryModal.jsx'
 import PageHeader from './PageHeader.jsx'
+import DashboardLesiones from './DashboardLesiones.jsx'
 import { formatDateShort, parseISODate } from '../dateUtils.js'
 
 const ESTADO_BADGE = {
@@ -40,7 +41,8 @@ export default function InjuriesView() {
           Nueva lesión
         </button>
       </PageHeader>
-      <SaludPanel />
+
+      {injuries.length > 0 && <DashboardLesiones injuries={injuries} />}      <SaludPanel />
 
       {activas.length > 0 ? (
         <div className="banner banner-danger" style={{ marginBottom: 16 }}>

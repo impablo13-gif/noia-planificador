@@ -31,3 +31,22 @@ test('resultados: liga con marcador, amistosos y sin marcador fuera', () => {
   assert.deepEqual([r.g, r.e, r.p, r.gf, r.gc], [1, 1, 0, 5, 3])
   assert.deepEqual(r.puntos.map((p) => p.y), [3, 4])
 })
+
+import { contarPor, topBarras } from '../src/graficos.js'
+test('contarPor agrupa, ordena y junta el resto en Otros', () => {
+  const l = ['a', 'a', 'b', 'c', 'c', 'c', '', null, 'd'].map((contenido) => ({ contenido }))
+  assert.deepEqual(contarPor(l, 'contenido', { max: 3 }).map((b) => [b.label, b.v]), [['c', 3], ['a', 2], ['Otros', 4]])
+  assert.equal(contarPor([], 'x').length, 0)
+})
+test('topBarras descarta ceros y limita', () => {
+  assert.deepEqual(topBarras([{ label: 'a', v: 0 }, { label: 'b', v: 2 }, { label: 'c', v: 5 }], 1).map((b) => b.label), ['c'])
+})
+
+import { lesionesPorMes, mediaDiasBaja } from '../src/graficos.js'
+test('lesiones por mes y baja media', () => {
+  const l = [{ fechaLesion: '2026-12-02' }, { fechaLesion: '2026-12-20' }, { fechaLesion: '2026-10-05' }, { fechaLesion: '2025-01-01' }, {}]
+  const m = lesionesPorMes(l, '2026-12-09', 3)
+  assert.deepEqual(m.map((b) => [b.label, b.v]), [['10/26', 1], ['11/26', 0], ['12/26', 2]])
+  assert.equal(mediaDiasBaja([{ fechaLesion: '2026-11-01', fechaAltaReal: '2026-11-11' }, { fechaLesion: '2026-11-01', fechaAltaReal: '2026-11-21' }, { fechaLesion: '2026-11-01' }]).media, 15)
+  assert.equal(mediaDiasBaja([{ fechaLesion: '2026-11-01' }]), null)
+})
