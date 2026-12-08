@@ -13,7 +13,7 @@ const ind = (id, bloque, label, valor, n, nMin, tipo, fuente, nota = '') =>
 
 // Resultados con marcador, solo liga, ya acotados al periodo.
 export function resultadosLiga(resultados, desde, hasta) {
-  return resultados.filter((r) => r.gf != null && esLiga(r) && (!desde || r.fecha >= desde) && (!hasta || r.fecha <= hasta))
+  return resultados.filter((r) => r.gf != null && esLiga(r) && (!desde || String(r.fecha).slice(0, 10) >= desde) && (!hasta || String(r.fecha).slice(0, 10) <= hasta))
 }
 
 function balance(rs) {
@@ -34,8 +34,10 @@ export function puntosAcumulados(rs) {
   return [...rs].sort((a, b) => (a.fecha < b.fecha ? -1 : 1)).map((r) => ({ fecha: r.fecha, jornada: r.jornada, pts: (p += puntosDe(r)) }))
 }
 
-export function calcularIndicadores({ resultados = [], partidosNpa = [], asistencia = {}, bienestar = [], injuries = [], sesiones = [], minutosSesion = () => 0, scoreBienestar = () => null, objetivoPuntos = 0, totalJornadas = 0, desde, hasta } = {}) {
-  const enRango = (f) => !!f && (!desde || f >= desde) && (!hasta || f <= hasta)
+export function calcularIndicadores({ resultados = [], partidosNpa = [], asistencia = {}, bienestar = [], injuries = [], sesiones = [], minutosSesion = () => 0, scoreBienestar = () => null, competicionNpa = {}, objetivoPuntos = 0, totalJornadas = 0, desde, hasta } = {}) {
+  // Las fechas de Quinteto llegan con hora (2026-12-05T15:01:00Z): se compara solo el día.
+  const dia = (f) => String(f || '').slice(0, 10)
+  const enRango = (f) => !!dia(f) && (!desde || dia(f) >= desde) && (!hasta || dia(f) <= hasta)
   const rs = resultadosLiga(resultados, desde, hasta)
   const b = balance(rs)
   const out = {}
@@ -67,8 +69,11 @@ export function calcularIndicadores({ resultados = [], partidosNpa = [], asisten
   }
 
   // Bloque 5 · juego (solo partidos con informe Quinteto; n = partidos con informe)
-  const npa = partidosNpa.filter((p) => enRango(p.date))
+  // Misma población que la competición: sin amistosos. Quinteto a veces no trae la competición: se toma del calendario (competicionNpa[id]).
+  const npa = partidosNpa.filter((p) => enRango(p.date) && String(p.competition || competicionNpa[p.id] || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim() !== 'amistoso')
   const nNpa = npa.length
+  // Ocasiones: si ningún partido las registró, es «sin dato», no un 0 medido.
+  const nOcc = npa.filter((p) => p.occFor || p.occAgainst).length
   const tot = { on: 0, off: 0, post: 0, saves: 0, rec: 0, per: 0, occF: 0, occC: 0, gf: 0, gc: 0 }
   npa.forEach((p) => {
     tot.occF += p.occFor || 0; tot.occC += p.occAgainst || 0; tot.gf += p.teamGoals || 0; tot.gc += p.rivalScore || 0
@@ -76,13 +81,13 @@ export function calcularIndicadores({ resultados = [], partidosNpa = [], asisten
   })
   const tiros = tot.on + tot.off + tot.post
   const pp = (x) => (nNpa ? x / nNpa : null)
-  const nota = `${nNpa} de ${rs.length || '?'} partidos con informe Quinteto`
+  const nota = `${nNpa} de ${rs.length || '?'} partidos de liga con informe Quinteto`
   add(ind('tirosPartido', 5, 'Tiros por partido', pp(tiros), nNpa, 5, 'registrado', 'quinteto', nota))
   add(ind('tirosPuertaPartido', 5, 'Tiros a puerta por partido', pp(tot.on), nNpa, 5, 'registrado', 'quinteto', nota))
   add(ind('pctPuerta', 5, '% tiros a puerta', tiros ? (tot.on / tiros) * 100 : null, tiros, 30, 'derivado', 'quinteto', 'sobre tiros totales'))
   add(ind('conversion', 5, '% conversión (goles/tiros)', tiros ? (tot.gf / tiros) * 100 : null, tiros, 30, 'derivado', 'quinteto', 'sobre tiros totales'))
-  add(ind('ocasionesFavor', 5, 'Ocasiones a favor por partido', pp(tot.occF), nNpa, 5, 'registrado', 'quinteto', nota))
-  add(ind('ocasionesContra', 5, 'Ocasiones en contra por partido', pp(tot.occC), nNpa, 5, 'registrado', 'quinteto', nota))
+  add(ind('ocasionesFavor', 5, 'Ocasiones a favor por partido', nOcc ? tot.occF / nNpa : null, nOcc, 5, 'registrado', 'quinteto', nota))
+  add(ind('ocasionesContra', 5, 'Ocasiones en contra por partido', nOcc ? tot.occC / nNpa : null, nOcc, 5, 'registrado', 'quinteto', nota))
   add(ind('paradasPartido', 5, 'Paradas por partido', pp(tot.saves), nNpa, 5, 'registrado', 'quinteto', nota))
   add(ind('balanceRec', 5, 'Recuperaciones − pérdidas por partido', pp(tot.rec - tot.per), nNpa, 5, 'registrado', 'quinteto', `${nota}; lo anota quien codifica el partido`))
 

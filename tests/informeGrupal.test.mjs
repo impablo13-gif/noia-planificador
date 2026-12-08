@@ -62,3 +62,18 @@ test('dimensiones: el nivel es el peor criterio con muestra, sin nota global', (
   assert.equal(d.find((x) => x.dimension === 'Disponibilidad').nivel, SIN_MUESTRA) // sin asistencia
   assert.ok(!('global' in d))
 })
+
+test('datos reales: fecha con hora del último día entra; amistosos fuera del juego; ocasiones sin registrar = sin dato', () => {
+  const p = (date, competition, gf) => ({ date, competition, teamGoals: gf, rivalScore: 0, occFor: 0, occAgainst: 0, players: [{ shotsOn: 2 }], goalEvents: [] })
+  const i = calcularIndicadores({ resultados: liga, desde: '2026-07-01', hasta: '2026-12-08', partidosNpa: [p('2026-12-08T10:00:00.000Z', 'Liga', 1), p('2026-10-01T10:00:00.000Z', 'Amistoso', 9), p('2026-10-02T10:00:00.000Z', 'Liga', 1)] })
+  assert.equal(i.tirosPartido.n, 2) // 2 de liga; el amistoso no cuenta
+  assert.equal(i.ocasionesFavor.valor, null)
+  assert.equal(i.ocasionesFavor.suficiente, false)
+})
+
+test('competición vacía en Quinteto: se toma del calendario', () => {
+  const p = (id, gf) => ({ id, date: '2026-10-01T10:00:00Z', competition: '', teamGoals: gf, rivalScore: 0, players: [{ shotsOn: 2 }], goalEvents: [{ type: 'for', phase: 'ABP' }] })
+  const i = calcularIndicadores({ resultados: liga, partidosNpa: [p('a', 1), p('b', 9)], competicionNpa: { a: 'Liga', b: 'Amistoso' } })
+  assert.equal(i.tirosPartido.n, 1)
+  assert.equal(i.fases.filas[0].favor, 1)
+})

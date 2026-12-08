@@ -10,9 +10,10 @@ export function generarInformeGrupal({ desde, hasta } = {}) {
   const org = getOrganizacion()
   const partidosNpa = getPartidosNpa()
   const resultados = resultadosPropios({ matches: getMatches(), partidosNpa, opponents: getOpponents() })
+  const competicionNpa = Object.fromEntries(getMatches().filter((m) => m.npaMatchId).map((m) => [m.npaMatchId, m.competition || '']))
   const indicadores = calcularIndicadores({
     resultados, partidosNpa, asistencia: getAsistencia(), bienestar: getBienestar(), injuries: getInjuries(), sesiones: getSesiones(),
-    minutosSesion, scoreBienestar: wellnessScore,
+    minutosSesion, scoreBienestar: wellnessScore, competicionNpa,
     objetivoPuntos: Number(org.objetivoPuntos) || 0, totalJornadas: Number(org.totalJornadas) || 0, desde, hasta,
   })
   return { org, plantilla: getPlayers().length, desde, hasta, indicadores, dimensiones: evaluarDimensiones(indicadores) }
