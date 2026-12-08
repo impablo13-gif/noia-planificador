@@ -1,6 +1,6 @@
 # GROUP PERFORMANCE REPORT — Fases 1-5 (diseño para validar)
 
-Estado 08/12/2026: SOLO investigación, auditoría y diseño. Nada implementado. Rama `ecosistema-banquillo`.
+Estado 08/12/2026: fases 1-4 implementadas (ver §9 con el estado real). Lo de abajo (§0-§8) es el diseño original, conservado como criterio.
 Lo marcado **[verificado]** se comprobó leyendo el código de Nexo; lo demás es propuesta.
 
 ## 0. Hallazgo clave: ya existe el 70 % de la materia prima
@@ -145,5 +145,20 @@ Niveles: **Consolidado · En desarrollo · Necesita atención · Prioridad de me
 3. **Render y exportación:** HTML A4 (staff/jugadores) + DOCX/CSV reutilizando lo existente.
 4. **Validación:** datos reales de Noia, prueba visual en pantalla, auditoría de privacidad, valoración 0-5 con evidencias.
 
-## 9. Estado de criterios de aceptación
-Implementado: 0 · Verificado: solo el inventario de datos (lectura de código) · Pendiente: todo lo demás.
+## 9. Estado real (fase 4, 08/12/2026)
+
+**Implementado:** núcleo de indicadores y escala interna (`src/informeGrupal/`), capa manual con procedencia, clasificación oficial con fotos, informe A4 en dos lecturas (staff / jugadores), exportación HTML, CSV de indicadores y **Word** (`informeGrupal/docx.js`, reutiliza `docxWriter.js`, mismas reglas de privacidad que el HTML).
+
+**Verificado (evidencia):**
+- Tests: `node --test tests/*.test.mjs` → 225 pasan (incluye .docx válido y sin fugas en lectura de jugadores). Build de Vite OK.
+- Pantalla (navegador integrado, datos inventados): editar/validar/borrar con confirmación (cancelar conserva, aceptar borra), rúbrica, DAFO con avisos, matriz, plan, cuestionario anónimo (n=4 sin media, n=5 con media), sugerencias adoptar/descartar y persistencia tras recargar.
+- Impresión: PDF generado con Edge headless (A4, color de club, escudo) para ambas lecturas: 6 y 5 páginas, sin títulos huérfanos ni filas partidas tras el ajuste de CSS. **No** se probó el diálogo de impresión real de Chrome/Windows (solo `--print-to-pdf`); por eso el HTML fuerza `print-color-adjust: exact`.
+- Word: abierto y convertido a PDF con LibreOffice (tablas, títulos y color correctos).
+
+**Corregido en esta fase:** (1) los textos libres perdían el foco al teclear (componente definido dentro del render) y «antes» guardaba cada tecla: ahora los campos confirman al salir; (2) cortes de página feos (secciones/filas); (3) campos sin estilo en el plan; (4) no había forma de quitar una respuesta del cuestionario («Quitar la última»); (5) aviso en la UI y en la lectura de jugadores: diagnóstico, retos, mensaje, rúbrica y DAFO (F/D/O) salen tal cual.
+
+**Pendiente / límites conocidos:**
+- No probado con los datos reales de Pablo (Nexo-app, puerto 5196): solo con datos inventados. Asistencia, bienestar y tabla pegada siguen vacíos en su Nexo real.
+- Word: sin gráficos (línea de puntos/posición) ni selección de secciones; el escudo solo si es PNG/JPEG.
+- Pulido visual mínimo (rejilla del plan, campos con estilo); no se hizo un rediseño editorial completo.
+- Sin bibliografía externa para los umbrales (siguen siendo «convención editable»).

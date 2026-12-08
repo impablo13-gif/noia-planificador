@@ -54,3 +54,14 @@ test('csv de indicadores con muestra suficiente marcada', () => {
   const c = indicadoresCsv(I)
   assert.match(c, /^id;indicador/); assert.match(c, /"pts";"Puntos";"15"/)
 })
+
+test('word: se genera un .docx válido y la lectura de jugadores no filtra datos internos', async () => {
+  const { informeDocx } = await import('../src/informeGrupal/docx.js')
+  const txt = (b) => Buffer.from(b).toString('utf8')
+  const s = informeDocx({ ...base, nivelLectura: 'staff' })
+  assert.equal(s[0], 0x50); assert.equal(s[1], 0x4b) // firma ZIP
+  assert.match(txt(s), /AMENAZA_SECRETA/); assert.match(txt(s), /RESP_STAFF/); assert.match(txt(s), /Lesiones registradas/)
+  const j = txt(informeDocx({ ...base, nivelLectura: 'jugadores' }))
+  assert.doesNotMatch(j, /AMENAZA_SECRETA|NOTA_INTERNA_STAFF|RESP_STAFF|Lesiones registradas|RPE/)
+  assert.match(j, /&lt;b&gt;fuerte|Equipo competitivo/)
+})

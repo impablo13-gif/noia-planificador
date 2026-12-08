@@ -10,6 +10,8 @@ import { leerClasificacion } from '../resultados.js'
 import { nombreNuestro } from '../marca.js'
 import { normalizar } from '../informeGrupal/manual.js'
 import { addSnapshot, removeSnapshot, entorno, evolucionPosicion, miFila } from '../informeGrupal/clasificacion.js'
+import { informeDocx } from '../informeGrupal/docx.js'
+import { MIME_DOCX } from '../docxWriter.js'
 import { renderInformeHtml, indicadoresCsv, SECCIONES } from '../informeGrupal/render.js'
 
 const fmt = (i) => (i?.valor == null ? '—' : i.valor)
@@ -68,6 +70,13 @@ export default function InformeGrupalView() {
     const w = window.open('', '_blank'); if (!w) { setError('El navegador bloqueó la ventana de impresión'); return }
     w.document.write(html(lectura)); w.document.close(); w.focus(); setTimeout(() => w.print(), 400)
   }
+  const word = () => {
+    try {
+      const crestBytes = crest.startsWith('data:image/png') || crest.startsWith('data:image/jpeg') ? Uint8Array.from(atob(crest.split(',')[1]), (c) => c.charCodeAt(0)) : undefined
+      const bytes = informeDocx({ org: inf.org, crestBytes, indicadores: I, dimensiones: inf.dimensiones, estado: est, nivelLectura: lectura, desde, hasta, generado: hoy })
+      descargar(`informe-grupal-${lectura}-${hoy}.docx`, bytes, MIME_DOCX)
+    } catch (e) { setError(e.message) }
+  }
   const vista = () => { const w = window.open('', '_blank'); if (w) { w.document.write(html(lectura)); w.document.close() } else setError('El navegador bloqueó la vista previa') }
   const alternar = (id) => setSecs((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
 
@@ -84,11 +93,13 @@ export default function InformeGrupalView() {
           <label><input type="radio" name="lect" checked={lectura === 'staff'} onChange={() => setLectura('staff')} /> Cuerpo técnico</label>
           <label><input type="radio" name="lect" checked={lectura === 'jugadores'} onChange={() => setLectura('jugadores')} /> Jugadores</label>
         </div>
+        {lectura === 'jugadores' && <p className="hint" role="note">⚠ Esta lectura incluye tal cual tu diagnóstico, los retos, el mensaje final, la rúbrica (comportamiento observado y consecuencia) y las fortalezas, mejoras y oportunidades del DAFO. Revisa que estén redactados para que los lea el grupo.</p>}
         <div className="row" style={{ gap: 10, flexWrap: 'wrap', margin: '8px 0' }}>{SECCIONES.map((s) => <label key={s.id}><input type="checkbox" checked={secs.includes(s.id)} onChange={() => alternar(s.id)} /> {s.label}</label>)}</div>
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
           <button className="btn" onClick={vista}><Eye size={14} /> Vista previa</button>
           <button className="btn" onClick={imprimir}><Printer size={14} /> Imprimir / PDF</button>
           <button className="btn" onClick={() => descargar(`informe-grupal-${lectura}-${hoy}.html`, html(lectura), 'text/html')}><Download size={14} /> HTML</button>
+          <button className="btn" onClick={word}><Download size={14} /> Word</button>
           <button className="btn" onClick={() => descargar(`indicadores-${hoy}.csv`, `﻿${indicadoresCsv(I)}`, 'text/csv')}><Download size={14} /> CSV indicadores</button>
         </div>
         {error && <p className="hint" role="alert">⚠ {error}</p>}

@@ -1688,3 +1688,8 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
   body.imprimir-plan .pv-pagina:last-child { break-after: auto; page-break-after: auto; }
   body.imprimir-plan .pv-celda__marca { display: none; }
 }
+
+/* Informe grupal: fichas de plan en rejilla */
+.ig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; align-items: center; }
+.ig-grid > .hint, .ig-grid > button { grid-column: 1 / -1; justify-self: start; }
+.ig-grid input[type="text"], .ig-grid input[type="date"], .ig-grid select { width: 100%; }

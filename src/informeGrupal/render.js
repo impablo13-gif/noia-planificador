@@ -11,7 +11,7 @@ export const SECCIONES = [
   { id: 'fisico', label: 'Disponibilidad y entreno' }, { id: 'humano', label: 'Dimensión humana' },
   { id: 'dafo', label: 'DAFO colectivo' }, { id: 'plan', label: 'Plan de mejora' }, { id: 'conclusiones', label: 'Conclusiones' },
 ]
-const SOLO_STAFF = new Set(['lesionesNuevas', 'ausenciaLesion', 'rpeMedio', 'bienestarMedio'])
+export const SOLO_STAFF = new Set(['lesionesNuevas', 'ausenciaLesion', 'rpeMedio', 'bienestarMedio'])
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 const nl = (s) => esc(s).replace(/\n/g, '<br>')
@@ -75,7 +75,7 @@ export function renderInformeHtml({ org = {}, crest = '', indicadores: I, dimens
   // Rendimiento
   const niv = dimensiones.map((d) => `<tr><td>${esc(d.dimension)}</td><td><span class="niv n-${d.nivel.id}">${esc(d.nivel.label)}</span></td>${staff ? `<td class="mini">${d.criterios.map((k) => `${esc(k.label)}: ${k.valor ?? '—'} vs ${k.referencia ?? '—'}`).join('<br>')}</td>` : ''}</tr>`).join('')
   let rd = `<table><tr><th>Dimensión</th><th>Nivel</th>${staff ? '<th>Criterios</th>' : ''}</tr>${niv}</table><p class="nota">Cada dimensión se valora con su propia unidad frente a tu objetivo o a la 1ª mitad. Sin nota global.</p>`
-  rd += `<div class="kpis">${['tirosPartido', 'tirosPuertaPartido', 'pctPuerta', 'conversion', 'ocasionesFavor', 'ocasionesContra', 'paradasPartido', 'balanceRec'].map((k) => kpi(I[k])).join('')}</div>`
+  rd += `<h3>Juego (partidos con informe Quinteto)</h3><div class="kpis">${['tirosPartido', 'tirosPuertaPartido', 'pctPuerta', 'conversion', 'ocasionesFavor', 'ocasionesContra', 'paradasPartido', 'balanceRec'].map((k) => kpi(I[k])).join('')}</div>`
   if (I.fases.filas.length) rd += `<table><tr><th>Fase de juego</th><th>Goles a favor</th><th>Goles en contra</th></tr>${I.fases.filas.map((f) => `<tr><td>${esc(f.fase)}</td><td>${f.favor}</td><td>${f.contra}</td></tr>`).join('')}</table><p class="nota">Frecuencia, no eficacia: no hay registro de intentos por fase.</p>`
   sec('rendimiento', 'Rendimiento colectivo', rd)
 
@@ -113,10 +113,10 @@ export function renderInformeHtml({ org = {}, crest = '', indicadores: I, dimens
   sec('conclusiones', 'Conclusiones y segunda mitad de temporada', [txt('retos') ? `<h3>Retos y objetivos colectivos</h3><p>${nl(txt('retos'))}</p>` : '', txt('mensaje') ? `<blockquote>${nl(txt('mensaje'))}<br><span class="mini">— Cuerpo técnico</span></blockquote>` : ''].join('') || '<p class="vacio">Sin conclusiones escritas.</p>')
 
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(`Informe grupal · ${equipo}`)}</title><style>
-:root{--c:${col}}*{box-sizing:border-box}body{font-family:Inter,Arial,sans-serif;color:#1a1d24;margin:0;font-size:12px;line-height:1.45}
+:root{--c:${col}}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Inter,Arial,sans-serif;color:#1a1d24;margin:0;font-size:12px;line-height:1.45}
 @page{size:A4;margin:14mm}.portada{min-height:240mm;display:flex;flex-direction:column;justify-content:center;border-left:14px solid var(--c);padding-left:24px;page-break-after:always}
 .escudo{height:110px}h1{font-family:Oswald,Arial,sans-serif;font-size:44px;margin:4px 0;color:var(--c);text-transform:uppercase}.kicker{letter-spacing:.14em;text-transform:uppercase;color:#666}
-section{page-break-inside:avoid;margin:0 0 18px}h2{font-family:Oswald,Arial,sans-serif;font-size:20px;color:var(--c);border-bottom:2px solid var(--c);padding-bottom:3px;text-transform:uppercase}
+section{margin:0 0 18px}h2,h3,h4{break-after:avoid;page-break-after:avoid}li,tr,.princ,.kpi,blockquote,svg,.kpis+p{break-inside:avoid;page-break-inside:avoid}h2{font-family:Oswald,Arial,sans-serif;font-size:20px;color:var(--c);border-bottom:2px solid var(--c);padding-bottom:3px;text-transform:uppercase}
 h3{font-size:13px;margin:12px 0 4px}.kpis{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.kpi{border:1px solid #d5d8de;border-top:3px solid var(--c);padding:6px 10px;min-width:110px}.kpi b{display:block;font-size:20px}.kpi span{font-size:10px;color:#555}.kpi.flojo{opacity:.6}
 table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border-bottom:1px solid #d5d8de;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f2f3f6;font-size:11px}tr.mio td{background:color-mix(in srgb,var(--c) 14%,#fff);font-weight:700}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}.nota,.mini{color:#666;font-size:10.5px}.vacio{color:#888;font-style:italic}.sv{font-size:10px;color:#a06a00}
