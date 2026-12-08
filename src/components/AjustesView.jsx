@@ -107,6 +107,8 @@ function AparienciaYMenu() {
         <button type="button" className={ui.modoMenu === 'completo' ? 'is-active' : ''} onClick={() => set({ modoMenu: 'completo' })}>Completo</button>
       </div>
       <p className="section-hint" style={{ marginTop: 0 }}>Esencial muestra lo básico y lo que has abierto en el último mes; el resto queda en «Más». Nada se borra. Las favoritas (★) siempre se ven.</p>
+      <details className="menu-editor__details">
+      <summary style={{ cursor: 'pointer', fontWeight: 600, margin: '8px 0' }}>Personalizar el menú: ocultar, ordenar y favoritos</summary>
       <p className="section-hint">Oculta lo que no uses (no se borra nada y lo recuperas aquí), cambia el orden o marca favoritos para tenerlos arriba del todo.</p>
       <div className="menu-editor">
         {NAV_GROUPS.map((g) => (
@@ -128,6 +130,7 @@ function AparienciaYMenu() {
           </div>
         ))}
       </div>
+      </details>
       <p className="section-hint">Las pestañas de cada sección siguen accesibles desde la búsqueda (Ctrl K). {ALL_SECTIONS.length} pantallas en total.</p>
     </section>
   )
