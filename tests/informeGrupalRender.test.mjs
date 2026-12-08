@@ -65,3 +65,11 @@ test('word: se genera un .docx válido y la lectura de jugadores no filtra datos
   assert.doesNotMatch(j, /AMENAZA_SECRETA|NOTA_INTERNA_STAFF|RESP_STAFF|Lesiones registradas|RPE/)
   assert.match(j, /&lt;b&gt;fuerte|Equipo competitivo/)
 })
+
+test('canvas: una hoja con las 10 casillas y datos del staff', async () => {
+  const { renderCanvasHtml } = await import('../src/informeGrupal/canvas.js')
+  const h = renderCanvasHtml(base)
+  assert.equal((h.match(/class="caja /g) || []).length, 10)
+  assert.match(h, /Calendario apretado/); assert.match(h, /Mantener:/)
+  assert.doesNotMatch(h, /NOTA_INTERNA_STAFF/)
+})

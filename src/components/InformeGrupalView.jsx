@@ -10,6 +10,7 @@ import { leerClasificacion } from '../resultados.js'
 import { nombreNuestro } from '../marca.js'
 import { normalizar } from '../informeGrupal/manual.js'
 import { addSnapshot, removeSnapshot, entorno, evolucionPosicion, miFila } from '../informeGrupal/clasificacion.js'
+import { renderCanvasHtml } from '../informeGrupal/canvas.js'
 import { informeDocx } from '../informeGrupal/docx.js'
 import { MIME_DOCX } from '../docxWriter.js'
 import { renderInformeHtml, indicadoresCsv, SECCIONES } from '../informeGrupal/render.js'
@@ -77,6 +78,7 @@ export default function InformeGrupalView() {
       descargar(`informe-grupal-${lectura}-${hoy}.docx`, bytes, MIME_DOCX)
     } catch (e) { setError(e.message) }
   }
+  const canvas = () => { const w = window.open('', '_blank'); if (!w) { setError('El navegador bloqueó la ventana'); return } w.document.write(renderCanvasHtml({ org: inf.org, indicadores: I, dimensiones: inf.dimensiones, estado: est, desde, hasta })); w.document.close(); w.focus(); setTimeout(() => w.print(), 400) }
   const vista = () => { const w = window.open('', '_blank'); if (w) { w.document.write(html(lectura)); w.document.close() } else setError('El navegador bloqueó la vista previa') }
   const alternar = (id) => setSecs((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
 
@@ -100,6 +102,7 @@ export default function InformeGrupalView() {
           <button className="btn" onClick={imprimir}><Printer size={14} /> Imprimir / PDF</button>
           <button className="btn" onClick={() => descargar(`informe-grupal-${lectura}-${hoy}.html`, html(lectura), 'text/html')}><Download size={14} /> HTML</button>
           <button className="btn" onClick={word}><Download size={14} /> Word</button>
+          <button className="btn" onClick={canvas}><Printer size={14} /> Canvas A4 (1 hoja)</button>
           <button className="btn" onClick={() => descargar(`indicadores-${hoy}.csv`, `﻿${indicadoresCsv(I)}`, 'text/csv')}><Download size={14} /> CSV indicadores</button>
         </div>
         {error && <p className="hint" role="alert">⚠ {error}</p>}
