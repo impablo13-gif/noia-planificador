@@ -6,6 +6,7 @@ import { teamWellnessSnapshot, teamMetricTrend, teamBienestarDates, teamPainBrea
 import { formatDateShort, parseISODate } from '../dateUtils.js'
 import TrendChart from './TrendChart.jsx'
 import PageHeader from './PageHeader.jsx'
+import RpeNubeCard from './RpeNubeCard.jsx'
 import SessionRpePanel from './SessionRpePanel.jsx'
 import WellnessDayPanel from './WellnessDayPanel.jsx'
 import PlayerAvatar from './PlayerAvatar.jsx'
@@ -200,6 +201,7 @@ export default function BienestarView() {
     return (
       <div className="stack">
         <PageHeader icon={HeartPulse} title="Bienestar" hint="Wellness (pre-entreno) y RPE (post-entreno), mezclados y por separado." />
+        <RpeNubeCard />
         {equipos.length > 1 && (
           <div className="chip-group">
             {equipos.map((eq) => (
@@ -223,6 +225,7 @@ export default function BienestarView() {
   return (
     <div className="stack">
       <PageHeader icon={HeartPulse} title="Bienestar" hint="Wellness (pre-entreno) y RPE (post-entreno), mezclados y por separado." />
+        <RpeNubeCard />
 
       <div className="row spread" style={{ flexWrap: 'wrap', gap: 10 }}>
         <div className="chip-group">

@@ -30,6 +30,7 @@ import { copiaAutomaticaSiToca } from './backup.js'
 import BackupControls from './components/BackupControls.jsx'
 import EquipoSelector from './components/EquipoSelector.jsx'
 import { AccesoNube, ChipCuenta } from './components/CuentaNube.jsx'
+import { iniciarAutoSyncRpe } from './rpeNube.js'
 import { nubeDisponible, observarSesion, iniciarSincronizacion, alLlegarDatos } from './nube.js'
 import { seedIfNeeded } from './seedData.js'
 import { getOrganizacion, getPerfilActivo, setPerfilActivo, isSeeded, esSanitario, setPerspectiva, rolLabel } from './db.js'
@@ -156,6 +157,7 @@ export default function App() {
   // cambian en Ajustes y cuando el sistema cambia de claro a oscuro.
   // Copia diaria en carpeta, solo si el entrenador la activó (en segundo plano).
   useEffect(() => { copiaAutomaticaSiToca(); programarAvisosApp().catch(() => {}) }, [])
+  useEffect(() => { iniciarAutoSyncRpe() }, [])
   // Uso de cada pantalla (solo en este dispositivo) para el menú esencial.
   useEffect(() => { registrarUso(tab) }, [tab])
   // Tiempo en cada sección (solo en este dispositivo; para «Dónde se va tu tiempo»).
