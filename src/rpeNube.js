@@ -8,7 +8,7 @@
 // El token vive en su propia clave (no en `noia-plan:*`) para que no entre en
 // copias de seguridad ni en la sincronización de la nube.
 
-import { getPlayers, getBienestar, upsertBienestar, getBienestarAliases, setBienestarAlias } from './db.js'
+import { getPlayers, getBienestar, upsertBienestar, getBienestarAliases, setBienestarAlias, getAsistenciaForDate, setAsistenciaForDate } from './db.js'
 import { matchPlayer, foldName } from './bienestarSync.js'
 import { nearestSessionDate } from './bienestarStats.js'
 
@@ -96,7 +96,7 @@ export function sincronizarRpe({ completa = false } = {}) {
     const [jug, rpes, wells] = await Promise.all([
       get('players?select=id,full_name&limit=1000'),
       getAll(`v_load?select=player_id,player_name,starts_at,rpe,duration_min,mental_load,discomfort,observations&updated_at=gte.${desde}&order=updated_at`),
-      getAll(`wellness_responses?select=player_id,day,sleep_quality,energy,soreness,stress,mood,sleep_hours,mental_freshness,motivation,feeling_ill,observations,discomfort&updated_at=gte.${desde}&order=updated_at`),
+      getAll(`wellness_responses?select=player_id,day,sleep_quality,energy,soreness,stress,mood,general_condition,sleep_hours,mental_freshness,motivation,feeling_ill,observations,discomfort&updated_at=gte.${desde}&order=updated_at`),
     ])
     const nombre = new Map(jug.map((j) => [j.id, j.full_name]))
     const players = getPlayers()
@@ -107,29 +107,42 @@ export function sincronizarRpe({ completa = false } = {}) {
 
     const aplicar = (idRemoto, fecha, patch) => {
       const p = resolver(players, aliases, nombre.get(idRemoto) || '', sinEmparejar)
-      if (!p || !fecha) return
+      if (!p || !fecha) return null
       const id = `${p.id}__${fecha}`
       const m = { ...(cambios.get(id) || porId.get(id) || { id, playerId: p.id, fecha }), ...patch }
       m.observacion = unir(m.obsWellness, m.obsRpe)
       m.dolorZona = unir(m.zonasWellness, m.zonasRpe)
       cambios.set(id, m)
+      return { pid: p.id, fecha }
     }
+    const presentes = new Map()
 
     for (const r of rpes) {
       // La fecha de la sesión es exacta (no hay que adivinar como con Forms);
       // el calendario solo la reubica si ese día no tuviera nada.
       const f = madrid(r.starts_at)
-      aplicar(r.player_id, nearestSessionDate(f) || f, {
+      const a = aplicar(r.player_id, nearestSessionDate(f) || f, {
         rpe: r.rpe, minutos: r.duration_min, cargaUA: r.rpe * r.duration_min, cargaMental: r.mental_load,
         obsRpe: r.observations || '', zonasRpe: zonas(r.discomfort), molestiasRpe: r.discomfort, origen: 'rpe-nube',
       })
+      if (a) presentes.set(a.fecha, (presentes.get(a.fecha) || new Set()).add(a.pid))
     }
     for (const w of wells) {
       aplicar(w.player_id, w.day, {
-        sueno: w.sleep_quality, energia: w.energy, dolorMuscular: w.soreness, estres: w.stress, condicionGeneral: w.mood,
+        sueno: w.sleep_quality, energia: w.energy, dolorMuscular: w.soreness, estres: w.stress, animo: w.mood,
+        ...(w.general_condition != null && { condicionGeneral: w.general_condition }),
         horasSueno: w.sleep_hours, frescuraMental: w.mental_freshness, motivacion: w.motivation, enfermo: w.feeling_ill,
         obsWellness: w.observations || '', zonasWellness: zonas(w.discomfort), molestiasWellness: w.discomfort, origen: 'rpe-nube',
       })
+    }
+
+    // Asistencia: quien responde el RPE de una sesión estuvo en ella. Solo se
+    // añade a quien no tiene ya estado ese día (lo marcado a mano manda).
+    for (const [fecha, ids] of presentes) {
+      const estados = { ...(getAsistenciaForDate(fecha)?.estados || {}) }
+      let nuevo = false
+      for (const id of ids) if (!estados[id]) { estados[id] = 'presente'; nuevo = true }
+      if (nuevo) setAsistenciaForDate(fecha, estados)
     }
 
     const { added, updated } = upsertBienestar([...cambios.values()])
