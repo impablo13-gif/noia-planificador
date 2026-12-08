@@ -1,10 +1,16 @@
-import { useMemo, useState } from 'react'
-import { UsersRound, Printer } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { UsersRound, Printer, Download, Eye } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
+import InformeGrupalManual from './InformeGrupalManual.jsx'
 import { generarInformeGrupal } from '../informeGrupal/datos.js'
 import { rangoPeriodo } from '../informe.js'
 import { toISODate } from '../dateUtils.js'
-import InformeGrupalManual from './InformeGrupalManual.jsx'
+import { getInformeGrupal, saveInformeGrupal, getFile, getClubCrestFileId } from '../db.js'
+import { leerClasificacion } from '../resultados.js'
+import { nombreNuestro } from '../marca.js'
+import { normalizar } from '../informeGrupal/manual.js'
+import { addSnapshot, removeSnapshot, entorno, evolucionPosicion, miFila } from '../informeGrupal/clasificacion.js'
+import { renderInformeHtml, indicadoresCsv, SECCIONES } from '../informeGrupal/render.js'
 
 const fmt = (i) => (i?.valor == null ? '—' : i.valor)
 
@@ -18,11 +24,18 @@ function Kpi({ i, suf = '' }) {
   )
 }
 
-function Linea({ puntos }) {
-  if (puntos.length < 2) return <p className="hint">Hacen falta al menos 2 partidos con resultado.</p>
-  const W = 480; const H = 120; const max = puntos.at(-1).pts || 1
-  const xy = puntos.map((p, k) => `${(k / (puntos.length - 1)) * (W - 20) + 10},${H - 10 - (p.pts / max) * (H - 20)}`).join(' ')
-  return <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Puntos acumulados por partido" style={{ width: '100%', maxWidth: 480 }}><polyline points={xy} fill="none" stroke="var(--accent-600, currentColor)" strokeWidth="2" /></svg>
+function Linea({ puntos, etiqueta }) {
+  if (puntos.length < 2) return <p className="hint">Hacen falta al menos 2 puntos.</p>
+  const W = 480; const H = 120; const max = Math.max(...puntos) || 1
+  const xy = puntos.map((p, k) => `${(k / (puntos.length - 1)) * (W - 20) + 10},${H - 10 - (p / max) * (H - 20)}`).join(' ')
+  return <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={etiqueta} style={{ width: '100%', maxWidth: 480 }}><polyline points={xy} fill="none" stroke="var(--accent-600, currentColor)" strokeWidth="2" /></svg>
+}
+
+const blobADataUrl = (blob) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ok(''); r.readAsDataURL(blob) })
+function descargar(nombre, contenido, tipo) {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([contenido], { type: tipo }))
+  a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000)
 }
 
 export default function InformeGrupalView() {
@@ -30,16 +43,56 @@ export default function InformeGrupalView() {
   const temp = rangoPeriodo('temporada', hoy)
   const [desde, setDesde] = useState(temp.desde)
   const [hasta, setHasta] = useState(hoy)
+  const [est, setEst] = useState(() => normalizar(getInformeGrupal()))
+  const cambiar = (fn) => setEst((e) => { const n = fn(e); saveInformeGrupal(n); return n })
+  const [secs, setSecs] = useState(SECCIONES.map((s) => s.id))
+  const [lectura, setLectura] = useState('staff')
+  const [crest, setCrest] = useState('')
+  const [error, setError] = useState('')
   const inf = useMemo(() => generarInformeGrupal({ desde, hasta }), [desde, hasta])
   const I = inf.indicadores
   const m = I.mitades
+  const catalogo = Object.values(I).filter((x) => x && x.id && x.label).map((x) => ({ id: x.id, label: x.label }))
+
+  useEffect(() => { const id = getClubCrestFileId(); if (id) getFile(id).then((rec) => rec && blobADataUrl(rec.blob)).then((u) => u && setCrest(u)) }, [])
+
+  const nombre = nombreNuestro()
+  const filas = leerClasificacion(inf.org.clasificacionTexto || '')
+  const ent = entorno(filas, nombre)
+  const clasif = { entorno: ent, fechaTabla: inf.org.clasificacionFecha || '', evolucion: evolucionPosicion(est.clasif) }
+  const html = (nivel) => renderInformeHtml({ org: inf.org, crest, indicadores: I, dimensiones: inf.dimensiones, estado: est, clasif, nivelLectura: nivel, secciones: secs, desde, hasta, generado: hoy })
+  const guardarFoto = () => {
+    try { setError(''); cambiar((e) => addSnapshot(e, { fecha: inf.org.clasificacionFecha || hoy, jornada: I.pj.valor, filas, nombre })) } catch (e) { setError(e.message) }
+  }
+  const imprimir = () => {
+    const w = window.open('', '_blank'); if (!w) { setError('El navegador bloqueó la ventana de impresión'); return }
+    w.document.write(html(lectura)); w.document.close(); w.focus(); setTimeout(() => w.print(), 400)
+  }
+  const vista = () => { const w = window.open('', '_blank'); if (w) { w.document.write(html(lectura)); w.document.close() } else setError('El navegador bloqueó la vista previa') }
+  const alternar = (id) => setSecs((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
+
   return (
     <div className="stack">
       <PageHeader icon={UsersRound} title="Informe grupal" hint="Balance colectivo del periodo. Solo datos de Nexo; lo que no hay, se dice.">
         <label className="range-label">Desde <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} /></label>
         <label className="range-label">Hasta <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} /></label>
-        <button className="btn" onClick={() => window.print()}><Printer size={14} /> Imprimir</button>
       </PageHeader>
+
+      <section className="card"><h3>Generar el informe</h3>
+        <p className="hint">El mismo informe en dos lecturas. La de jugadores no incluye lesiones, RPE, bienestar, notas internas ni amenazas.</p>
+        <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
+          <label><input type="radio" name="lect" checked={lectura === 'staff'} onChange={() => setLectura('staff')} /> Cuerpo técnico</label>
+          <label><input type="radio" name="lect" checked={lectura === 'jugadores'} onChange={() => setLectura('jugadores')} /> Jugadores</label>
+        </div>
+        <div className="row" style={{ gap: 10, flexWrap: 'wrap', margin: '8px 0' }}>{SECCIONES.map((s) => <label key={s.id}><input type="checkbox" checked={secs.includes(s.id)} onChange={() => alternar(s.id)} /> {s.label}</label>)}</div>
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+          <button className="btn" onClick={vista}><Eye size={14} /> Vista previa</button>
+          <button className="btn" onClick={imprimir}><Printer size={14} /> Imprimir / PDF</button>
+          <button className="btn" onClick={() => descargar(`informe-grupal-${lectura}-${hoy}.html`, html(lectura), 'text/html')}><Download size={14} /> HTML</button>
+          <button className="btn" onClick={() => descargar(`indicadores-${hoy}.csv`, `﻿${indicadoresCsv(I)}`, 'text/csv')}><Download size={14} /> CSV indicadores</button>
+        </div>
+        {error && <p className="hint" role="alert">⚠ {error}</p>}
+      </section>
 
       <section className="card"><h3>Competición</h3>
         <p className="hint">Sale de tus resultados anotados (liga, sin amistosos). No es la clasificación oficial.</p>
@@ -47,8 +100,19 @@ export default function InformeGrupalView() {
           <Kpi i={I.pj} /><Kpi i={I.pts} /><Kpi i={I.ptsPartido} /><Kpi i={I.gf} /><Kpi i={I.gc} /><Kpi i={I.dg} />
           <Kpi i={I.ptsPartido_casa} /><Kpi i={I.ptsPartido_fuera} />{I.ritmoObjetivo && <Kpi i={I.ritmoObjetivo} />}
         </div>
-        <Linea puntos={I.puntosAcum} />
+        <Linea puntos={I.puntosAcum.map((p) => p.pts)} etiqueta="Puntos acumulados por partido" />
         <p className="hint">1ª mitad ({m.primera.pj} partidos): {m.primera.ptsPartido ?? '—'} pts/partido, {m.primera.gfPartido ?? '—'} GF, {m.primera.gcPartido ?? '—'} GC · 2ª mitad ({m.segunda.pj}): {m.segunda.ptsPartido ?? '—'} pts/partido, {m.segunda.gfPartido ?? '—'} GF, {m.segunda.gcPartido ?? '—'} GC{m.suficiente ? '' : ' · muestra pequeña, no concluyente'}</p>
+      </section>
+
+      <section className="card"><h3>Clasificación oficial</h3>
+        {ent.length ? (<>
+          <p className="hint">Tabla copiada el {clasif.fechaTabla || 'fecha desconocida'} (Clasificación y jornada). No se actualiza sola.</p>
+          <table className="table"><thead><tr><th>Pos</th><th>Equipo</th><th>Pts</th><th>Distancia</th></tr></thead>
+            <tbody>{ent.map((f) => <tr key={f.pos} style={f.esMio ? { fontWeight: 700 } : undefined}><td>{f.pos}</td><td>{f.equipo}</td><td>{f.puntos}</td><td>{f.esMio ? '—' : `${f.distancia > 0 ? '+' : ''}${f.distancia}`}</td></tr>)}</tbody></table>
+          <button className="btn" onClick={guardarFoto} disabled={!miFila(filas, nombre)}>Guardar foto de la tabla ({clasif.fechaTabla || hoy})</button>
+        </>) : <p className="hint">No hay tabla pegada (o tu equipo no sale en ella). Pégala en Análisis → Clasificación y jornada.</p>}
+        {est.clasif.length > 0 && <p className="hint">Fotos guardadas: {est.clasif.map((s) => <span key={s.fecha}>{s.fecha}: {s.pos}º ({s.puntos} pts) <button className="btn btn--sm" onClick={() => window.confirm(`Eliminar la foto del ${s.fecha}`) && cambiar((e) => removeSnapshot(e, s.fecha))}>×</button> </span>)}</p>}
+        {clasif.evolucion.suficiente ? <Linea puntos={est.clasif.map((s) => -s.pos)} etiqueta="Evolución de la posición" /> : <p className="hint">La evolución de posición necesita al menos 2 fotos de la tabla en fechas distintas.</p>}
       </section>
 
       <section className="card"><h3>Evaluación por dimensión</h3>
@@ -74,7 +138,7 @@ export default function InformeGrupalView() {
         <p className="hint">RPE y bienestar son percepción de los jugadores. Lesiones: solo recuento colectivo. Cantidad de entreno no mide calidad de aprendizaje.</p>
       </section>
 
-      <InformeGrupalManual dimensiones={inf.dimensiones} idsIndicadores={Object.values(I).filter((x) => x && x.id && x.label).map((x) => ({ id: x.id, label: x.label }))} />
+      <InformeGrupalManual est={est} cambiar={cambiar} dimensiones={inf.dimensiones} idsIndicadores={catalogo} />
     </div>
   )
 }

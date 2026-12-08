@@ -47,7 +47,7 @@ const hoyISO = () => new Date().toISOString().slice(0, 10)
 export const nuevoId = () => `ig${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
 export function estadoVacio() {
-  return { version: 1, textos: {}, rubrica: {}, dafo: [], matriz: { FO: [], DO: [], FA: [], DA: [] }, plan: [], humano: { staff: {}, cuestionario: [] }, descartadas: [] }
+  return { version: 1, textos: {}, rubrica: {}, dafo: [], matriz: { FO: [], DO: [], FA: [], DA: [] }, plan: [], humano: { staff: {}, cuestionario: [] }, descartadas: [], clasif: [] }
 }
 
 // Completa un estado antiguo/parcial sin pisar lo existente.

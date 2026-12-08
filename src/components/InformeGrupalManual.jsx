@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { getInformeGrupal, saveInformeGrupal } from '../db.js'
 import { descartar, filtrarDescartadas } from '../sugerencias.js'
 import * as M from '../informeGrupal/manual.js'
 import { NIVELES } from '../informeGrupal/evaluacion.js'
@@ -24,10 +23,8 @@ function Avisos({ lista }) {
   return <ul className="hint" style={{ margin: '6px 0' }}>{lista.map((a, k) => <li key={k}>⚠ {a.aviso}</li>)}</ul>
 }
 
-export default function InformeGrupalManual({ dimensiones, idsIndicadores }) {
-  const [est, setEst] = useState(() => M.normalizar(getInformeGrupal()))
+export default function InformeGrupalManual({ est, cambiar, dimensiones, idsIndicadores }) {
   const [, refrescar] = useState(0)
-  const cambiar = (fn) => setEst((e) => { const n = fn(e); saveInformeGrupal(n); return n })
   const sug = filtrarDescartadas(M.sugerencias(dimensiones))
   const quitarSug = (clave) => { descartar(clave); refrescar((x) => x + 1) }
 
