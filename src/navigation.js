@@ -97,6 +97,7 @@ export const SUBSECCIONES = {
   informes: [
     { id: 'informes', label: 'Constructor', icon: FileBarChart },
     { id: 'informes-periodo', label: 'Resumen de periodo', icon: CalendarDays },
+    { id: 'informe-grupal', label: 'Informe grupal', icon: Users },
     { id: 'relaciones', label: 'Trabajo y resultados', icon: Network },
     { id: 'memoria', label: 'Memoria de temporada', icon: BookOpenCheck },
   ],

@@ -10,7 +10,7 @@ export const GRUPOS = {
     'plantilla', 'plantilla-gestion', 'movimientos', 'porteros', 'asistencia', 'mercado', 'bienestar', 'evaluaciones', 'lesiones', 'rivales',
     'clasificacion', 'modelo', 'playbook', 'tareas', 'banco', 'plan-visual', 'sesiones', 'contenidos', 'mesociclos', 'informes-periodo', 'ajustes'],
   // Análisis propio (sin depender de otras apps)
-  analisis: ['actas', 'problema', 'informes', 'memoria', 'comparar', 'rival-ficha', 'tendencias', 'plan-real', 'competencias', 'analisis'],
+  analisis: ['actas', 'problema', 'informes', 'informe-grupal', 'memoria', 'comparar', 'rival-ficha', 'tendencias', 'plan-real', 'competencias', 'analisis'],
   // Lo que necesita partidos de Quinteto
   quinteto: ['estadisticas', 'juego', 'video-partido', 'reparto', 'relaciones', 'liga'],
   // Lo que necesita vídeo de Atalaya

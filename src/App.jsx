@@ -76,6 +76,7 @@ import TendenciasView from './components/TendenciasView.jsx'
 import VideoPartidoView from './components/VideoPartidoView.jsx'
 import { programarAvisosApp } from './components/AppDispositivos.jsx'
 import InformesConstructorView from './components/InformesConstructorView.jsx'
+import InformeGrupalView from './components/InformeGrupalView.jsx'
 import DocumentosView from './components/DocumentosView.jsx'
 import ImportarDocumentacionView from './components/ImportarDocumentacionView.jsx'
 import PorterosView from './components/PorterosView.jsx'
@@ -421,6 +422,7 @@ export default function App() {
           {tab === 'hoy' && <OperacionesView perfil={perfil} org={org} onNavigate={setTab} onGoToRival={goToOpponent} />}
           {tab === 'asistentes' && <AsistentesView org={org} onNavigate={setTab} onOrgChange={setOrg} />}
           {tab === 'informes' && <InformesConstructorView />}
+          {tab === 'informe-grupal' && <InformeGrupalView />}
           {tab === 'informes-periodo' && <InformeView org={org} />}
           {tab === 'relaciones' && <RelacionesView />}
           {tab === 'memoria' && <MemoriaView />}
