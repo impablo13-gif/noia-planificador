@@ -1,4 +1,4 @@
-import { equipoPorDefecto } from '../marca.js'
+import { equipoPorDefecto, jugadoresNuestros } from '../marca.js'
 import { useState } from 'react'
 import { UserPlus, Users, FileJson, Bandage, ClipboardPaste } from 'lucide-react'
 import { getPlayers, savePlayers, uid, PUESTOS, getInjuries, getPartidosNpa, getOrganizacion } from '../db.js'
@@ -50,7 +50,7 @@ export default function RosterView() {
   const [importMsg, setImportMsg] = useState('')
   const [pastingBienestar, setPastingBienestar] = useState(false)
   const [equipoFilter, setEquipoFilter] = useState(null)
-  const players = getPlayers()
+  const players = jugadoresNuestros(getPlayers())
   const equipos = [...new Set(players.map((p) => p.equipo).filter(Boolean))]
   const defaultEquipo = equipoPorDefecto(equipos)
   const activeEquipo = equipoFilter && equipos.includes(equipoFilter) ? equipoFilter : defaultEquipo

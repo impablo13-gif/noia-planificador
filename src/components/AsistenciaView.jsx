@@ -1,4 +1,4 @@
-import { equipoPorDefecto } from '../marca.js'
+import { equipoPorDefecto, jugadoresNuestros } from '../marca.js'
 import { useState, useMemo } from 'react'
 import { ChevronLeft, ChevronRight, ClipboardCheck, Users, Dumbbell, Trophy } from 'lucide-react'
 import { getMonthMatrix, dowLabels, monthLabel, toISODate } from '../dateUtils.js'
@@ -16,7 +16,7 @@ export default function AsistenciaView() {
   const [opening, setOpening] = useState(null)
   const [equipoFilter, setEquipoFilter] = useState(null)
 
-  const players = getPlayers()
+  const players = jugadoresNuestros(getPlayers())
   const equipos = [...new Set(players.map((p) => p.equipo).filter(Boolean))]
   const defaultEquipo = equipoPorDefecto(equipos)
   const activeEquipo = equipoFilter && equipos.includes(equipoFilter) ? equipoFilter : defaultEquipo

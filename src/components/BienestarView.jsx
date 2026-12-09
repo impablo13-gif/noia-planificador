@@ -1,4 +1,4 @@
-import { equipoPorDefecto } from '../marca.js'
+import { equipoPorDefecto, jugadoresNuestros } from '../marca.js'
 import { useState } from 'react'
 import { Flame, HeartPulse, Moon, Zap, Bone, BatteryMedium, Gauge, MapPin, TrendingUp, ChevronLeft, ChevronRight, Filter, X, ShieldAlert } from 'lucide-react'
 import { getPlayers } from '../db.js'
@@ -165,7 +165,7 @@ export default function BienestarView() {
   const [, setRefreshKey] = useState(0)
   const bump = () => setRefreshKey((k) => k + 1)
 
-  const players = getPlayers()
+  const players = jugadoresNuestros(getPlayers())
   const equipos = [...new Set(players.map((p) => p.equipo).filter(Boolean))]
   const defaultEquipo = equipoPorDefecto(equipos)
   const activeEquipo = equipoFilter && equipos.includes(equipoFilter) ? equipoFilter : defaultEquipo

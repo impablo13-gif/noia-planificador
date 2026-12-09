@@ -23,3 +23,6 @@ export function equipoPorDefecto(equipos = []) {
   const org = getOrganizacion()
   return equipos.find((eq) => eq === org.equipo) || (!import.meta.env.NEXO_PUBLICO && espacioActivo() === PRINCIPAL && equipos.find((eq) => /juvenil/i.test(eq))) || equipos[0] || null
 }
+
+// Jugadores de nuestro equipo: oculta (sin borrar) los de otros equipos importados, p. ej. «1º Equipo».
+export const jugadoresNuestros = (players) => players.filter((p) => !p.equipo || esNuestroEquipo(p.equipo))
