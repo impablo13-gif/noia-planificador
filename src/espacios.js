@@ -32,11 +32,16 @@ function guardarLista(l) {
   try { localStorage.setItem(CLAVE_LISTA, JSON.stringify(l)) } catch { /* nada */ }
 }
 
-export function crearEspacio(nombre) {
+export function crearEspacio(nombre, tipo = 'club') {
   const l = listaEspacios()
   const id = `e${Date.now().toString(36)}`
-  guardarLista([...l, { id, nombre: (nombre || 'Nuevo equipo').trim(), creado: new Date().toISOString() }])
+  guardarLista([...l, { id, nombre: (nombre || 'Nuevo equipo').trim(), tipo, creado: new Date().toISOString() }])
   return id
+}
+
+// ¿El equipo activo es una selección? Activa el modo Selección.
+export function espacioEsSeleccion(id = espacioActivo()) {
+  return listaEspacios().find((e) => e.id === id)?.tipo === 'seleccion'
 }
 
 export function renombrarEspacio(id, nombre) {
@@ -45,7 +50,7 @@ export function renombrarEspacio(id, nombre) {
 
 export function cambiarEspacio(id) {
   try { localStorage.setItem(CLAVE_ACTIVO, id) } catch { /* nada */ }
-  window.location.hash = '/minexo'
+  window.location.hash = espacioEsSeleccion(id) ? '/seleccion' : '/minexo'
   window.location.reload()
 }
 

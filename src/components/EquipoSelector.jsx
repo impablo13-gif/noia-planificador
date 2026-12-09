@@ -28,6 +28,7 @@ export default function EquipoSelector({ nombreActual }) {
             </div>
           ))}
           <button type="button" className="equipo-sel__nuevo" onClick={() => { const n = window.prompt('Nombre del nuevo equipo (p. ej. Primer equipo, Juvenil B)'); if (n) cambiarEspacio(crearEspacio(n)) }}><Plus size={13} /> Nuevo equipo</button>
+          <button type="button" className="equipo-sel__nuevo" onClick={() => { const n = window.prompt('Nombre de la selección (p. ej. Selección gallega sub-16)'); if (n) cambiarEspacio(crearEspacio(n, 'seleccion')) }}><Plus size={13} /> Nueva selección</button>
           <p className="equipo-sel__nota">Cada equipo con sus datos. Preferencias, IA y archivos se comparten.</p>
         </div>
       )}

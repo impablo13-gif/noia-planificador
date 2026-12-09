@@ -1,3 +1,4 @@
+import { espacioEsSeleccion } from './espacios.js'
 // Ediciones comerciales de Nexo. Cada pantalla pertenece a un grupo de
 // funciones y cada edición activa unos grupos. Pensado para cuando se
 // comercialice: de momento se elige en Ajustes (vista previa) y se guarda en
@@ -16,7 +17,7 @@ export const GRUPOS = {
   // Lo que necesita vídeo de Atalaya
   atalaya: ['clips'],
   // Cuerpo técnico virtual y utilidades extra
-  utilidades: ['segundo', 'pf', 'lunes', 'solo-hoy', 'tiempo', 'portal', 'textos', 'asistentes', 'automatizaciones', 'proyectos', 'diario', 'revision', 'mensajes', 'material', 'cesiones', 'carga', 'prevencion', 'microciclo'],
+  utilidades: ['segundo', 'pf', 'lunes', 'solo-hoy', 'tiempo', 'portal', 'textos', 'asistentes', 'automatizaciones', 'proyectos', 'seleccion', 'diario', 'revision', 'mensajes', 'material', 'cesiones', 'carga', 'prevencion', 'microciclo'],
 }
 
 export const EDICIONES = [
@@ -44,6 +45,7 @@ export function grupoDe(seccion) {
 
 // ¿Está disponible esta pantalla (o este grupo de funciones) en la edición?
 export function disponible(seccion, edicion = edicionActual()) {
+  if (seccion === 'seleccion') return espacioEsSeleccion() // solo en equipos de tipo selección, sea cual sea la edición
   return edicion.grupos.includes(grupoDe(seccion))
 }
 export function tieneFuncion(grupo, edicion = edicionActual()) {

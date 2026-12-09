@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { FolderOpen, Upload, Link2, Trash2, Search, FileText, ExternalLink, Download, AlertTriangle, Paperclip } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
 import IndiceCarpetas from './IndiceCarpetas.jsx'
+import DashboardDocumentos from './DashboardDocumentos.jsx'
 import { getDocumentos, saveDocumento, removeDocumento, saveFile, getFile, deleteFile, getOpponents, getMatches, getPlayers, getTrainingOverrides, getTareas } from '../db.js'
 import { CARPETAS_POR_DEFECTO, adjuntosDeLaApp, filtrarDocumentos, documentosPorCaducar } from '../documentos.js'
 import { toISODate } from '../dateUtils.js'
@@ -79,6 +80,8 @@ export default function DocumentosView({ onNavigate }) {
         <button type="button" className="btn btn-primary btn-sm" onClick={() => fileRef.current?.click()}><Upload size={14} /> Subir archivo</button>
         <input ref={fileRef} type="file" onChange={elegirArchivo} style={{ display: 'none' }} />
       </PageHeader>
+
+      <DashboardDocumentos docs={docs} adjuntos={adjuntos} hoy={hoy} />
 
       {caducan.length > 0 && (
         <div className="aviso aviso--media" style={{ marginBottom: 14 }}>

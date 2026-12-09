@@ -33,7 +33,8 @@ import { AccesoNube, ChipCuenta } from './components/CuentaNube.jsx'
 import { iniciarAutoSyncRpe } from './rpeNube.js'
 import { nubeDisponible, observarSesion, iniciarSincronizacion, alLlegarDatos } from './nube.js'
 import { seedIfNeeded } from './seedData.js'
-import { getOrganizacion, getPerfilActivo, setPerfilActivo, isSeeded, esSanitario, setPerspectiva, rolLabel } from './db.js'
+import { getOrganizacion, getPerfilActivo, setPerfilActivo, isSeeded, markSeeded, esSanitario, setPerspectiva, rolLabel } from './db.js'
+import { espacioEsSeleccion } from './espacios.js'
 import BienvenidaView from './components/BienvenidaView.jsx'
 import { BRAND } from './brand.js'
 import { NAV_GROUPS, ALL_SECTIONS, SUBSECCIONES, PADRE } from './navigation.js'
@@ -85,6 +86,7 @@ import MiNexoView from './components/MiNexoView.jsx'
 import AsistenteCentral from './components/AsistenteCentral.jsx'
 import AutomatizacionesView from './components/AutomatizacionesView.jsx'
 import ProyectosView from './components/ProyectosView.jsx'
+import SeleccionView from './components/SeleccionView.jsx'
 import { ejecutarAutomatizaciones } from './automatizacionesRunner.js'
 import { CampanaNotificaciones, avisarNavegador } from './components/Notificaciones.jsx'
 
@@ -110,6 +112,7 @@ export default function App() {
   // restaurar copia o cargar el calendario incluido); con datos solo se
   // aplican las migraciones pendientes.
   const [listo, setListo] = useState(() => {
+    if (!isSeeded() && espacioEsSeleccion()) markSeeded() // una selección empieza vacía: sin bienvenida de club
     if (!isSeeded()) return false
     seedIfNeeded()
     // Antes del primer render, para que Mi Nexo ya muestre lo que hayan creado.
@@ -447,6 +450,7 @@ export default function App() {
           {tab === 'plan-real' && <PlanRealView onNavigate={setTab} />}
           {tab === 'automatizaciones' && <AutomatizacionesView />}
           {tab === 'proyectos' && <ProyectosView />}
+          {tab === 'seleccion' && <SeleccionView />}
           {tab === 'jornada' && <JornadaView org={org} onOrgChange={setOrg} />}
           {tab === 'calendario' && <CalendarView onGoToRival={goToOpponent} />}
           {tab === 'plantilla' && <PlantillaCentroView />}

@@ -1,7 +1,7 @@
 import {
   CalendarDays, Settings2, UploadCloud, MonitorPlay, Activity, CalendarCog, Medal, ShieldPlus, TrendingUp, CalendarSync, Package, BookHeart, Clapperboard, MessagesSquare, ArrowUpRight, ScanSearch, GitCompareArrows, Network, BookOpenCheck, Scale, Users, ShieldHalf, Sparkles, LayoutGrid, Bandage, BarChart3, ClipboardCheck, HeartPulse, Video, Compass,
   FolderKanban, Dumbbell, UserSearch, Gauge, Wrench, Settings, Wand2, Presentation, Timer, Bot, Trophy, NotebookPen, PieChart, ArrowLeftRight, FileBarChart, FolderOpen, Hand, Tablet, Inbox, Zap,
-  CalendarRange, Library, Lightbulb, ClipboardList, Share2, MessageCircle, CalendarCheck2, Sun, Clock,
+  CalendarRange, Library, Lightbulb, ClipboardList, Share2, MessageCircle, CalendarCheck2, Sun, Clock, Flag,
 } from 'lucide-react'
 
 // Menú lateral corto, agrupado por áreas. Las funciones de apoyo no ocupan
@@ -59,6 +59,7 @@ export const SUBSECCIONES = {
     { id: 'lunes', label: 'Rutina del lunes', icon: CalendarCheck2 },
     { id: 'solo-hoy', label: 'Solo lo de hoy', icon: Sun },
     { id: 'proyectos', label: 'Proyectos', icon: FolderKanban },
+    { id: 'seleccion', label: 'Selección', icon: Flag },
     { id: 'hoy', label: 'Estado del equipo', icon: Gauge },
     { id: 'jornada', label: 'Jornada de partido', icon: Trophy },
     { id: 'segundo', label: 'Segundo entrenador', icon: ClipboardCheck },

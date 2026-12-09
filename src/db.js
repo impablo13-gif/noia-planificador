@@ -51,6 +51,7 @@ const KEYS = {
   automatizaciones: 'noia-plan:automatizaciones',
   analisisAtalaya: 'noia-plan:analisisAtalaya',
   proyectos: 'noia-plan:proyectos',
+  seleccion: 'noia-plan:seleccion',
   informesGuardados: 'noia-plan:informesGuardados',
   informeGrupal: 'noia-plan:informeGrupal',
   diario: 'noia-plan:diario',
@@ -1271,7 +1272,7 @@ const AREA_POR_CLAVE = {
   organizacion: 'Organización', disponibilidad: 'Disponibilidad', pizarraAcciones: 'Pizarra táctica',
   trainingOverrides: 'Entrenamientos', preseasonTrainings: 'Entrenamientos', trainingRule: 'Entrenamientos',
   agendaClub: 'Agenda del club', agendaPersonal: 'Recordatorios', generadorFavoritos: 'Generador de tareas',
-  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente', automatizaciones: 'Automatizaciones', analisisAtalaya: 'Análisis de Atalaya', proyectos: 'Proyectos', informesGuardados: 'Informes', informeGrupal: 'Informes', diario: 'Diario del entrenador', material: 'Material', gastos: 'Gastos', videoInicios: 'Vídeo de partidos',
+  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente', automatizaciones: 'Automatizaciones', analisisAtalaya: 'Análisis de Atalaya', proyectos: 'Proyectos', seleccion: 'Selección', informesGuardados: 'Informes', informeGrupal: 'Informes', diario: 'Diario del entrenador', material: 'Material', gastos: 'Gastos', videoInicios: 'Vídeo de partidos',
 }
 
 function registrarActividad(storageKey) {
@@ -1651,6 +1652,17 @@ export function removeProyecto(id) {
   const next = getProyectos().filter((x) => x.id !== id)
   writeJSON(KEYS.proyectos, next)
   return next
+}
+
+// ---------- Selección (ventanas, pool, convocatorias) ----------
+
+export function getSeleccion() {
+  return { config: { modo: 'nacional', categoria: 'Absoluta', maxConvocados: 14, limiteAmarillas: 3, sesiones: 8 }, pool: [], ventanas: [], ...readJSON(KEYS.seleccion, {}) }
+}
+
+export function saveSeleccion(s) {
+  writeJSON(KEYS.seleccion, s)
+  return s
 }
 
 // ---------- Informes guardados (constructor) ----------
