@@ -106,3 +106,9 @@ suite de tests (`npm test`) no ejecutada en esta auditoría.
 
 - `components/DashboardConvocatorias.jsx` en `JornadaView` (no se imprime): por jugador, veces convocado y veces de inicio, sobre partidos ya jugados con convocatoria guardada (`convocatoriasPorJugador` en `graficos.js`, con test). Sin convocatorias guardadas no se dibuja.
 - Validado con 3 jugadores y 2 convocatorias de prueba. Solo cubre las convocatorias del club; las de Selección (`seleccion.js`) no tienen panel. Sin filtro por competición ni comparación con minutos reales.
+
+## Revisión de navegación
+
+- Comprobado por script y ahora por test (`tests/navegacion.test.mjs`): 70 ids, sin duplicados, ninguna ruta huérfana en `App.jsx` y ninguna entrada de menú sin pantalla; cada pestaña pertenece a una sola sección. Menú lateral: 16 entradas en 5 grupos.
+- Hallazgo pendiente de decisión: la sección «Mi Nexo» agrupa 15 pestañas de naturaleza distinta (rutina diaria, organización, reflexión) y Herramientas 10. La interfaz ya las recoge en «Más (n)», así que no se rompe nada, pero es la zona más cargada. No se ha movido ninguna ruta.
+- No revisado: teclado y móvil, ni el orden real de uso (no hay métricas de uso).
