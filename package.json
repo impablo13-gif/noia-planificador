@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fontsource/inter": "^5.1.0",
+    "@fontsource/montserrat": "^5.3.1",
     "@fontsource/oswald": "^5.1.0",
     "firebase": "^12.19.0",
     "lucide-react": "^0.462.0",

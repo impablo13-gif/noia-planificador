@@ -88,7 +88,7 @@ export function dibujarCartel(canvas, datos, { fondo, escudo, plantilla } = {}) 
   ctx.shadowColor = 'rgba(0,0,0,.35)'
   ctx.shadowBlur = 10
   ctx.shadowOffsetY = 3
-  const letra = (px) => { ctx.font = `italic 800 ${px}px Montserrat, "Segoe UI", sans-serif` }
+  const letra = (px) => { ctx.font = `italic 700 ${px}px Montserrat, "Segoe UI", sans-serif` }
 
   ctx.textAlign = 'center'
   if (!(plantilla && fondo)) {

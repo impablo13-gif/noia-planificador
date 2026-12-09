@@ -13,6 +13,7 @@ import { getMatches, getOpponents, getPlayers, getPartidosNpa, getInjuries, upda
 import { datosCartel, dibujarCartel } from '../cartel.js'
 import { EQUIPOS_CLUB_POR_DEFECTO, listaMovimientos } from '../movimientos.js'
 import { avisosConvocatoria } from '../analisisEquipo.js'
+import '@fontsource/montserrat/700-italic.css'
 import DashboardConvocatorias from './DashboardConvocatorias.jsx'
 import { compararMinutos } from '../utilidades.js'
 import PostPartidoAnalista from './PostPartidoAnalista.jsx'
@@ -110,6 +111,7 @@ export default function JornadaView({ org, onOrgChange }) {
       return rec ? createImageBitmap(rec.blob).catch(() => null) : null
     }
     const [fondo, escudo] = await Promise.all([imagen(org.cartelFondoFileId), imagen(getClubCrestFileId())])
+    await document.fonts?.load('italic 700 40px Montserrat').catch(() => {}) // fuente del diseño; si falla se usa la del sistema
     await document.fonts?.ready
     const canvas = document.createElement('canvas')
     dibujarCartel(canvas, datosCartel({ match, rival: rival?.name, convocados, sede, capitan: conv.capitan }), { fondo, escudo, plantilla: org.cartelPlantilla })

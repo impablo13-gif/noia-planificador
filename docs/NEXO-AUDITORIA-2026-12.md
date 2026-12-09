@@ -117,3 +117,9 @@ suite de tests (`npm test`) no ejecutada en esta auditoría.
 
 - Las 15 pestañas de «Mi Nexo» llevan ahora un campo `grupo` (Hoy · Organización · Reflexión) y la barra y el desplegable «Más» muestran la etiqueta del grupo. Ninguna ruta cambia de sitio ni de id (el test de navegación sigue pasando); solo el orden dentro de la sección. Con el menú esencial, las etiquetas se repiten si el uso reciente intercala grupos.
 - Pendiente: Herramientas (10 pestañas) sin agrupar; no revisado en móvil ni con teclado.
+
+## Cartel de convocatoria vs plantilla de Canva
+
+- Validado contra la exportación de la plantilla que aportó el usuario (1080×1350, «J12 FS SALAMANCA», «Domingo 06/12 14:30. P.M Lazarillo de Tormes», 7+7 jugadores, brazalete de capitán, guantes de porteros, escudo abajo). El cartel (`cartel.js`) ya reproducía la estructura y las posiciones; el dato de salida coincide palabra por palabra.
+- Corregido: la tipografía. Montserrat cursiva 700 (`@fontsource/montserrat`, libre y local) ahora va incluida y se espera a que cargue antes de dibujar; antes caía a la fuente del sistema.
+- No reproducible desde aquí: la foto de fondo (balones desenfocados) es del club; se sube en «Foto de fondo del cartel» y sin ella se usa un fondo dibujado parecido. Escudo: se usa el del club si está subido (no probado en este perfil). Canva sigue sin ser dependencia.
