@@ -18,7 +18,7 @@ export const RELLENO = [
   // Tronco (mitad)
   ...mitad('M100 68 C92 68 82 66 66 72 C62 92 70 112 76 130 C74 150 74 170 72 188 C70 200 69 212 72 224 L100 224Z'),
   // Brazo completo (mitad)
-  ...mitad('M68 72 C54 68 42 76 40 94 C38 114 37 134 39 152 C37 174 36 196 38 210 C36 222 38 233 46 240 C54 235 56 222 54 210 C57 196 60 176 58 152 C62 134 64 114 66 100Z'),
+  ...mitad('M70 72 C56 68 44 75 42 93 C40 114 41 134 43 152 C42 172 42 194 46 210 C45 220 47 231 53 237 C59 232 61 220 58 210 C61 196 65 176 65 152 C67 134 67 114 68 100Z'),
   // Pierna completa (mitad)
   ...mitad('M70 214 C64 240 66 272 70 296 C68 322 70 352 76 382 C72 394 68 402 67 412 C72 420 92 420 94 412 C94 402 90 394 88 382 C92 352 94 322 94 298 C99 272 101 242 100 218Z'),
   // Cuello y trapecio
@@ -27,11 +27,11 @@ export const RELLENO = [
 
 const CABEZA = 'M100 12 C89 12 85 22 86 33 C87 44 92 53 100 56 C108 53 113 44 114 33 C115 22 111 12 100 12Z'
 const CUELLO = 'M90 54 C90 62 86 66 72 72 L128 72 C114 66 110 62 110 54Z'
-const DELTOIDE = 'M68 74 C58 70 46 76 42 90 C40 100 42 108 46 114 L60 110 C62 98 64 84 68 74Z'
-const BRAZO = 'M46 114 C41 124 39 138 41 150 L56 152 C58 140 60 126 60 110Z'
-const CODO = 'M40 151 C40 157 44 163 49 163 C54 163 57 157 56 151Z'
-const ANTEBRAZO = 'M40 164 L57 164 C57 180 54 196 51 208 L42 206 C39 192 38 178 40 164Z'
-const MANO = 'M41 207 L52 209 C55 220 53 232 48 237 C42 234 39 220 41 207Z'
+const DELTOIDE = 'M70 74 C60 70 48 75 44 89 C42 99 44 108 48 114 L64 110 C65 98 66 84 70 74Z'
+const BRAZO = 'M48 114 C44 124 43 138 45 151 L62 153 C64 140 66 126 64 110Z'
+const CODO = 'M45 152 C45 158 48 164 53 164 C58 164 62 158 62 152Z'
+const ANTEBRAZO = 'M45 165 L62 165 C62 181 59 196 56 208 L48 206 C45 193 44 178 45 165Z'
+const MANO = 'M47 207 L57 209 C60 219 58 229 54 234 C49 232 46 220 47 207Z'
 const RODILLA = 'M71 293 C71 291 94 291 95 293 C97 303 95 315 92 319 L74 319 C70 313 70 303 71 293Z'
 const TOBILLO = 'M76 381 C76 379 88 379 88 381 C89 388 88 392 86 396 L78 396 C76 392 75 388 76 381Z'
 const PIE = 'M72 397 L88 397 C92 405 93 411 91 415 C84 418 74 418 69 414 C68 407 70 401 72 397Z'
@@ -40,12 +40,12 @@ export const FRENTE = [
   una('Cabeza', CABEZA, [100, 33]),
   una('Cuello', CUELLO, [100, 63]),
   una('Pecho', 'M66 76 C80 70 92 72 100 74 C108 72 120 70 134 76 C136 94 130 110 116 120 C108 123 92 123 84 120 C70 110 64 94 66 76Z', [100, 94]),
-  ...par('Hombro', 'Derecho', 'Izquierdo', DELTOIDE, [53, 92]),
+  ...par('Hombro', 'Derecho', 'Izquierdo', DELTOIDE, [57, 92]),
   una('Abdomen', 'M80 122 C90 124 110 124 120 122 C122 142 120 162 116 180 C108 184 92 184 84 180 C80 162 78 142 80 122Z', [100, 152]),
-  ...par('Brazo', 'Derecho', 'Izquierdo', BRAZO, [50, 132]),
-  ...par('Codo', 'Derecho', 'Izquierdo', CODO, [48, 157]),
-  ...par('Antebrazo', 'Derecho', 'Izquierdo', ANTEBRAZO, [48, 185]),
-  ...par('Mano', 'Derecho', 'Izquierdo', MANO, [47, 222]),
+  ...par('Brazo', 'Derecho', 'Izquierdo', BRAZO, [55, 132]),
+  ...par('Codo', 'Derecho', 'Izquierdo', CODO, [53, 158]),
+  ...par('Antebrazo', 'Derecho', 'Izquierdo', ANTEBRAZO, [53, 186]),
+  ...par('Mano', 'Derecho', 'Izquierdo', MANO, [52, 221]),
   ...par('Cadera', 'Derecho', 'Izquierdo', 'M82 181 C72 184 68 196 69 210 C71 216 80 218 88 215 C87 203 87 191 85 181Z', [77, 198]),
   ...par('Muslo', 'Derecho', 'Izquierdo', 'M69 216 C64 238 65 266 71 292 L94 292 C98 268 100 242 98 218 C90 222 78 222 69 216Z', [82, 254]),
   una('Ingle', 'M89 201 C94 203 106 203 111 201 C112 213 108 225 100 235 C92 225 88 213 89 201Z', [100, 216]),
@@ -59,12 +59,12 @@ export const ESPALDA = [
   una('Cabeza', CABEZA, [100, 33]),
   una('Cuello', CUELLO, [100, 63]),
   una('Espalda', 'M66 76 C80 70 92 72 100 74 C108 72 120 70 134 76 C136 98 130 116 118 130 C108 134 92 134 82 130 C70 116 64 98 66 76Z', [100, 102]),
-  ...par('Hombro', 'Izquierdo', 'Derecho', DELTOIDE, [53, 92]),
+  ...par('Hombro', 'Izquierdo', 'Derecho', DELTOIDE, [57, 92]),
   una('Lumbar', 'M82 132 C92 136 108 136 118 132 C120 150 118 166 114 180 C106 184 94 184 86 180 C82 166 80 150 82 132Z', [100, 158]),
-  ...par('Brazo', 'Izquierdo', 'Derecho', BRAZO, [50, 132]),
-  ...par('Codo', 'Izquierdo', 'Derecho', CODO, [48, 157]),
-  ...par('Antebrazo', 'Izquierdo', 'Derecho', ANTEBRAZO, [48, 185]),
-  ...par('Mano', 'Izquierdo', 'Derecho', MANO, [47, 222]),
+  ...par('Brazo', 'Izquierdo', 'Derecho', BRAZO, [55, 132]),
+  ...par('Codo', 'Izquierdo', 'Derecho', CODO, [53, 158]),
+  ...par('Antebrazo', 'Izquierdo', 'Derecho', ANTEBRAZO, [53, 186]),
+  ...par('Mano', 'Izquierdo', 'Derecho', MANO, [52, 221]),
   ...par('Glúteo', 'Izquierdo', 'Derecho', 'M78 182 C70 190 68 204 72 217 C82 224 96 224 100 217 C101 203 100 190 98 182 C92 180 84 180 78 182Z', [86, 202]),
   ...par('Isquios', 'Izquierdo', 'Derecho', 'M69 224 C65 244 66 268 71 292 L94 292 C98 270 100 246 99 224 C90 227 78 227 69 224Z', [83, 259]),
   ...par('Rodilla', 'Izquierdo', 'Derecho', RODILLA, [83, 305]),
@@ -81,7 +81,7 @@ export const DETALLE_FRENTE = [
   { d: 'M100 76 L100 182' }, // línea alba
   ...sim('M100 138 L88 138'), ...sim('M100 152 L87 152'), ...sim('M100 166 L88 166'), // cuadrados del abdomen
   ...sim('M80 124 C76 142 76 164 78 180'), // oblicuo
-  ...sim('M62 84 C58 94 56 102 55 110'), // separación del deltoides
+  ...sim('M64 84 C60 94 59 102 58 110'), // separación del deltoides
   ...sim('M86 228 C82 248 81 270 86 290'), // vasto interno
   ...sim('M72 236 C69 256 71 276 76 290'), // vasto externo
   ...sim('M82 324 C80 340 80 358 82 376'), // cresta tibial
@@ -93,5 +93,5 @@ export const DETALLE_ESPALDA = [
   ...sim('M100 180 C97 192 96 206 98 218'), // pliegue glúteo
   ...sim('M85 230 C83 250 84 270 87 290'), // separación de isquios
   ...sim('M84 324 C83 338 84 354 86 376'), // separación de gemelos
-  ...sim('M54 112 C51 124 51 138 52 148'), // tríceps
+  ...sim('M58 112 C55 124 55 138 56 150'), // tríceps
 ]
