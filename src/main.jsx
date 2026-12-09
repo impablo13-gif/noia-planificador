@@ -12,6 +12,8 @@ import './ecosystem.css'
 import './themes.css'
 import App from './App.jsx'
 import { prepararInstalacion } from './appInstalable.js'
+import { purgarOtrosEquipos } from './marca.js'
+purgarOtrosEquipos()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

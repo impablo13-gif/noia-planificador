@@ -1,4 +1,4 @@
-import { getOrganizacion } from './db.js'
+import { getOrganizacion, getPlayers, savePlayers } from './db.js'
 import { espacioActivo, PRINCIPAL } from './espacios.js'
 
 // Cómo se llama «nuestro equipo» en marcadores y textos («Noia 3 - 2 Rival»).
@@ -26,3 +26,11 @@ export function equipoPorDefecto(equipos = []) {
 
 // Jugadores de nuestro equipo: oculta (sin borrar) los de otros equipos importados, p. ej. «1º Equipo».
 export const jugadoresNuestros = (players) => players.filter((p) => !p.equipo || esNuestroEquipo(p.equipo))
+
+// Borra de verdad (una vez) los jugadores de otros equipos importados, p. ej. «1º Equipo», solo en tu versión.
+export function purgarOtrosEquipos() {
+  if (import.meta.env.NEXO_PUBLICO || espacioActivo() !== PRINCIPAL) return
+  const todos = getPlayers()
+  const propios = jugadoresNuestros(todos)
+  if (propios.length !== todos.length) savePlayers(propios)
+}
