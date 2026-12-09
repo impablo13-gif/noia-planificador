@@ -112,3 +112,8 @@ suite de tests (`npm test`) no ejecutada en esta auditoría.
 - Comprobado por script y ahora por test (`tests/navegacion.test.mjs`): 70 ids, sin duplicados, ninguna ruta huérfana en `App.jsx` y ninguna entrada de menú sin pantalla; cada pestaña pertenece a una sola sección. Menú lateral: 16 entradas en 5 grupos.
 - Hallazgo pendiente de decisión: la sección «Mi Nexo» agrupa 15 pestañas de naturaleza distinta (rutina diaria, organización, reflexión) y Herramientas 10. La interfaz ya las recoge en «Más (n)», así que no se rompe nada, pero es la zona más cargada. No se ha movido ninguna ruta.
 - No revisado: teclado y móvil, ni el orden real de uso (no hay métricas de uso).
+
+## Mi Nexo por grupos
+
+- Las 15 pestañas de «Mi Nexo» llevan ahora un campo `grupo` (Hoy · Organización · Reflexión) y la barra y el desplegable «Más» muestran la etiqueta del grupo. Ninguna ruta cambia de sitio ni de id (el test de navegación sigue pasando); solo el orden dentro de la sección. Con el menú esencial, las etiquetas se repiten si el uso reciente intercala grupos.
+- Pendiente: Herramientas (10 pestañas) sin agrupar; no revisado en móvil ni con teclado.

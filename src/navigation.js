@@ -54,22 +54,22 @@ export const NAV_GROUPS = [
 
 // Pestañas dentro de una sección principal. La primera es la propia sección.
 export const SUBSECCIONES = {
+  // Mi Nexo, por grupos: lo de cada día, la organización del curso y la reflexión.
   minexo: [
-    { id: 'minexo', label: 'Mi Nexo', icon: Inbox },
-    { id: 'lunes', label: 'Rutina del lunes', icon: CalendarCheck2 },
-    { id: 'solo-hoy', label: 'Solo lo de hoy', icon: Sun },
-    { id: 'proyectos', label: 'Proyectos', icon: FolderKanban },
-    { id: 'seleccion', label: 'Selección', icon: Flag },
-    { id: 'hoy', label: 'Estado del equipo', icon: Gauge },
-    { id: 'jornada', label: 'Jornada de partido', icon: Trophy },
-    { id: 'segundo', label: 'Segundo entrenador', icon: ClipboardCheck },
-    { id: 'pista', label: 'Modo pista', icon: Tablet },
-    { id: 'asistentes', label: 'Cuerpo técnico virtual', icon: Bot },
-    { id: 'automatizaciones', label: 'Automatizaciones', icon: Zap },
-
-    { id: 'diario', label: 'Diario', icon: BookHeart },
-    { id: 'revision', label: 'Revisión semanal', icon: CalendarSync },
-    { id: 'tiempo', label: 'Dónde se va tu tiempo', icon: Clock },
+    { id: 'minexo', label: 'Mi Nexo', icon: Inbox, grupo: 'Hoy' },
+    { id: 'solo-hoy', label: 'Solo lo de hoy', icon: Sun, grupo: 'Hoy' },
+    { id: 'lunes', label: 'Rutina del lunes', icon: CalendarCheck2, grupo: 'Hoy' },
+    { id: 'hoy', label: 'Estado del equipo', icon: Gauge, grupo: 'Hoy' },
+    { id: 'jornada', label: 'Jornada de partido', icon: Trophy, grupo: 'Hoy' },
+    { id: 'segundo', label: 'Segundo entrenador', icon: ClipboardCheck, grupo: 'Hoy' },
+    { id: 'pista', label: 'Modo pista', icon: Tablet, grupo: 'Hoy' },
+    { id: 'proyectos', label: 'Proyectos', icon: FolderKanban, grupo: 'Organización' },
+    { id: 'seleccion', label: 'Selección', icon: Flag, grupo: 'Organización' },
+    { id: 'asistentes', label: 'Cuerpo técnico virtual', icon: Bot, grupo: 'Organización' },
+    { id: 'automatizaciones', label: 'Automatizaciones', icon: Zap, grupo: 'Organización' },
+    { id: 'diario', label: 'Diario', icon: BookHeart, grupo: 'Reflexión' },
+    { id: 'revision', label: 'Revisión semanal', icon: CalendarSync, grupo: 'Reflexión' },
+    { id: 'tiempo', label: 'Dónde se va tu tiempo', icon: Clock, grupo: 'Reflexión' },
   ],
   analisis: [
     { id: 'analisis', label: 'Vídeo', icon: Video },

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { Cloud, PenTool, Search, Settings, Sparkles } from 'lucide-react'
 import CalendarView from './components/CalendarView.jsx'
 import RosterView from './components/RosterView.jsx'
@@ -390,11 +390,14 @@ export default function App() {
             return (
               <nav className="section-tabs" aria-label="Opciones de la sección">
                 <span className="section-tabs__scroll">
-                  {r.visibles.map(({ id, label, icon: Icon }) => (
-                    <button key={id} type="button" className={`section-tab${tab === id ? ' is-active' : ''}`} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+                  {r.visibles.map(({ id, label, icon: Icon, grupo }, i) => (
+                    <Fragment key={id}>
+                    {grupo && grupo !== r.visibles[i - 1]?.grupo && <span className="section-tabs__grupo">{grupo}</span>}
+                    <button type="button" className={`section-tab${tab === id ? ' is-active' : ''}`} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
                       <Icon size={14} />
                       {label}
                     </button>
+                    </Fragment>
                   ))}
                 </span>
                 {r.mas.length > 0 && (
@@ -402,8 +405,11 @@ export default function App() {
                     <button type="button" className={`section-tab${verMasTabs ? ' is-active' : ''}`} onClick={() => setVerMasTabs((v) => !v)} aria-expanded={verMasTabs}>Más ({r.mas.length}) ▾</button>
                     {verMasTabs && (
                       <span className="section-tabs__menu" onMouseLeave={() => setVerMasTabs(false)}>
-                        {r.mas.map(({ id, label, icon: Icon }) => (
-                          <button key={id} type="button" onClick={() => { setVerMasTabs(false); setTab(id) }}><Icon size={14} /> {label}</button>
+                        {r.mas.map(({ id, label, icon: Icon, grupo }, i) => (
+                          <Fragment key={id}>
+                            {grupo && grupo !== r.mas[i - 1]?.grupo && <span className="section-tabs__grupo section-tabs__grupo--menu">{grupo}</span>}
+                            <button type="button" onClick={() => { setVerMasTabs(false); setTab(id) }}><Icon size={14} /> {label}</button>
+                          </Fragment>
                         ))}
                       </span>
                     )}

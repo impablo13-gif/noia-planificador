@@ -1594,6 +1594,9 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .section-tabs__scroll { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; align-items: flex-end; margin-bottom: -1px; }
 .section-tabs__scroll::-webkit-scrollbar { display: none; }
 .section-tabs__scroll .section-tab { flex: none; white-space: nowrap; }
+.section-tabs__grupo { flex: none; align-self: center; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted, #64748b); padding: 0 6px 0 10px; border-left: 1px solid var(--border, #e2e8f0); margin-left: 4px; }
+.section-tabs__grupo:first-child { border-left: 0; margin-left: 0; padding-left: 0; }
+.section-tabs__grupo--menu { border-left: 0; margin: 6px 0 2px; padding: 4px 10px 0; }
 .section-tabs__mas { flex: none; margin-bottom: 4px; }
 .section-tabs__mas > .section-tab { border: 1px solid var(--hairline); border-radius: 8px; padding: 6px 10px; }
 .section-tabs__scroll { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); padding-right: 24px; }
@@ -1812,3 +1815,23 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .sc-datos div { background: var(--gray-50); border-radius: var(--radius-md); padding: 8px 10px; }
 .sc-datos dt { font-size: 11.5px; color: var(--ink-500); }
 .sc-datos dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; }
+
+/* Plan B, cierre del partido, sesión sugerida, captura repartida y citas */
+.planb { border-left: 5px solid var(--warn-600); margin-bottom: 12px; }
+.planb--alto { border-left-color: var(--danger-600); }
+.planb__linea { margin: 6px 0; display: flex; gap: 6px; align-items: center; font-size: 13.5px; }
+.planb__huecos { margin: 6px 0; padding-left: 18px; font-size: 13.5px; }
+.planb__sesion ul { margin: 4px 0 0; padding-left: 18px; font-size: 13.5px; }
+.cierre { background: var(--gray-50); border: 1px solid var(--hairline); border-radius: var(--radius-lg); padding: 12px 14px; margin-bottom: 12px; }
+.cierre__cab { display: flex; justify-content: space-between; align-items: baseline; }
+.cierre__barra { height: 8px; border-radius: 999px; background: var(--gray-200); margin: 8px 0; overflow: hidden; }
+.cierre__barra span { display: block; height: 100%; background: var(--success-600); border-radius: 999px; transition: width .4s; }
+.cierre__pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px 12px; font-size: 13.5px; }
+.cierre__pasos li { display: flex; gap: 6px; align-items: center; color: var(--ink-500); }
+.cierre__pasos li.is-hecho { color: var(--success-600); }
+.hoy-explica { background: var(--surface); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 13.5px; }
+.hoy-explica ul { margin: 4px 0 0; padding-left: 18px; }
+.captura-partes { background: var(--gray-50); border-radius: var(--radius-md); padding: 8px 10px; margin: 8px 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.captura-partes ul { margin: 0; padding-left: 16px; }
+.cita-fila { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 13.5px; }
+.vp-citas { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 12px; font-size: 13px; }
