@@ -97,3 +97,7 @@ suite de tests (`npm test`) no ejecutada en esta auditoría.
 - `src/indiceCarpetas.js` + `components/IndiceCarpetas.jsx`. El usuario elige carpetas (Chrome/Edge, File System Access API, solo lectura); se indexan ruta, nombre, tamaño, fecha y los primeros 20.000 caracteres de txt/md/csv/json. Índice en IndexedDB (`nexo-indice`), sin servidor. Nunca modifica ni borra archivos; «Quitar» borra solo el índice.
 - Validado: tests de búsqueda (sin acentos, todas las palabras, nombre primero) y UI con entradas sembradas. NO validado: el selector real de carpetas ni indexar una carpeta grande (el navegador del preview no expone la API).
 - Límites: no lee dentro de PDF/Word; hay que pulsar «Actualizar» tras cambios; Firefox/Safari no lo soportan (alternativa: «Mis documentos»). Pasar de una carpeta a todo el disco sin reautorizar exigiría un servicio local.
+
+## Panel de Documentos
+
+- `components/DashboardDocumentos.jsx` en `DocumentosView`: documentos por carpeta, estado de caducidad (solo los que tienen fecha) y adjuntos de la app por origen. Sin datos no se dibuja. Validado con 4 documentos de prueba (2/1/1 por carpeta; 1 vencido, 1 en ≤30 días, 1 vigente). No cubre los archivos del índice de disco ni Convocatorias.
