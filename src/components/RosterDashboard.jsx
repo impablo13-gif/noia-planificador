@@ -116,7 +116,7 @@ function TeamWellnessCard({ snap, prevSnap }) {
     return (
       <div className="card">
         <div className="row" style={{ gap: 10, marginBottom: 16 }}>
-          <div className="icon-chip" style={{ '--chip-color': 'var(--red-600)' }}>
+          <div className="icon-chip" style={{ '--chip-color': 'var(--accent-600)' }}>
             <HeartPulse size={16} />
           </div>
           <h4 style={{ fontSize: 14 }}>Bienestar del equipo</h4>
@@ -182,7 +182,7 @@ function EquipoRadarCard({ players }) {
   return (
     <div className="card" style={{ padding: 18 }}>
       <div className="row" style={{ gap: 10, marginBottom: 8 }}>
-        <div className="icon-chip" style={{ '--chip-color': 'var(--red-600)' }}>
+        <div className="icon-chip" style={{ '--chip-color': 'var(--accent-600)' }}>
           <Radar size={16} />
         </div>
         <h4 style={{ fontSize: 14 }}>Radar del equipo</h4>
@@ -217,7 +217,7 @@ function TarjetasCard({ players, npaFor }) {
         <h4 style={{ fontSize: 14 }}>Tarjetas acumuladas</h4>
       </div>
       {ranked.length === 0 ? (
-        <p className="text-muted" style={{ fontSize: 12.5 }}>Sin tarjetas importadas de NPA Stats todavía.</p>
+        <p className="text-muted" style={{ fontSize: 12.5 }}>Sin tarjetas importadas de Quinteto todavía.</p>
       ) : (
         <div className="stack" style={{ gap: 11 }}>
           {ranked.map(({ p, yellow, red }) => (
@@ -299,11 +299,11 @@ export default function RosterDashboard({ players }) {
       <LeaderboardCard
         title="Más goles"
         icon={Goal}
-        iconColor="var(--red-600)"
-        barColor="linear-gradient(90deg, var(--red-700), var(--red-500))"
+        iconColor="var(--accent-600)"
+        barColor="linear-gradient(90deg, var(--accent-700), var(--accent-500))"
         players={players}
         getValue={(p) => npaFor(p).goles}
-        emptyText="Aún no hay goles importados de NPA Stats."
+        emptyText="Aún no hay goles importados de Quinteto."
       />
       <LeaderboardCard
         title="Más asistencias"
@@ -312,7 +312,7 @@ export default function RosterDashboard({ players }) {
         barColor="linear-gradient(90deg, var(--blue-700), var(--blue-500))"
         players={players}
         getValue={(p) => npaFor(p).asistencias}
-        emptyText="Aún no hay asistencias importadas de NPA Stats."
+        emptyText="Aún no hay asistencias importadas de Quinteto."
       />
       <LeaderboardCard
         title="Más minutos"
@@ -322,13 +322,13 @@ export default function RosterDashboard({ players }) {
         players={players.filter((p) => p.posicion !== 'Portero')}
         getValue={(p) => Math.round(npaFor(p).seconds / 60)}
         unit="'"
-        emptyText="Aún no hay minutos importados de NPA Stats."
+        emptyText="Aún no hay minutos importados de Quinteto."
       />
       <LeaderboardCard
         title="RPE medio por jugador"
         icon={Flame}
-        iconColor="var(--red-600)"
-        barColor="linear-gradient(90deg, var(--red-700), var(--red-500))"
+        iconColor="var(--accent-600)"
+        barColor="linear-gradient(90deg, var(--accent-700), var(--accent-500))"
         players={players}
         getValue={(p) => Math.round((playerAverageRpe(p.id).avg || 0) * 10) / 10}
         unit=" RPE"
@@ -341,7 +341,7 @@ export default function RosterDashboard({ players }) {
         barColor="linear-gradient(90deg, var(--blue-700), var(--blue-500))"
         players={players.filter((p) => p.posicion === 'Portero')}
         getValue={(p) => npaFor(p).saves}
-        emptyText="Aún no hay paradas importadas de NPA Stats."
+        emptyText="Aún no hay paradas importadas de Quinteto."
       />
       <TarjetasCard players={players} npaFor={npaFor} />
       <EquipoRadarCard players={players} />

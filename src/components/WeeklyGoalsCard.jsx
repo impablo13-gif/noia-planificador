@@ -13,7 +13,7 @@ export default function WeeklyGoalsCard({ weekKey, weekLabel }) {
   return (
     <div className="card">
       <div className="row" style={{ gap: 10, marginBottom: 4 }}>
-        <div className="icon-chip" style={{ '--chip-color': 'var(--red-700)' }}>
+        <div className="icon-chip" style={{ '--chip-color': 'var(--accent-700)' }}>
           <Target size={16} />
         </div>
         <h3 className="section-title" style={{ marginBottom: 0 }}>Objetivos de la semana</h3>

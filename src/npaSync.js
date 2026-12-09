@@ -1,10 +1,11 @@
-// Sincronización repetible con exports de NPA Stats (la app de relojes/
+// Sincronización repetible con exports de Quinteto (la app de relojes/
 // rotaciones, en el repo hermano "Nueva carpeta"). Se puede volver a ejecutar
 // con un export más reciente sin duplicar jugadores ni partidos: la plantilla
 // se actualiza por nombre+equipo (solo dorsal/posición/foto si falta, nunca
 // pisa fecha de nacimiento/lateralidad/notas/stats editadas a mano), y los
 // partidos se upsertean por una clave estable equipo+fecha.
 
+import { esNuestroEquipo, nombreNuestro } from './marca.js'
 import {
   getPlayers, savePlayers, addPlayer, uid, saveFile,
   getClubCrestFileId, setClubCrestFileId, upsertPartidosNpa,
@@ -20,7 +21,7 @@ const NPA_POSICION_MAP = { POR: 'Portero', CIE: 'Cierre', ALA: 'Ala', PIV: 'Pív
 // Mismo criterio de emparejamiento por nombre que bienestarSync.js (alias
 // confirmado > nombre exacto > solapamiento de palabras, con el último
 // token —normalmente el apellido— pesando el doble), aplicado aquí a los
-// nombres de jugador del export de un solo partido de NPA Stats en vez de
+// nombres de jugador del export de un solo partido de Quinteto en vez de
 // a las respuestas del cuestionario. Motes, acentos o apellidos que no
 // coincidan letra por letra con la Plantilla dejaban antes a todo el mundo
 // como "no encontrado" (ver `previewNpaMatchImport`, que usa esto para
@@ -79,12 +80,12 @@ function emptyMatchStats() {
 }
 
 export function isNpaExport(data) {
-  // Quinteto (la version generica de NPA Stats) escribe el mismo contenido con otro identificador.
+  // Quinteto (la version generica de Quinteto) escribe el mismo contenido con otro identificador.
   return Boolean(data && (data.formato === 'npa-stats-copia' || data.formato === 'quinteto-copia') && data.datos)
 }
 
 // Export ligero de un solo partido (botón "Descargar datos (JSON)" en el
-// informe de NPA Stats) — misma idea que la copia de seguridad completa,
+// informe de Quinteto) — misma idea que la copia de seguridad completa,
 // pero sin plantillas/escudos, pensado para subir partido a partido sin
 // tener que generar la copia de seguridad entera cada vez.
 export function isNpaMatchExport(data) {
@@ -147,7 +148,7 @@ export async function syncNpaExport(data) {
       }
     }
 
-    if (!getClubCrestFileId() && team.crest && /juvenil/i.test(equipo || team.name || '')) {
+    if (!getClubCrestFileId() && team.crest && esNuestroEquipo(equipo || team.name || '')) {
       const crestId = await dataUriToFileId(team.crest, 'escudo-club.jpg')
       setClubCrestFileId(crestId)
     }
@@ -181,6 +182,18 @@ export async function syncNpaExport(data) {
       startTime: m.startTime,
       players: m.players || [],
       goalEvents: m.goalEvents || [],
+      // Desglose por parte, rotaciones y faltas de equipo (Quinteto): permiten
+      // informes por parte y +/- en pista. Los partidos antiguos no los traen.
+      halves: m.halves || [],
+      rotations: m.rotations || [],
+      overtimeLength: m.overtimeLength || null,
+      teamFouls: m.teamFouls || null,
+      rivalTeamFouls: m.rivalTeamFouls || null,
+      // Acciones con zona y minuto (tiros, pérdidas, recuperaciones) y faltas
+      // y tarjetas con minuto: mapas de calor y patrones de ocasiones.
+      zonedEvents: m.zonedEvents || [],
+      disciplineEvents: m.disciplineEvents || [],
+      competition: m.competition || null,
       convocados: m.convocados || null,
       reportHtml: m.reportHtml || null,
       reportGeneratedAt: m.reportGeneratedAt || null,
@@ -193,7 +206,7 @@ export async function syncNpaExport(data) {
 }
 
 // Compartido entre la copia de seguridad completa y el export de un solo
-// partido: enlaza cada partido de NPA Stats con su partido del Calendario
+// partido: enlaza cada partido de Quinteto con su partido del Calendario
 // (mismo día + mismo equipo, deducido del propio export) y rellena la
 // Asistencia de esa fecha. Si ya existe en el Calendario (p. ej. la jornada
 // de liga sembrada), se le adjunta el resultado y el npaMatchId; si no
@@ -207,10 +220,10 @@ async function applyParsedMatches(parsedMatches, players) {
   const calendarMatches = getMatches()
   for (const pm of parsedMatches) {
     const dayISO = pm.date.slice(0, 10)
-    const resultText = `Noia ${pm.teamGoals} - ${pm.rivalScore} ${pm.rivalName}`
+    const resultText = `${nombreNuestro()} ${pm.teamGoals} - ${pm.rivalScore} ${pm.rivalName}`
 
     // Asistencia: se rellena solo con quien apareció en ese partido —
-    // convocatoria si Pablo la hizo en NPA Stats (cuenta también al que se
+    // convocatoria si Pablo la hizo en Quinteto (cuenta también al que se
     // quedó en el banquillo), o quien sumó minutos si no hay convocatoria
     // guardada. Nunca pisa un estado ya puesto a mano (p. ej. una lesión).
     const attendees = pm.convocados && pm.convocados.length
@@ -293,6 +306,14 @@ export async function syncNpaMatchExport(data) {
     startTime: m.startTime,
     players: m.players || [],
     goalEvents: m.goalEvents || [],
+    halves: m.halves || [],
+    rotations: m.rotations || [],
+    overtimeLength: m.overtimeLength || null,
+    teamFouls: m.teamFouls || null,
+    rivalTeamFouls: m.rivalTeamFouls || null,
+    zonedEvents: m.zonedEvents || [],
+    disciplineEvents: m.disciplineEvents || [],
+    competition: m.competition || null,
     convocados: m.convocados || null,
     reportHtml: null,
     reportGeneratedAt: m.reportGeneratedAt || null,
@@ -319,7 +340,7 @@ export async function syncNpaMatchExport(data) {
 // como siempre.
 export function previewNpaMatchImport(data) {
   if (isNpaExport(data)) return { kind: 'full', data }
-  if (!isNpaMatchExport(data)) throw new Error('ese archivo no parece un export de NPA Stats')
+  if (!isNpaMatchExport(data)) throw new Error('ese archivo no parece un export de Quinteto')
 
   const m = data.partido
   const npaEquipo = (data.equipo || '').trim()
@@ -327,7 +348,7 @@ export function previewNpaMatchImport(data) {
   const equipoAliases = getNpaEquipoAliases()
   const rosterEquipos = [...new Set(players.map((p) => p.equipo).filter(Boolean))]
   const aliasedEquipo = equipoAliases[npaEquipo]
-  // Pablo solo sube a NPA Stats los partidos del Juvenil, así que si hay más
+  // Pablo solo sube a Quinteto los partidos del Juvenil, así que si hay más
   // de un equipo en la Plantilla (p. ej. también "1º Equipo") y nada más
   // decide, se prefiere el que tenga "juvenil" en el nombre antes que dejarlo
   // en blanco — mismo criterio que ya usa Estadísticas para el equipo por
@@ -335,7 +356,7 @@ export function previewNpaMatchImport(data) {
   const equipoGuess = (aliasedEquipo && rosterEquipos.includes(aliasedEquipo)) ? aliasedEquipo
     : rosterEquipos.includes(npaEquipo) ? npaEquipo
     : rosterEquipos.length === 1 ? rosterEquipos[0]
-    : rosterEquipos.find((eq) => /juvenil/i.test(eq)) || ''
+    : rosterEquipos.find((eq) => esNuestroEquipo(eq)) || ''
 
   const playerAliases = getNpaPlayerAliases()
   const playerRows = (m.players || []).map((p) => {
@@ -363,7 +384,7 @@ export async function applyNpaMatchImport(preview, { equipo, assignments }) {
 
   let players = getPlayers()
   let playersAdded = 0
-  const nameMap = new Map() // nombre de NPA Stats (trim) -> nombre canónico de la Plantilla
+  const nameMap = new Map() // nombre de Quinteto (trim) -> nombre canónico de la Plantilla
 
   for (const row of preview.playerRows) {
     const choice = assignments[row.npaName]
@@ -387,6 +408,10 @@ export async function applyNpaMatchImport(preview, { equipo, assignments }) {
   const patchedPartido = {
     ...m,
     players: (m.players || []).map((p) => ({ ...p, name: renombra(p.name) })),
+    halves: (m.halves || []).map((h) => ({ ...h, players: (h.players || []).map((p) => ({ ...p, name: renombra(p.name) })) })),
+    rotations: (m.rotations || []).map((r) => ({ ...r, playerName: renombra(r.playerName) })),
+    zonedEvents: (m.zonedEvents || []).map((ev) => ({ ...ev, playerName: renombra(ev.playerName) })),
+    disciplineEvents: (m.disciplineEvents || []).map((ev) => ({ ...ev, playerName: renombra(ev.playerName) })),
     goalEvents: (m.goalEvents || []).map((ev) => ({
       ...ev,
       authorName: renombra(ev.authorName),

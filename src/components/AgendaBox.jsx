@@ -30,7 +30,7 @@ export default function AgendaBox({ title, icon: Icon = ListTodo, api, placehold
     <div className="card">
       <div className="row spread" style={{ marginBottom: 14 }}>
         <div className="row" style={{ gap: 10 }}>
-          <div className="icon-chip" style={{ '--chip-color': 'var(--red-700)' }}>
+          <div className="icon-chip" style={{ '--chip-color': 'var(--accent-700)' }}>
             <Icon size={16} />
           </div>
           <h3 className="section-title" style={{ marginBottom: 0 }}>{title}</h3>

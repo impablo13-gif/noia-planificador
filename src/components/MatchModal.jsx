@@ -1,3 +1,4 @@
+import { nombreNuestro } from '../marca.js'
 import { useEffect, useState } from 'react'
 import { Save, Trash2, House, Plane, ShieldHalf, Goal, ShieldAlert, FileText, ExternalLink, Flame, ClipboardList, Timer } from 'lucide-react'
 import Modal from './Modal.jsx'
@@ -24,7 +25,7 @@ function HeaderRpe({ fecha }) {
   return (
     <span
       className="row"
-      style={{ gap: 4, fontSize: 13, fontWeight: 700, color: 'var(--red-600)', flexShrink: 0 }}
+      style={{ gap: 4, fontSize: 13, fontWeight: 700, color: 'var(--accent-600)', flexShrink: 0 }}
       title={`RPE medio del partido · ${count} respuesta${count === 1 ? '' : 's'}`}
     >
       <Flame size={14} />
@@ -34,7 +35,7 @@ function HeaderRpe({ fecha }) {
 }
 
 // Abre en una pestaña nueva el informe completo (HTML con fotos, mapas de
-// calor, etc.) que NPA Stats generó y que la sincronización adjuntó solo.
+// calor, etc.) que Quinteto generó y que la sincronización adjuntó solo.
 function NpaReportLink({ fileId }) {
   const [url, setUrl] = useState(null)
 
@@ -63,7 +64,7 @@ function NpaReportLink({ fileId }) {
       style={{ pointerEvents: url ? 'auto' : 'none', opacity: url ? 1 : 0.6 }}
     >
       <FileText size={13} />
-      Ver informe completo (NPA Stats)
+      Ver informe completo (Quinteto)
       <ExternalLink size={11} />
     </a>
   )
@@ -77,8 +78,8 @@ function NpaSummary({ npaMatch }) {
   return (
     <div className="banner banner-info" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
       <div className="row spread">
-        <strong style={{ fontSize: 13 }}>Datos sincronizados de NPA Stats</strong>
-        <span className="badge badge-red">Noia {npaMatch.teamGoals} - {npaMatch.rivalScore}</span>
+        <strong style={{ fontSize: 13 }}>Datos sincronizados de Quinteto</strong>
+        <span className="badge badge-red">{nombreNuestro()} {npaMatch.teamGoals} - {npaMatch.rivalScore}</span>
       </div>
       <div className="row" style={{ gap: 14, fontSize: 12.5 }}>
         <span>{shotsOn} tiros a puerta</span>
@@ -88,7 +89,7 @@ function NpaSummary({ npaMatch }) {
         <div className="stack" style={{ gap: 4 }}>
           {events.map((ev) => (
             <div key={ev.id} className="row" style={{ gap: 6, fontSize: 12 }}>
-              {ev.type === 'for' ? <Goal size={12} color="var(--red-600)" /> : <ShieldAlert size={12} color="var(--blue-600)" />}
+              {ev.type === 'for' ? <Goal size={12} color="var(--accent-600)" /> : <ShieldAlert size={12} color="var(--blue-600)" />}
               <span>{ev.type === 'for' ? (ev.authorName || 'Gol a favor') : 'Gol en contra'}{ev.phase ? ` · ${ev.phase}` : ''}</span>
               <span className="row" style={{ gap: 2, marginLeft: 'auto' }}>
                 {(ev.onCourt || []).slice(0, 5).map((p, i) => (
@@ -116,8 +117,14 @@ export default function MatchModal({ match, opponents, onClose, onSaved, onGoToR
   const [rivalMode, setRivalMode] = useState('list')
   const [newRivalName, setNewRivalName] = useState('')
   const [newRivalShieldFileId, setNewRivalShieldFileId] = useState(null)
-  const [isHome, setIsHome] = useState(match.isHome ?? true)
+  // Tres estados: true (casa), false (fuera) y null (sin confirmar). Los
+  // partidos importados de NPA/Quinteto llegan con null y no se debe
+  // inventar que son en casa al guardarlos (AUD-024).
+  const [isHome, setIsHome] = useState(match.isHome === undefined ? true : match.isHome)
   const [resultText, setResultText] = useState(match.resultText || '')
+  // Marcador a mano para los partidos sin informe de NPA STATS (con informe manda el informe).
+  const [golesF, setGolesF] = useState(match.golesF ?? '')
+  const [golesC, setGolesC] = useState(match.golesC ?? '')
   const [reportText, setReportText] = useState(match.reportText || '')
   // Migra el antiguo campo de un solo archivo (reportFileId) a la lista, si
   // el partido todavía no se ha vuelto a guardar desde que existen varios.
@@ -132,6 +139,8 @@ export default function MatchModal({ match, opponents, onClose, onSaved, onGoToR
   const opponent = opponents.find((o) => o.id === opponentId)
   const isLiga = match.competition === 'Liga'
   const npaMatch = match.npaMatchId ? getPartidosNpa().find((m) => m.id === match.npaMatchId) : null
+
+  const marcador = golesF !== '' && golesC !== '' && Number(golesF) >= 0 && Number(golesC) >= 0
 
   function handleSave() {
     let finalOpponentId = opponentId || null
@@ -149,11 +158,13 @@ export default function MatchModal({ match, opponents, onClose, onSaved, onGoToR
       observaciones,
       opponentId: finalOpponentId,
       isHome,
-      resultText,
+      resultText: marcador && !resultText.trim() ? `${nombreNuestro()} ${golesF} - ${golesC} ${opponent?.name || newRivalName.trim() || 'Rival'}`.trim() : resultText,
+      golesF: marcador ? Number(golesF) : null,
+      golesC: marcador ? Number(golesC) : null,
       reportText,
       reportFileIds,
       reportFileId: null,
-      status,
+      status: marcador && status === 'pendiente' ? 'jugado' : status,
       horaCitacion,
       calentamientoUrl,
     }
@@ -275,6 +286,7 @@ export default function MatchModal({ match, opponents, onClose, onSaved, onGoToR
               <option value="Liga">Liga</option>
               <option value="Amistoso">Amistoso</option>
               <option value="Copa">Copa</option>
+              <option value="Campeonato">Campeonato / torneo</option>
             </select>
           </div>
           {competition === 'Liga' && (
@@ -300,11 +312,14 @@ export default function MatchModal({ match, opponents, onClose, onSaved, onGoToR
           <div className="field">
             <label className="field__label">Local / Visitante</label>
             <div className="chip-group">
-              <button type="button" className={`chip${isHome ? ' is-active' : ''}`} onClick={() => setIsHome(true)}>
+              <button type="button" className={`chip${isHome === true ? ' is-active' : ''}`} onClick={() => setIsHome(true)}>
                 <House size={13} /> Casa
               </button>
-              <button type="button" className={`chip${!isHome ? ' is-active' : ''}`} onClick={() => setIsHome(false)}>
+              <button type="button" className={`chip${isHome === false ? ' is-active' : ''}`} onClick={() => setIsHome(false)}>
                 <Plane size={13} /> Fuera
+              </button>
+              <button type="button" className={`chip${isHome == null ? ' is-active' : ''}`} onClick={() => setIsHome(null)}>
+                Sin confirmar
               </button>
             </div>
           </div>
@@ -395,9 +410,22 @@ export default function MatchModal({ match, opponents, onClose, onSaved, onGoToR
         <hr className="divider" />
         <h4 style={{ fontSize: 13.5, color: 'var(--ink-700)' }}>Informe del partido</h4>
 
+        {!npaMatch && (
+          <div className="field">
+            <label className="field__label">Marcador <span className="field__optional">(si no hay informe de NPA STATS)</span></label>
+            <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+              <span>{nombreNuestro()}</span>
+              <input type="number" min={0} max={99} value={golesF} onChange={(e) => setGolesF(e.target.value)} aria-label="Goles nuestros" style={{ width: 64 }} />
+              <span>-</span>
+              <input type="number" min={0} max={99} value={golesC} onChange={(e) => setGolesC(e.target.value)} aria-label="Goles del rival" style={{ width: 64 }} />
+              <span>{opponent?.name || 'Rival'}</span>
+            </div>
+            <p className="section-hint">Cuenta para los puntos y la clasificación. Cuando llegue el informe de NPA STATS, manda el informe.</p>
+          </div>
+        )}
         <div className="field">
           <label className="field__label">Resultado</label>
-          <input type="text" value={resultText} onChange={(e) => setResultText(e.target.value)} placeholder="Ej. Noia 4 - 2 Rival" />
+          <input type="text" value={resultText} onChange={(e) => setResultText(e.target.value)} placeholder={`Ej. ${nombreNuestro()} 4 - 2 Rival`} />
         </div>
 
         <div className="field">

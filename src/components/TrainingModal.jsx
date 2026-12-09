@@ -15,7 +15,7 @@ function HeaderRpe({ fecha }) {
   return (
     <span
       className="row"
-      style={{ gap: 4, fontSize: 13, fontWeight: 700, color: 'var(--red-600)', flexShrink: 0 }}
+      style={{ gap: 4, fontSize: 13, fontWeight: 700, color: 'var(--accent-600)', flexShrink: 0 }}
       title={`RPE medio de la sesión · ${count} respuesta${count === 1 ? '' : 's'}`}
     >
       <Flame size={14} />

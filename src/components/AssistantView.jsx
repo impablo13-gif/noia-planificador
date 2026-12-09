@@ -26,7 +26,7 @@ function buildDataSummary() {
 
   lines.push('### Próximo partido')
   if (nextMatch) {
-    lines.push(`- ${nextMatch.competition}${nextMatch.jornada ? ` (jornada ${nextMatch.jornada})` : ''}, ${formatDateLong(new Date(nextMatch.date + 'T00:00:00'))}, ${nextMatch.isHome ? 'en casa' : 'fuera'}.`)
+    lines.push(`- ${nextMatch.competition}${nextMatch.jornada ? ` (jornada ${nextMatch.jornada})` : ''}, ${formatDateLong(new Date(nextMatch.date + 'T00:00:00'))}, ${nextMatch.isHome === true ? 'en casa' : nextMatch.isHome === false ? 'fuera' : 'sede por confirmar'}.`)
     lines.push(`- Rival: ${nextOpponent ? nextOpponent.name : 'por confirmar'}.`)
     if (nextOpponent?.scouting) {
       const s = nextOpponent.scouting
@@ -58,7 +58,7 @@ function buildDataSummary() {
   ].filter(([, v]) => v?.trim())
   if (modeloLines.length > 0) {
     lines.push('')
-    lines.push('### Modelo de Juego del club (definido por Pablo, no lo inventes)')
+    lines.push('### Modelo de Juego del club (definido por el entrenador, no lo inventes)')
     modeloLines.forEach(([label, v]) => lines.push(`- ${label}: ${v.trim()}`))
   }
 
@@ -73,7 +73,7 @@ function buildDataSummary() {
       return acc
     }, {})
     lines.push(`- Por posición: ${Object.entries(porPosicion).map(([k, v]) => `${k}: ${v}`).join(', ')}`)
-    // Las tarjetas reales vienen de los partidos importados de NPA Stats; el
+    // Las tarjetas reales vienen de los partidos importados de Quinteto; el
     // campo manual `p.stats` (solo se rellena al importar un JSON de plantilla)
     // se usa únicamente si ese jugador aún no tiene ningún partido importado,
     // para no contar dos veces las mismas tarjetas.
@@ -129,9 +129,9 @@ export default function AssistantView() {
   const fullPrompt = useMemo(() => {
     const parts = [assistantPrompt, dataSummary]
     if (question.trim()) {
-      parts.push(`## Pregunta de Pablo\n\n${question.trim()}`)
+      parts.push(`## Pregunta del entrenador\n\n${question.trim()}`)
     } else {
-      parts.push('## Pregunta de Pablo\n\nDame tu valoración y recomendaciones para esta semana.')
+      parts.push('## Pregunta del entrenador\n\nDame tu valoración y recomendaciones para esta semana.')
     }
     return parts.join('\n\n')
   }, [dataSummary, question])

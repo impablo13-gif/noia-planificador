@@ -26,7 +26,7 @@ function rivalCalendarLabel(opponents, id) {
   return o.siglas || o.name
 }
 
-const COMPETITION_EVENT_CLASS = { Liga: 'is-comp-liga', Amistoso: 'is-comp-amistoso', Copa: 'is-comp-copa' }
+const COMPETITION_EVENT_CLASS = { Liga: 'is-comp-liga', Amistoso: 'is-comp-amistoso', Copa: 'is-comp-copa', Campeonato: 'is-comp-liga' }
 
 function isEmptyDay(events) {
   return !events || (events.trainings.length === 0 && events.matches.length === 0)
@@ -155,7 +155,7 @@ export default function CalendarView({ onGoToRival }) {
                         <span key={m.id} className={`calendar-event calendar-event--match ${COMPETITION_EVENT_CLASS[m.competition] || 'is-comp-amistoso'}`}>
                           <span className="calendar-event__shield">
                             <PlayerAvatar fileId={opponents.find((o) => o.id === m.opponentId)?.shieldFileId} size="sm" />
-                            <span className="calendar-event__venue">{m.isHome ? '🏠' : '✈️'}</span>
+                            <span className="calendar-event__venue">{m.isHome === true ? '🏠' : m.isHome === false ? '✈️' : '❔'}</span>
                           </span>
                           <span className="calendar-event__rival" title={rivalName(opponents, m.opponentId)}>{rivalCalendarLabel(opponents, m.opponentId)}</span>
                         </span>

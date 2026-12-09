@@ -130,7 +130,7 @@ export default function OpponentModal({ opponent, onClose, onSaved, onGoToAnalis
                       style={{ width: '100%', border: 'none', cursor: 'pointer', textAlign: 'left' }}
                       onClick={() => onGoToAnalisis?.(p.id)}
                     >
-                      <Video size={14} color="var(--red-600)" />
+                      <Video size={14} color="var(--accent-600)" />
                       <span style={{ flex: 1 }}>{p.nombre}</span>
                       <span className="text-muted">{n} evento{n === 1 ? '' : 's'}</span>
                       <ChevronRight size={14} color="var(--ink-300)" />

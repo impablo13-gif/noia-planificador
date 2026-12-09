@@ -2,6 +2,7 @@
 // con autofiltro en la cabecera para poder filtrar/ordenar por cualquier
 // columna directamente en Excel (posición, goles, minutos…).
 import * as XLSXStyle from 'xlsx-js-style'
+import { toISODate } from './dateUtils.js'
 
 const COLUMNS = [
   { key: 'dorsal', label: 'Dorsal', wch: 8 },
@@ -47,5 +48,5 @@ export function exportPlayerStatsToExcel(rows, teamLabel) {
   const wb = XLSXStyle.utils.book_new()
   XLSXStyle.utils.book_append_sheet(wb, ws, 'Jugadores')
   const nameBase = (teamLabel || 'noia').toString().replace(/[\\/:*?"<>|]/g, '').trim() || 'noia'
-  XLSXStyle.writeFile(wb, `${nameBase}_jugadores_${new Date().toISOString().slice(0, 10)}.xlsx`)
+  XLSXStyle.writeFile(wb, `${nameBase}_jugadores_${toISODate(new Date())}.xlsx`)
 }

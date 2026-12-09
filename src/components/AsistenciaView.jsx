@@ -1,8 +1,11 @@
+import { equipoPorDefecto, jugadoresNuestros } from '../marca.js'
 import { useState, useMemo } from 'react'
 import { ChevronLeft, ChevronRight, ClipboardCheck, Users, Dumbbell, Trophy } from 'lucide-react'
 import { getMonthMatrix, dowLabels, monthLabel, toISODate } from '../dateUtils.js'
 import { getEventsInRange } from '../eventsEngine.js'
-import { getPlayers, getAsistenciaForDate } from '../db.js'
+import { getPlayers, getAsistenciaForDate, getAsistencia } from '../db.js'
+import SugerenciasPanel from './SugerenciasPanel.jsx'
+import { cambioAsistencia } from '../ideasRoles.js'
 import AsistenciaModal from './AsistenciaModal.jsx'
 import PageHeader from './PageHeader.jsx'
 
@@ -13,12 +16,20 @@ export default function AsistenciaView() {
   const [opening, setOpening] = useState(null)
   const [equipoFilter, setEquipoFilter] = useState(null)
 
-  const players = getPlayers()
+  const players = jugadoresNuestros(getPlayers())
   const equipos = [...new Set(players.map((p) => p.equipo).filter(Boolean))]
-  const defaultEquipo = equipos.find((eq) => /juvenil/i.test(eq)) || equipos[0] || null
+  const defaultEquipo = equipoPorDefecto(equipos)
   const activeEquipo = equipoFilter && equipos.includes(equipoFilter) ? equipoFilter : defaultEquipo
   const equipoPlayers = activeEquipo ? players.filter((p) => p.equipo === activeEquipo) : players
 
+  const hoyISO = toISODate(today)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const cambiosAsistencia = useMemo(() => cambioAsistencia({ asistencia: getAsistencia(), players: equipoPlayers, hoy: hoyISO }).map((c) => ({
+    clave: `asist-${c.player.id}-${hoyISO}`,
+    nivel: 'media',
+    texto: `${c.player.nombre}: asistencia del ${c.antes}% al ${c.ahora}% en las últimas 4 semanas${c.seguidas > 1 ? ` (${c.seguidas} faltas seguidas)` : ''}.`,
+    detalle: 'Puede haber una razón ajena (exámenes, trabajo, familia). Conviene preguntar con calma, sin presionar.',
+  })), [activeEquipo, refreshKey, hoyISO])
   const weeks = useMemo(() => getMonthMatrix(cursor.getFullYear(), cursor.getMonth()), [cursor])
   const rangeStart = weeks[0][0]
   const rangeEnd = weeks[weeks.length - 1][6]
@@ -58,6 +69,8 @@ export default function AsistenciaView() {
         </div>
       )}
 
+      <SugerenciasPanel modulo="asistencia-patron" titulo="Cambios en la asistencia" items={cambiosAsistencia} />
+
       {sessions.length === 0 ? (
         <div className="empty-state">
           <ClipboardCheck size={32} />
@@ -81,7 +94,7 @@ export default function AsistenciaView() {
                 <span className="text-muted" style={{ minWidth: 90 }}>{dowLabels()[(new Date(s.fecha).getDay() + 6) % 7]} {s.fecha.slice(8, 10)}/{s.fecha.slice(5, 7)}</span>
                 <span className="row" style={{ flex: 1, gap: 8 }}>
                   {s.kind === 'partido'
-                    ? <Trophy size={14} color="var(--red-600)" />
+                    ? <Trophy size={14} color="var(--accent-600)" />
                     : <Dumbbell size={14} color="var(--blue-600)" />}
                   {s.label}
                 </span>

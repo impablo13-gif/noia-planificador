@@ -7,7 +7,7 @@ import {
 } from '../db.js'
 import VideoDrawOverlay from './VideoDrawOverlay.jsx'
 
-const PALETTE = ['var(--blue-600)', 'var(--success-600)', 'var(--danger-600)', 'var(--violet-600)', 'var(--warn-600)', 'var(--gold-600)', 'var(--orange-600)', 'var(--red-600)']
+const PALETTE = ['var(--blue-600)', 'var(--success-600)', 'var(--danger-600)', 'var(--violet-600)', 'var(--warn-600)', 'var(--gold-600)', 'var(--orange-600)', 'var(--accent-600)']
 
 // "Pausa enfática": cuando un evento en presentación lleva nota, se puede
 // categorizar para que se resalte con un color distinto en pantalla al
@@ -39,9 +39,11 @@ export default function AnalisisProjectPanel({ proyecto, onChanged, initialEvent
   const [presentando, setPresentando] = useState(false)
   const [clipIndex, setClipIndex] = useState(0)
   const [narracionUrl, setNarracionUrl] = useState(null)
+  const [narracionExt, setNarracionExt] = useState('webm')
   const players = getPlayers()
 
-  function handleRecorded(url) {
+  function handleRecorded(url, ext = 'webm') {
+    setNarracionExt(ext)
     setNarracionUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev)
       return url
@@ -221,13 +223,13 @@ export default function AnalisisProjectPanel({ proyecto, onChanged, initialEvent
       {narracionUrl && (
         <div className="card">
           <div className="row" style={{ gap: 9, marginBottom: 8 }}>
-            <div className="icon-chip" style={{ '--chip-color': 'var(--red-600)' }}><Download size={15} /></div>
+            <div className="icon-chip" style={{ '--chip-color': 'var(--accent-600)' }}><Download size={15} /></div>
             <h4 style={{ margin: 0, fontSize: 14 }}>Grabación narrada lista</h4>
           </div>
           {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
           <video src={narracionUrl} controls style={{ width: '100%', maxHeight: 320, borderRadius: 'var(--radius-md)', background: '#000', marginBottom: 10 }} />
           <div className="row" style={{ gap: 8 }}>
-            <a href={narracionUrl} download={`narracion-${proyecto.nombre}.webm`} className="btn btn-primary btn-sm">
+            <a href={narracionUrl} download={`narracion-${proyecto.nombre}.${narracionExt}`} className="btn btn-primary btn-sm">
               <Download size={13} />
               Descargar
             </a>

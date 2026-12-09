@@ -1,7 +1,7 @@
 // Marcador de "fases de gol" de la temporada, al estilo del informe de
 // Emanuel Santoro: donuts + barras de comparación + tabla coloreada por
 // categoría (a favor / en contra, fila de TOTALES y una fila por partido).
-// Todo sale de goalEvents[].phase, que NPA Stats ya etiqueta gol a gol -- no
+// Todo sale de goalEvents[].phase, que Quinteto ya etiqueta gol a gol -- no
 // hace falta teclear nada aparte, solo tener los partidos importados.
 import { useState } from 'react'
 import { FileSpreadsheet, PieChart, Search, Pencil, Plus, Trash2, Goal, ShieldAlert } from 'lucide-react'
@@ -39,7 +39,7 @@ function GoalEventsEditor({ matchId, goalEvents, onChanged }) {
   return (
     <div className="card" style={{ marginBottom: 14 }}>
       <div className="leaderboard-card__head">
-        <div className="icon-chip" style={{ '--chip-color': 'var(--red-600)' }}><PieChart size={15} /></div>
+        <div className="icon-chip" style={{ '--chip-color': 'var(--accent-600)' }}><PieChart size={15} /></div>
         <h4>Goles del partido, gol a gol</h4>
       </div>
       {events.length === 0 && !addingType && (
@@ -48,7 +48,7 @@ function GoalEventsEditor({ matchId, goalEvents, onChanged }) {
       <div className="stack" style={{ gap: 6, marginBottom: 10 }}>
         {events.map((ev) => (
           <div key={ev.id} className="row" style={{ gap: 8, alignItems: 'center' }}>
-            {ev.type === 'for' ? <Goal size={14} color="var(--red-600)" /> : <ShieldAlert size={14} color="var(--blue-600)" />}
+            {ev.type === 'for' ? <Goal size={14} color="var(--accent-600)" /> : <ShieldAlert size={14} color="var(--blue-600)" />}
             <span style={{ fontSize: 12.5, width: 90, flexShrink: 0, color: 'var(--ink-500)' }}>{ev.type === 'for' ? 'A favor' : 'En contra'}</span>
             {ev.authorName && <span style={{ fontSize: 12.5, flexShrink: 0 }}>{ev.authorName}</span>}
             <select value={ev.phase || ''} onChange={(e) => handlePhaseChange(ev.id, e.target.value)} style={{ fontSize: 12.5, padding: '4px 6px', marginLeft: 'auto' }}>
@@ -186,7 +186,7 @@ export default function FaseGolStats({ matches, teamLabel, onChanged }) {
     return (
       <div className="card">
         <div className="leaderboard-card__head">
-          <div className="icon-chip" style={{ '--chip-color': 'var(--red-600)' }}><PieChart size={15} /></div>
+          <div className="icon-chip" style={{ '--chip-color': 'var(--accent-600)' }}><PieChart size={15} /></div>
           <h4>Fases de gol</h4>
         </div>
         <p className="text-muted" style={{ fontSize: 12.5 }}>Sin datos de fase todavía.</p>
@@ -197,7 +197,7 @@ export default function FaseGolStats({ matches, teamLabel, onChanged }) {
   return (
     <div style={{ marginBottom: 20 }}>
       <div className="fasegol-donuts">
-        <DonutCard title="¿De qué fase vienen nuestros goles?" totals={totalsFor} chipColor="var(--red-600)" />
+        <DonutCard title="¿De qué fase vienen nuestros goles?" totals={totalsFor} chipColor="var(--accent-600)" />
         <DonutCard title="¿De qué fase vienen los goles del rival?" totals={totalsAgainst} chipColor="var(--blue-600)" />
       </div>
 
@@ -216,7 +216,7 @@ export default function FaseGolStats({ matches, teamLabel, onChanged }) {
       <div className="card">
         <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
           <div className="leaderboard-card__head" style={{ margin: 0 }}>
-            <div className="icon-chip" style={{ '--chip-color': 'var(--red-600)' }}><PieChart size={15} /></div>
+            <div className="icon-chip" style={{ '--chip-color': 'var(--accent-600)' }}><PieChart size={15} /></div>
             <h4>Marcador de fases, partido a partido</h4>
             {editableMatch && (
               <button

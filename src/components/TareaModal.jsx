@@ -12,9 +12,22 @@ export default function TareaModal({ tarea, onClose, onSaved }) {
   const [descripcion, setDescripcion] = useState(tarea?.descripcion || '')
   const [fotoFileId, setFotoFileId] = useState(tarea?.fotoFileId || null)
   const [videoUrl, setVideoUrl] = useState(tarea?.videoUrl || '')
+  // Ficha completa (opcional): lo que traen las tareas importadas de una
+  // biblioteca propia; todo editable, nada obligatorio.
+  const [ficha, setFicha] = useState({
+    objetivo: tarea?.objetivo || '', espacio: tarea?.espacio || '', duracion: tarea?.duracion || '', jugadores: tarea?.jugadores || '',
+    estrategia: tarea?.estrategia || '', situacion: tarea?.situacion || '', accionTactica: tarea?.accionTactica || '',
+    pautas: (tarea?.pautas || []).join('\n'),
+  })
+  const [verFicha, setVerFicha] = useState(() => !!(tarea?.objetivo || tarea?.pautas?.length || tarea?.espacio))
+  const setF = (patch) => setFicha((f) => ({ ...f, ...patch }))
 
   function handleSave() {
-    const patch = { nombre: nombre.trim(), contenido: contenido.trim(), momento, descripcion: descripcion.trim(), fotoFileId, videoUrl: videoUrl.trim() }
+    const patch = {
+      nombre: nombre.trim(), contenido: contenido.trim(), momento, descripcion: descripcion.trim(), fotoFileId, videoUrl: videoUrl.trim(),
+      ...ficha, duracion: ficha.duracion === '' ? '' : Number(ficha.duracion), jugadores: ficha.jugadores === '' ? '' : Number(ficha.jugadores),
+      pautas: ficha.pautas.split('\n').map((x) => x.trim()).filter(Boolean),
+    }
     if (isNew) addTarea(patch)
     else updateTarea(tarea.id, patch)
     onSaved()
@@ -71,6 +84,25 @@ export default function TareaModal({ tarea, onClose, onSaved }) {
           <label className="field__label">Descripción <span className="field__optional">(opcional)</span></label>
           <textarea value={descripcion} onChange={(e) => setDescripcion(e.target.value)} placeholder="Organización, reglas, variantes…" />
         </div>
+
+        <button type="button" className="link-btn" onClick={() => setVerFicha((v) => !v)}>{verFicha ? 'Ocultar ficha completa' : 'Ficha completa (opcional): objetivo, espacio, tiempo, pautas…'}</button>
+        {verFicha && (
+          <div className="tarea-ficha stack">
+            <div className="field"><label className="field__label">Objetivo</label><input value={ficha.objetivo} onChange={(e) => setF({ objetivo: e.target.value })} /></div>
+            <div className="grid cols-3">
+              <div className="field"><label className="field__label">Espacio</label><input value={ficha.espacio} onChange={(e) => setF({ espacio: e.target.value })} placeholder="28X20" /></div>
+              <div className="field"><label className="field__label">Tiempo (min)</label><input type="number" min={0} value={ficha.duracion} onChange={(e) => setF({ duracion: e.target.value })} /></div>
+              <div className="field"><label className="field__label">Nº jugadores</label><input type="number" min={0} value={ficha.jugadores} onChange={(e) => setF({ jugadores: e.target.value })} /></div>
+            </div>
+            <div className="grid cols-3">
+              <div className="field"><label className="field__label">Estrategia</label><input value={ficha.estrategia} onChange={(e) => setF({ estrategia: e.target.value })} placeholder="Situaciones reducidas" /></div>
+              <div className="field"><label className="field__label">Situación de juego</label><input value={ficha.situacion} onChange={(e) => setF({ situacion: e.target.value })} placeholder="Sectorial" /></div>
+              <div className="field"><label className="field__label">Intención táctica</label><input value={ficha.accionTactica} onChange={(e) => setF({ accionTactica: e.target.value })} placeholder="2 vs 2" /></div>
+            </div>
+            <div className="field"><label className="field__label">Pautas (una por línea)</label><textarea rows={5} value={ficha.pautas} onChange={(e) => setF({ pautas: e.target.value })} /></div>
+            {tarea?.origen && <p className="muted" style={{ fontSize: 12, margin: 0 }}>Importada de: {tarea.origen}</p>}
+          </div>
+        )}
 
         <div className="field">
           <label className="field__label">Diagrama o foto <span className="field__optional">(opcional)</span></label>

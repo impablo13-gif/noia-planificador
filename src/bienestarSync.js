@@ -148,7 +148,7 @@ function tokenOverlapScore(sheetTokens, rosterTokens) {
 // Si nada desempata con claridad, no empareja — mejor dejarlo sin responder
 // (aparece en el resumen de la sincronización, resoluble a mano una vez con
 // `resolveUnmatchedName`) que asignarle datos de otro jugador.
-function matchPlayer(players, sheetName, aliases) {
+export function matchPlayer(players, sheetName, aliases) {
   const norm = foldName(sheetName)
   if (!norm) return null
 

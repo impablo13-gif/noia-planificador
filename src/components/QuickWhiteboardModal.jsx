@@ -25,29 +25,28 @@ function Court() {
   const xR = W - MARGIN
   const leftArea = `M ${MARGIN},${cy - GOAL_HALF - AREA_R} A ${AREA_R},${AREA_R} 0 0,1 ${MARGIN + AREA_R},${cy - GOAL_HALF} L ${MARGIN + AREA_R},${cy + GOAL_HALF} A ${AREA_R},${AREA_R} 0 0,1 ${MARGIN},${cy + GOAL_HALF + AREA_R}`
   const rightArea = `M ${xR},${cy - GOAL_HALF - AREA_R} A ${AREA_R},${AREA_R} 0 0,0 ${xR - AREA_R},${cy - GOAL_HALF} L ${xR - AREA_R},${cy + GOAL_HALF} A ${AREA_R},${AREA_R} 0 0,0 ${xR},${cy + GOAL_HALF + AREA_R}`
-  // Campo en un tono neutro (no rojo ni azul) para que las fichas de "Jugador"
-  // (rojas) y "Rival" (azules) se lean claras las dos — con un fondo de
-  // cancha azul o roja, la ficha de ese mismo color se camuflaba encima.
+  // Parquet claro (neutro: ni rojo ni azul, así se leen las dos fichas) con
+  // líneas oscuras, igual que la pizarra táctica.
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', background: '#3a4750' }}>
-      <rect x={MARGIN} y={MARGIN} width={W - MARGIN * 2} height={H - MARGIN * 2} fill="none" stroke="#fff" strokeWidth="2" />
-      <line x1={W / 2} y1={MARGIN} x2={W / 2} y2={H - MARGIN} stroke="#fff" strokeWidth="2" />
-      <circle cx={W / 2} cy={cy} r="60" fill="none" stroke="#fff" strokeWidth="2" />
-      <circle cx={W / 2} cy={cy} r="2.5" fill="#fff" />
-      <path d={leftArea} fill="rgba(255,255,255,0.06)" stroke="#fff" strokeWidth="2" />
-      <path d={rightArea} fill="rgba(255,255,255,0.06)" stroke="#fff" strokeWidth="2" />
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', background: 'repeating-linear-gradient(0deg, #ecd7b0 0 14px, #d6b98a 14px 15px, #e7cfa4 15px 29px, #d6b98a 29px 30px)' }}>
+      <rect x={MARGIN} y={MARGIN} width={W - MARGIN * 2} height={H - MARGIN * 2} fill="none" stroke="#23324a" strokeWidth="2" />
+      <line x1={W / 2} y1={MARGIN} x2={W / 2} y2={H - MARGIN} stroke="#23324a" strokeWidth="2" />
+      <circle cx={W / 2} cy={cy} r="60" fill="none" stroke="#23324a" strokeWidth="2" />
+      <circle cx={W / 2} cy={cy} r="2.5" fill="#23324a" />
+      <path d={leftArea} fill="rgba(35,50,74,0.05)" stroke="#23324a" strokeWidth="2" />
+      <path d={rightArea} fill="rgba(35,50,74,0.05)" stroke="#23324a" strokeWidth="2" />
       {/* puntos de penalti (6 m y 10 m) */}
-      <circle cx={MARGIN + AREA_R} cy={cy} r="2.5" fill="#fff" />
-      <circle cx={xR - AREA_R} cy={cy} r="2.5" fill="#fff" />
-      <circle cx={MARGIN + 200} cy={cy} r="2.5" fill="#fff" />
-      <circle cx={xR - 200} cy={cy} r="2.5" fill="#fff" />
+      <circle cx={MARGIN + AREA_R} cy={cy} r="2.5" fill="#23324a" />
+      <circle cx={xR - AREA_R} cy={cy} r="2.5" fill="#23324a" />
+      <circle cx={MARGIN + 200} cy={cy} r="2.5" fill="#23324a" />
+      <circle cx={xR - 200} cy={cy} r="2.5" fill="#23324a" />
     </svg>
   )
 }
 
 function Token({ token, onDrag, onRemove }) {
   const isBall = token.type === 'balon'
-  const size = isBall ? 16 : 26
+  const size = isBall ? 14 : 22
   function handlePointerDown(e) {
     e.stopPropagation()
     e.currentTarget.setPointerCapture(e.pointerId)

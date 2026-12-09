@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Compass, Plus, Trash2, ExternalLink, Link2 } from 'lucide-react'
-import { getModeloJuego, updateModeloJuego, addModeloJuegoVideo, removeModeloJuegoVideo } from '../db.js'
+import { Compass, Plus, Trash2, ExternalLink, Link2, UploadCloud, FileText, Film } from 'lucide-react'
+import { getModeloJuego, updateModeloJuego, addModeloJuegoVideo, removeModeloJuegoVideo, getFile, getDocumentos } from '../db.js'
 import PageHeader from './PageHeader.jsx'
+import PrincipiosModelo from './PrincipiosModelo.jsx'
 
 const SECCIONES = [
   { key: 'identidad', label: 'Identidad', placeholder: 'Cómo queremos que juegue el equipo, en una idea — el porqué de todo lo demás…' },
@@ -16,7 +17,15 @@ const SECCIONES = [
 // rival (eso vive en Rivales) — pensado para ser algo estable que se revisa
 // y afina a lo largo de la temporada, no para cada partido. Cada sección
 // puede llevar vídeos de referencia (propios o de YouTube) enlazados.
-export default function ModeloJuegoView() {
+async function abrirArchivo(fileId) {
+  const rec = await getFile(fileId)
+  if (!rec) { window.alert('El archivo ya no está en este navegador.'); return }
+  const url = URL.createObjectURL(rec.blob)
+  window.open(url, '_blank', 'noopener')
+  setTimeout(() => URL.revokeObjectURL(url), 60000)
+}
+
+export default function ModeloJuegoView({ onNavigate }) {
   const [refreshKey, setRefreshKey] = useState(0)
   const [seccionFiltro, setSeccionFiltro] = useState(SECCIONES[0].key)
   const [nuevoTitulo, setNuevoTitulo] = useState('')
@@ -43,16 +52,34 @@ export default function ModeloJuegoView() {
   }
 
   const videosSeccion = modelo.videos.filter((v) => v.seccion === seccionFiltro)
+  const documentosModelo = getDocumentos().filter((d) => (d.etiquetas || []).includes('Modelo de juego'))
 
   return (
     <div>
-      <PageHeader icon={Compass} title="Modelo de juego" hint="La identidad táctica del equipo — se revisa y afina durante la temporada, no partido a partido" />
+      <PageHeader icon={Compass} title="Modelo de juego" hint="La identidad táctica del equipo — se revisa y afina durante la temporada, no partido a partido">
+        {onNavigate && <button type="button" className="btn btn-secondary btn-sm" onClick={() => onNavigate('importar-docs')}><UploadCloud size={14} /> Importar .pptx / .docx</button>}
+      </PageHeader>
+      {documentosModelo.length > 0 && (
+        <div className="card" style={{ marginBottom: 16 }}>
+          <h4 style={{ margin: '0 0 8px', fontSize: 14 }}><FileText size={14} /> Documentos del modelo</h4>
+          <div className="chip-group">
+            {documentosModelo.map((d) => (
+              <button key={d.id} type="button" className="mini-chip" onClick={() => (d.fileId ? abrirArchivo(d.fileId) : window.open(d.url, '_blank', 'noopener'))} title={d.notas}>
+                <FileText size={13} /> {d.nombre}{d.seccionModelo ? <span className="muted"> · {SECCIONES.find((s) => s.key === d.seccionModelo)?.label}</span> : null}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <PrincipiosModelo onNavigate={onNavigate} />
 
       <div className="grid cols-2">
         {SECCIONES.map((s) => (
           <div key={s.key} className="field">
             <label className="field__label">{s.label}</label>
             <textarea
+              key={`${s.key}-${refreshKey}-${(modelo[s.key] || '').length}`}
               defaultValue={modelo[s.key]}
               onBlur={(e) => updateModeloJuego({ [s.key]: e.target.value })}
               placeholder={s.placeholder}
@@ -85,10 +112,17 @@ export default function ModeloJuegoView() {
           <div className="stack" style={{ gap: 4, marginBottom: 10 }}>
             {videosSeccion.map((v) => (
               <div key={v.id} className="row" style={{ gap: 8, padding: '4px 0' }}>
-                <a href={v.url} target="_blank" rel="noreferrer" className="row" style={{ gap: 6, flex: 1, textDecoration: 'none' }}>
-                  <ExternalLink size={13} color="var(--blue-600)" />
-                  {v.titulo}
-                </a>
+                {v.fileId ? (
+                  <button type="button" className="link-btn row" style={{ gap: 6, flex: 1 }} onClick={() => abrirArchivo(v.fileId)}>
+                    <Film size={13} color="var(--blue-600)" />
+                    {v.titulo}
+                  </button>
+                ) : (
+                  <a href={v.url} target="_blank" rel="noreferrer" className="row" style={{ gap: 6, flex: 1, textDecoration: 'none' }}>
+                    <ExternalLink size={13} color="var(--blue-600)" />
+                    {v.titulo}
+                  </a>
+                )}
                 <button type="button" className="btn btn-ghost btn-sm btn-icon" onClick={() => handleRemoveVideo(v.id)}>
                   <Trash2 size={13} color="var(--danger-600)" />
                 </button>

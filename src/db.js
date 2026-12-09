@@ -2,6 +2,9 @@
 // (fotos, escudos, PDFs de sesiones/informes). No hay servidor: todo vive en este navegador.
 
 import { toISODate } from './dateUtils.js'
+import { TESTS_POR_DEFECTO } from './evaluaciones.js'
+import { EQUIPOS_CLUB_POR_DEFECTO } from './movimientos.js'
+import { prefijoEspacio } from './espacios.js'
 
 const KEYS = {
   seeded: 'noia-plan:seeded',
@@ -30,6 +33,41 @@ const KEYS = {
   playbookJugadas: 'noia-plan:playbookJugadas',
   tareas: 'noia-plan:tareas',
   mercadoJugadores: 'noia-plan:mercadoJugadores',
+  organizacion: 'noia-plan:organizacion',
+  disponibilidad: 'noia-plan:disponibilidad',
+  actividad: 'noia-plan:actividad',
+  pizarraAcciones: 'noia-plan:pizarraAcciones',
+  generadorFavoritos: 'noia-plan:generadorFavoritos',
+  evaluacionTests: 'noia-plan:evaluacionTests',
+  evaluacionSesiones: 'noia-plan:evaluacionSesiones',
+  sesiones: 'noia-plan:sesiones',
+  jugadoresExternos: 'noia-plan:jugadoresExternos',
+  movimientos: 'noia-plan:movimientos',
+  documentos: 'noia-plan:documentos',
+  pendientes: 'noia-plan:pendientes',
+  notas: 'noia-plan:notas',
+  avisosOcultos: 'noia-plan:avisosOcultos',
+  memoria: 'noia-plan:memoria',
+  automatizaciones: 'noia-plan:automatizaciones',
+  analisisAtalaya: 'noia-plan:analisisAtalaya',
+  proyectos: 'noia-plan:proyectos',
+  seleccion: 'noia-plan:seleccion',
+  informesGuardados: 'noia-plan:informesGuardados',
+  informeGrupal: 'noia-plan:informeGrupal',
+  diario: 'noia-plan:diario',
+  material: 'noia-plan:material',
+  gastos: 'noia-plan:gastos',
+  videoInicios: 'noia-plan:videoInicios',
+  prepFisica: 'noia-plan:prepFisica',
+  segundo: 'noia-plan:segundo',
+  planSemanal: 'noia-plan:planSemanal',
+}
+
+// Perfiles por equipo: fuera del equipo principal, cada clave lleva el
+// prefijo de su espacio (los datos del principal no se mueven).
+{
+  const pref = typeof localStorage !== 'undefined' ? prefijoEspacio() : ''
+  if (pref) Object.keys(KEYS).forEach((k) => { KEYS[k] = pref + KEYS[k] })
 }
 
 function readJSON(key, fallback) {
@@ -42,8 +80,23 @@ function readJSON(key, fallback) {
   }
 }
 
+let avisoLlenoMostrado = false
+
+// AUD-007: si el almacenamiento del navegador está lleno, el guardado ya no
+// falla en silencio: se avisa (una vez por sesión) y se relanza el error para
+// que nadie dé por guardado lo que no lo está.
 function writeJSON(key, value) {
-  localStorage.setItem(key, JSON.stringify(value))
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch (e) {
+    const lleno = e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014)
+    if (lleno && !avisoLlenoMostrado && typeof window !== 'undefined') {
+      avisoLlenoMostrado = true
+      window.alert('No se ha podido guardar: el almacenamiento de este navegador está lleno. Haz una copia de seguridad (barra lateral) y libera espacio borrando archivos grandes que ya no necesites.')
+    }
+    throw e
+  }
+  if (key !== KEYS.actividad) registrarActividad(key)
 }
 
 export function uid() {
@@ -221,9 +274,50 @@ export function updatePlayer(id, patch) {
   return next
 }
 
+// AUD-006: al borrar un jugador se limpian también sus datos en el resto de
+// almacenes (asistencia, bienestar, lesiones, disponibilidad, convocatorias,
+// movimientos, alias) y sus archivos. Las estadísticas de partidos importados
+// se conservan: son el acta histórica del partido y van por nombre.
 export function removePlayer(id) {
+  const player = getPlayers().find((p) => p.id === id)
   const next = getPlayers().filter((p) => p.id !== id)
   savePlayers(next)
+
+  const asistencia = getAsistencia()
+  let cambio = false
+  Object.values(asistencia).forEach((dia) => {
+    if (dia?.estados && id in dia.estados) {
+      delete dia.estados[id]
+      cambio = true
+    }
+  })
+  if (cambio) writeJSON(KEYS.asistencia, asistencia)
+
+  const bienestar = readJSON(KEYS.bienestar, [])
+  if (bienestar.some((e) => e.playerId === id)) writeJSON(KEYS.bienestar, bienestar.filter((e) => e.playerId !== id))
+  const injuries = readJSON(KEYS.injuries, [])
+  if (injuries.some((i) => i.playerId === id)) writeJSON(KEYS.injuries, injuries.filter((i) => i.playerId !== id))
+  const disp = readJSON(KEYS.disponibilidad, {})
+  if (id in disp) {
+    delete disp[id]
+    writeJSON(KEYS.disponibilidad, disp)
+  }
+  const movs = readJSON(KEYS.movimientos, [])
+  if (movs.some((m) => m.playerId === id)) writeJSON(KEYS.movimientos, movs.filter((m) => m.playerId !== id))
+  const matches = readJSON(KEYS.matches, [])
+  if (matches.some((m) => m.convocatoria?.jugadores?.includes(id))) {
+    writeJSON(KEYS.matches, matches.map((m) => (m.convocatoria?.jugadores?.includes(id)
+      ? { ...m, convocatoria: { ...m.convocatoria, jugadores: m.convocatoria.jugadores.filter((x) => x !== id), inicial: (m.convocatoria.inicial || []).filter((x) => x !== id) } }
+      : m)))
+  }
+  ;[KEYS.npaPlayerAliases, KEYS.bienestarAliases].forEach((k) => {
+    const alias = readJSON(k, {})
+    const limpio = Object.fromEntries(Object.entries(alias).filter(([, v]) => v !== id))
+    if (Object.keys(limpio).length !== Object.keys(alias).length) writeJSON(k, limpio)
+  })
+  ;[player?.fotoFileId, player?.fichaFederativaFileId].filter(Boolean).forEach((fileId) => {
+    deleteFile(fileId).catch(() => {})
+  })
   return next
 }
 
@@ -257,29 +351,53 @@ export function setPlayerConcepto(playerId, conceptoId, estado) {
 
 // ---------- Agendas (club y personal, independientes) ----------
 
-function makeAgendaApi(key) {
+// La agenda antigua (club y recordatorios) es ahora una vista del centro de
+// tareas (`pendientes`) filtrada por etiqueta: las pantallas que la usaban
+// siguen funcionando y todo aparece también en Mi Nexo.
+// Mueve al centro de tareas lo que haya en la agenda antigua y la vacía. Sin
+// marca de «ya migrado»: así también entra lo que traiga una copia de
+// seguridad anterior al restaurarla.
+function migrarAgendas() {
+  const hayLegado = [KEYS.agendaClub, KEYS.agendaPersonal].some((k) => readJSON(k, []).length > 0)
+  if (!hayLegado) return
+  const actuales = readJSON(KEYS.pendientes, [])
+  const nuevas = []
+  ;[[KEYS.agendaClub, 'club'], [KEYS.agendaPersonal, 'personal']].forEach(([k, etiqueta]) => {
+    readJSON(k, []).forEach((t) => {
+      if (actuales.some((x) => x.id === t.id)) return
+      nuevas.push({ id: t.id, titulo: t.text, notas: '', estado: t.done ? 'hecha' : 'pendiente', prioridad: 'media', fecha: t.dueDate || '', etiquetas: [etiqueta], relacion: null, subtareas: [], origen: 'agenda', creado: new Date().toISOString() })
+    })
+  })
+  if (nuevas.length) localStorage.setItem(KEYS.pendientes, JSON.stringify([...nuevas, ...actuales]))
+  localStorage.setItem(KEYS.agendaClub, '[]')
+  localStorage.setItem(KEYS.agendaPersonal, '[]')
+}
+
+function makeAgendaApi(etiqueta) {
+  const listar = () => {
+    migrarAgendas()
+    return readJSON(KEYS.pendientes, []).filter((t) => (t.etiquetas || []).includes(etiqueta)).map((t) => ({ id: t.id, text: t.titulo, done: t.estado === 'hecha', dueDate: t.fecha || null }))
+  }
   return {
-    get: () => readJSON(key, []),
+    get: listar,
     add: (text, dueDate) => {
-      const next = [{ id: uid(), text, done: false, dueDate: dueDate || null }, ...readJSON(key, [])]
-      writeJSON(key, next)
-      return next
+      addPendiente({ titulo: text, fecha: dueDate || '', etiquetas: [etiqueta] })
+      return listar()
     },
     toggle: (id) => {
-      const next = readJSON(key, []).map((t) => (t.id === id ? { ...t, done: !t.done } : t))
-      writeJSON(key, next)
-      return next
+      const t = getPendientes().find((x) => x.id === id)
+      if (t) updatePendiente(id, { estado: t.estado === 'hecha' ? 'pendiente' : 'hecha' })
+      return listar()
     },
     remove: (id) => {
-      const next = readJSON(key, []).filter((t) => t.id !== id)
-      writeJSON(key, next)
-      return next
+      removePendiente(id)
+      return listar()
     },
   }
 }
 
-export const agendaClub = makeAgendaApi(KEYS.agendaClub)
-export const agendaPersonal = makeAgendaApi(KEYS.agendaPersonal)
+export const agendaClub = makeAgendaApi('club')
+export const agendaPersonal = makeAgendaApi('personal')
 
 // ---------- Lesiones ----------
 
@@ -309,7 +427,7 @@ export function removeInjury(id) {
   return next
 }
 
-// ---------- Partidos importados de NPA Stats (relojes/rotaciones) ----------
+// ---------- Partidos importados de Quinteto (relojes/rotaciones) ----------
 
 export function getPartidosNpa() {
   return readJSON(KEYS.partidosNpa, [])
@@ -320,14 +438,14 @@ export function savePartidosNpa(list) {
 }
 
 // Upsert por id (clave estable derivada de equipo+fecha del propio export de
-// NPA Stats) para que reimportar el mismo archivo no duplique partidos.
+// Quinteto) para que reimportar el mismo archivo no duplique partidos.
 export function upsertPartidosNpa(nuevos) {
   const current = getPartidosNpa()
   const byId = new Map(current.map((m) => [m.id, m]))
   let added = 0
   let updated = 0
   nuevos.forEach((m) => {
-    if (byId.has(m.id)) updated++
+    if (byId.has(m.id)) { if (byId.get(m.id).editado) return; updated++ } // lo corregido a mano no se pisa al resubir
     else added++
     byId.set(m.id, m)
   })
@@ -342,13 +460,13 @@ export function removePartidoNpa(id) {
 }
 
 // Corrige a mano un dato de un jugador en un partido concreto ya importado
-// de NPA Stats (por si el dato llegó mal, o Pablo quiere ajustarlo) — solo
+// de Quinteto (por si el dato llegó mal, o Pablo quiere ajustarlo) — solo
 // tiene sentido sobre un partido concreto, nunca sobre un agregado de varios.
 export function updatePartidoNpaPlayer(matchId, playerName, patch) {
   const next = getPartidosNpa().map((m) => {
     if (m.id !== matchId) return m
     const players = (m.players || []).map((p) => (p.name === playerName ? { ...p, ...patch } : p))
-    return { ...m, players }
+    return { ...m, editado: true, players }
   })
   savePartidosNpa(next)
   return next
@@ -357,12 +475,12 @@ export function updatePartidoNpaPlayer(matchId, playerName, patch) {
 // Corrige a mano campos propios del partido (resultado final…), no de un
 // jugador — mismo criterio: solo tiene sentido sobre un partido concreto.
 export function updatePartidoNpa(matchId, patch) {
-  const next = getPartidosNpa().map((m) => (m.id === matchId ? { ...m, ...patch } : m))
+  const next = getPartidosNpa().map((m) => (m.id === matchId ? { ...m, editado: true, ...patch } : m))
   savePartidosNpa(next)
   return next
 }
 
-// Añade a mano un jugador a un partido ya importado (por si NPA Stats no lo
+// Añade a mano un jugador a un partido ya importado (por si Quinteto no lo
 // trajo — un despiste al pasar lista, un jugador citado a última hora…), con
 // sus datos a cero para ir corrigiéndolos desde la propia tabla editable.
 export function addPartidoNpaPlayer(matchId, playerName) {
@@ -370,7 +488,7 @@ export function addPartidoNpaPlayer(matchId, playerName) {
     if (m.id !== matchId) return m
     if ((m.players || []).some((p) => p.name === playerName)) return m
     const empty = { name: playerName, goals: 0, assists: 0, shotsOn: 0, shotsOff: 0, shotsPost: 0, saves: 0, fouls: 0, yellow: 0, red: 0, turnovers: 0, recoveries: 0, seconds: 0 }
-    return { ...m, players: [...(m.players || []), empty] }
+    return { ...m, editado: true, players: [...(m.players || []), empty] }
   })
   savePartidosNpa(next)
   return next
@@ -381,33 +499,33 @@ export function addPartidoNpaPlayer(matchId, playerName) {
 export function removePartidoNpaPlayer(matchId, playerName) {
   const next = getPartidosNpa().map((m) => {
     if (m.id !== matchId) return m
-    return { ...m, players: (m.players || []).filter((p) => p.name !== playerName) }
+    return { ...m, editado: true, players: (m.players || []).filter((p) => p.name !== playerName) }
   })
   savePartidosNpa(next)
   return next
 }
 
-// Corrige a mano la fase (u otro campo) de un gol ya importado -- NPA Stats
+// Corrige a mano la fase (u otro campo) de un gol ya importado -- Quinteto
 // etiqueta la fase en directo y a veces se equivoca o se queda "Sin
 // especificar"; solo tiene sentido sobre un partido concreto.
 export function updatePartidoGoalEvent(matchId, eventId, patch) {
   const next = getPartidosNpa().map((m) => {
     if (m.id !== matchId) return m
     const goalEvents = (m.goalEvents || []).map((ev) => (ev.id === eventId ? { ...ev, ...patch } : ev))
-    return { ...m, goalEvents }
+    return { ...m, editado: true, goalEvents }
   })
   savePartidosNpa(next)
   return next
 }
 
-// Añade a mano un gol que NPA Stats no registró (fallo de conexión durante
+// Añade a mano un gol que Quinteto no registró (fallo de conexión durante
 // el partido, gol en propia que se les pasó…), con la fase que se indique;
 // autor y jugadores en pista se pueden completar luego editando el evento.
 export function addPartidoGoalEvent(matchId, { type, phase }) {
   const next = getPartidosNpa().map((m) => {
     if (m.id !== matchId) return m
     const event = { id: uid(), type, phase, authorName: '', onCourt: [] }
-    return { ...m, goalEvents: [...(m.goalEvents || []), event] }
+    return { ...m, editado: true, goalEvents: [...(m.goalEvents || []), event] }
   })
   savePartidosNpa(next)
   return next
@@ -417,14 +535,14 @@ export function addPartidoGoalEvent(matchId, { type, phase }) {
 export function removePartidoGoalEvent(matchId, eventId) {
   const next = getPartidosNpa().map((m) => {
     if (m.id !== matchId) return m
-    return { ...m, goalEvents: (m.goalEvents || []).filter((ev) => ev.id !== eventId) }
+    return { ...m, editado: true, goalEvents: (m.goalEvents || []).filter((ev) => ev.id !== eventId) }
   })
   savePartidosNpa(next)
   return next
 }
 
 // Alias nombre-de-NPA-Stats → jugador y equipo-de-NPA-Stats → equipo de la
-// Plantilla: el nombre/equipo que Pablo escribe en NPA Stats casi nunca
+// Plantilla: el nombre/equipo que Pablo escribe en Quinteto casi nunca
 // coincide letra por letra con la Plantilla (motes, acentos, "NOIA PORTUS
 // APOSTOLI" contra "Juvenil División de Honor"…), así que una vez que los
 // empareja a mano en el aviso de revisión al subir un informe, queda
@@ -526,7 +644,7 @@ export const ASISTENCIA_ESTADOS = [
   { id: 'lesion_presente', label: 'Lesión (en pista)', color: 'var(--warn-600)', bg: 'var(--warn-100)', kinds: ['entreno', 'partido'] },
   { id: 'lesion_ausente', label: 'Lesión (ausente)', color: 'var(--danger-600)', bg: 'var(--danger-100)', kinds: ['entreno', 'partido'] },
   { id: 'filial', label: 'Filial', color: 'var(--blue-600)', bg: 'var(--blue-100)', kinds: ['entreno', 'partido'] },
-  { id: 'primer_equipo', label: '1º Equipo', color: 'var(--red-700)', bg: 'var(--red-100)', kinds: ['entreno', 'partido'] },
+  { id: 'primer_equipo', label: '1º Equipo', color: 'var(--accent-700)', bg: 'var(--accent-100)', kinds: ['entreno', 'partido'] },
   { id: 'juvenil_b', label: 'Juvenil B', color: 'var(--gold-600)', bg: 'var(--gold-100)', kinds: ['entreno'] },
   { id: 'no_convocado', label: 'No convocado', color: 'var(--violet-600)', bg: 'var(--violet-100)', kinds: ['partido'] },
   { id: 'falta', label: 'Falta', color: 'var(--ink-500)', bg: 'var(--gray-100)', kinds: ['entreno', 'partido'] },
@@ -590,7 +708,7 @@ export const DEFAULT_BOTONES = [
   { id: 'presion-rival', label: 'Presión rival', color: 'var(--warn-600)' },
   { id: 'abp-favor', label: 'ABP a favor', color: 'var(--gold-600)' },
   { id: 'abp-contra', label: 'ABP en contra', color: 'var(--orange-600)' },
-  { id: 'gol', label: 'Gol', color: 'var(--red-600)' },
+  { id: 'gol', label: 'Gol', color: 'var(--accent-600)' },
 ]
 
 export function getAnalisisProyectos() {
@@ -803,7 +921,7 @@ export const MERCADO_ESTADOS = [
   { id: 'en_seguimiento', label: 'En seguimiento', color: 'var(--blue-600)', bg: 'var(--blue-100)' },
   { id: 'interesa', label: 'Interesa', color: 'var(--success-600)', bg: 'var(--success-100)' },
   { id: 'contactado', label: 'Contactado', color: 'var(--gold-600)', bg: 'var(--gold-100)' },
-  { id: 'fichado', label: 'Fichado', color: 'var(--red-700)', bg: 'var(--red-100)' },
+  { id: 'fichado', label: 'Fichado', color: 'var(--accent-700)', bg: 'var(--accent-100)' },
   { id: 'descartado', label: 'Descartado', color: 'var(--ink-300)', bg: 'var(--gray-100)' },
 ]
 
@@ -961,4 +1079,725 @@ export async function putFileWithId(id, blob, name, type, createdAt) {
 // aquí queda incluido automáticamente en el backup sin tocar backup.js.
 export function allStorageKeys() {
   return { ...KEYS }
+}
+
+// ---------- Organización (configuración de marca blanca) ----------
+// El producto tiene su propia identidad (brand.js); lo que es del CLIENTE
+// (club, equipo, temporada, color, cuerpo técnico) vive aquí como dato
+// editable, no en el código. Un club nuevo solo rellena esta ficha.
+
+export const ROLES = [
+  { id: 'entrenador', label: 'Entrenador principal' },
+  { id: 'segundo', label: 'Segundo entrenador' },
+  { id: 'analista', label: 'Analista' },
+  { id: 'fisico', label: 'Preparador físico' },
+  { id: 'fisio', label: 'Fisioterapeuta' },
+  { id: 'porteros', label: 'Entrenador de porteros' },
+  { id: 'metodologia', label: 'Metodología / cantera' },
+  { id: 'director', label: 'Director deportivo' },
+  { id: 'scouting', label: 'Scouting' },
+  { id: 'coordinador', label: 'Coordinación' },
+]
+
+// Roles que ven la información sanitaria completa (zona, tipo de lesión,
+// notas). El resto solo ve el estado de disponibilidad y la restricción
+// funcional. OJO: es un filtro de interfaz dentro de un único navegador, no
+// una barrera de seguridad -- sin servidor no existen cuentas reales.
+export const ROLES_SANITARIOS = ['fisio', 'fisico', 'entrenador']
+
+const DEFAULT_ORG = {
+  clubNombre: '',
+  clubCorto: '',
+  equipo: '',
+  equipoCorto: '',
+  temporada: '',
+  colorMarca: '',
+  modoTrabajo: 'solo',
+  pabellonLocal: { nombre: '', direccion: '' },
+  equipacion: '',
+  cicloAmarillas: 0,
+  maxConvocados: 12,
+  equiposClub: EQUIPOS_CLUB_POR_DEFECTO,
+  inicioTemporada: '',
+  maxSesionesSemana: 5,
+  staff: [],
+  herramientas: {},
+  asistentes: {},
+}
+
+export function getOrganizacion() {
+  return { ...DEFAULT_ORG, ...readJSON(KEYS.organizacion, {}) }
+}
+
+export function hasOrganizacion() {
+  return localStorage.getItem(KEYS.organizacion) != null
+}
+
+export function updateOrganizacion(patch) {
+  const next = { ...getOrganizacion(), ...patch }
+  writeJSON(KEYS.organizacion, next)
+  return next
+}
+
+export function addStaffMember(member) {
+  const org = getOrganizacion()
+  return updateOrganizacion({ staff: [...org.staff, { id: uid(), nombre: '', rol: 'entrenador', ...member }] })
+}
+
+export function updateStaffMember(id, patch) {
+  const org = getOrganizacion()
+  return updateOrganizacion({ staff: org.staff.map((m) => (m.id === id ? { ...m, ...patch } : m)) })
+}
+
+export function removeStaffMember(id) {
+  const org = getOrganizacion()
+  return updateOrganizacion({ staff: org.staff.filter((m) => m.id !== id) })
+}
+
+// Perfil activo en ESTE navegador (quién usa la app ahora). Va aparte de la
+// organización porque es una preferencia del dispositivo, no un dato del
+// club, y por eso no entra en la copia de seguridad.
+const PERFIL_KEY = 'nexo:perfil'
+const PERFIL_KEY_ANTIGUA = 'banquillo:perfil'
+
+// Entrenador único (`modoTrabajo: 'solo'`): no hay perfiles que elegir, la
+// persona que usa la app lo es todo y ve todo; el resto de departamentos los
+// cubren los asistentes virtuales.
+// Un perfil = una persona con VARIAS funciones (`roles`) y la perspectiva
+// desde la que trabaja ahora (`perspectiva`). `rol` es su función principal:
+// firma lo que escribe. La perspectiva solo cambia lo que se prioriza en
+// pantalla (accesos, panel, asistente); nunca duplica datos.
+const PERSPECTIVA_KEY = 'nexo:perspectiva'
+
+function leerPerspectiva(roles) {
+  try {
+    const p = localStorage.getItem(PERSPECTIVA_KEY)
+    return p && roles.includes(p) ? p : roles[0]
+  } catch {
+    return roles[0]
+  }
+}
+
+export function getPerfilActivo() {
+  const org = getOrganizacion()
+  if (org.modoTrabajo === 'solo') {
+    const roles = org.misRoles?.length ? org.misRoles : ROLES.map((r) => r.id)
+    return { rol: 'entrenador', roles, perspectiva: leerPerspectiva(roles), staffId: null, solo: true }
+  }
+  let base = { rol: 'entrenador', staffId: null }
+  try {
+    const raw = localStorage.getItem(PERFIL_KEY) ?? localStorage.getItem(PERFIL_KEY_ANTIGUA)
+    if (raw) base = JSON.parse(raw)
+  } catch {
+    // Perfil por defecto.
+  }
+  const miembro = base.staffId ? org.staff.find((m) => m.id === base.staffId) : null
+  const roles = miembro?.roles?.length ? miembro.roles : [miembro?.rol || base.rol]
+  return { ...base, rol: miembro?.rol || base.rol, roles, perspectiva: leerPerspectiva(roles) }
+}
+
+export function setPerspectiva(id) {
+  try {
+    localStorage.setItem(PERSPECTIVA_KEY, id)
+  } catch {
+    // Sin almacenamiento: dura la sesión.
+  }
+}
+
+// Acceso a información sanitaria: basta con que UNA de sus funciones lo sea.
+export function esSanitario(perfil) {
+  return (perfil.roles || [perfil.rol]).some((r) => ROLES_SANITARIOS.includes(r))
+}
+
+export function setPerfilActivo(perfil) {
+  try {
+    localStorage.setItem(PERFIL_KEY, JSON.stringify(perfil))
+  } catch {
+    // Sin almacenamiento el perfil vive solo en memoria durante la sesión.
+  }
+}
+
+export function rolLabel(rolId) {
+  return ROLES.find((r) => r.id === rolId)?.label || rolId
+}
+
+// ---------- Disponibilidad (estado compartido, sin datos clínicos) ----------
+
+export const DISPONIBILIDAD_ESTADOS = [
+  { id: 'disponible', label: 'Disponible', color: 'var(--success-600)', bg: 'var(--success-100)' },
+  { id: 'restricciones', label: 'Con restricciones', color: 'var(--warn-600)', bg: 'var(--warn-100)' },
+  { id: 'seguimiento', label: 'En seguimiento', color: 'var(--blue-600)', bg: 'var(--blue-100)' },
+  { id: 'readaptacion', label: 'Readaptación', color: 'var(--violet-600)', bg: 'var(--violet-100)' },
+  { id: 'no_disponible', label: 'No disponible', color: 'var(--danger-600)', bg: 'var(--danger-100)' },
+]
+
+function getDisponibilidadManual() {
+  return readJSON(KEYS.disponibilidad, {})
+}
+
+export function setDisponibilidad(playerId, { estado, restriccion = '' }) {
+  const all = getDisponibilidadManual()
+  writeJSON(KEYS.disponibilidad, { ...all, [playerId]: { estado, restriccion, fecha: toISODate(new Date()) } })
+}
+
+export function clearDisponibilidad(playerId) {
+  const all = { ...getDisponibilidadManual() }
+  delete all[playerId]
+  writeJSON(KEYS.disponibilidad, all)
+}
+
+// Lo que marque a mano el cuerpo técnico manda; si no hay nada se deduce de
+// Lesiones (Activa -> No disponible, en recuperación -> Readaptación). Así
+// la misma baja no se registra dos veces y el estado manual sirve para
+// matizar ("con restricciones", "en seguimiento").
+export function disponibilidadDe(playerId, injuries = getInjuries()) {
+  const manual = getDisponibilidadManual()[playerId]
+  if (manual) return { ...manual, origen: 'manual' }
+  const lesion = injuries.find((i) => i.playerId === playerId && i.estado !== 'De alta')
+  if (lesion?.estado === 'Activa') return { estado: 'no_disponible', restriccion: '', origen: 'lesion', fecha: lesion.fechaLesion }
+  if (lesion) return { estado: 'readaptacion', restriccion: '', origen: 'lesion', fecha: lesion.fechaLesion }
+  return { estado: 'disponible', restriccion: '', origen: 'defecto' }
+}
+
+// ---------- Registro de actividad ----------
+// Cada escritura deja una línea (qué área cambió, cuándo y desde qué
+// perfil). Las escrituras seguidas del mismo área y perfil en menos de 2
+// minutos se agrupan, para que editar un formulario no llene el registro.
+
+const AREA_POR_CLAVE = {
+  matches: 'Partidos', opponents: 'Rivales', players: 'Plantilla', injuries: 'Lesiones',
+  partidosNpa: 'Estadísticas', bienestar: 'Bienestar', asistencia: 'Asistencia', weeklyGoals: 'Objetivos semanales',
+  analisisProyectos: 'Análisis', analisisEventos: 'Análisis', modeloJuego: 'Modelo de juego', conceptosCatalogo: 'Modelo de juego',
+  playbookCarpetas: 'Playbook', playbookJugadas: 'Playbook', tareas: 'Tareas', mercadoJugadores: 'Mercado',
+  organizacion: 'Organización', disponibilidad: 'Disponibilidad', pizarraAcciones: 'Pizarra táctica',
+  trainingOverrides: 'Entrenamientos', preseasonTrainings: 'Entrenamientos', trainingRule: 'Entrenamientos',
+  agendaClub: 'Agenda del club', agendaPersonal: 'Recordatorios', generadorFavoritos: 'Generador de tareas',
+  evaluacionTests: 'Evaluaciones físicas', evaluacionSesiones: 'Evaluaciones físicas', sesiones: 'Sesiones', jugadoresExternos: 'Movimientos', movimientos: 'Movimientos', documentos: 'Documentos', pendientes: 'Tareas pendientes', notas: 'Notas y decisiones', memoria: 'Memoria del asistente', automatizaciones: 'Automatizaciones', analisisAtalaya: 'Análisis de Atalaya', proyectos: 'Proyectos', seleccion: 'Selección', informesGuardados: 'Informes', informeGrupal: 'Informes', diario: 'Diario del entrenador', material: 'Material', gastos: 'Gastos', videoInicios: 'Vídeo de partidos',
+}
+
+function registrarActividad(storageKey) {
+  const clave = Object.keys(KEYS).find((k) => KEYS[k] === storageKey)
+  const area = AREA_POR_CLAVE[clave]
+  if (!area) return
+  try {
+    const perfil = getPerfilActivo()
+    const now = Date.now()
+    const log = readJSON(KEYS.actividad, [])
+    const last = log[0]
+    if (last && last.area === area && last.rol === perfil.rol && now - last.at < 120000) {
+      log[0] = { ...last, at: now, n: (last.n || 1) + 1 }
+    } else {
+      log.unshift({ area, rol: perfil.rol, staffId: perfil.staffId || null, at: now, n: 1 })
+    }
+    localStorage.setItem(KEYS.actividad, JSON.stringify(log.slice(0, 200)))
+  } catch {
+    // El registro es secundario: si falla (cuota llena) no debe romper el guardado.
+  }
+}
+
+export function getActividad() {
+  return readJSON(KEYS.actividad, [])
+}
+
+// ---------- Pizarra táctica: biblioteca de acciones ----------
+
+export const ACCION_CATEGORIAS = [
+  'Saque de banda', 'Saque de esquina', 'Saque de portería', 'Falta / ABP', 'Superioridad (5x4 / 4x3)',
+  'Inferioridad (4x5)', 'Portero-jugador', 'Ataque organizado', 'Salida de presión', 'Movimientos del pívot',
+  'Sistema ofensivo', 'Sistema defensivo', 'Transición', 'Otra',
+]
+
+export function getPizarraAcciones() {
+  return readJSON(KEYS.pizarraAcciones, [])
+}
+
+export function savePizarraAccion(accion) {
+  const list = getPizarraAcciones()
+  const now = new Date().toISOString()
+  if (accion.id && list.some((a) => a.id === accion.id)) {
+    const next = list.map((a) => (a.id === accion.id ? { ...a, ...accion, updatedAt: now } : a))
+    writeJSON(KEYS.pizarraAcciones, next)
+    return next.find((a) => a.id === accion.id)
+  }
+  const nueva = { ...accion, id: uid(), createdAt: now, updatedAt: now }
+  writeJSON(KEYS.pizarraAcciones, [nueva, ...list])
+  return nueva
+}
+
+export function removePizarraAccion(id) {
+  writeJSON(KEYS.pizarraAcciones, getPizarraAcciones().filter((a) => a.id !== id))
+}
+
+// ---------- Generador de tareas: configuraciones favoritas ----------
+
+export function getGeneradorFavoritos() {
+  return readJSON(KEYS.generadorFavoritos, [])
+}
+
+export function addGeneradorFavorito(nombre, config) {
+  const next = [{ id: uid(), nombre, config, createdAt: new Date().toISOString() }, ...getGeneradorFavoritos()]
+  writeJSON(KEYS.generadorFavoritos, next)
+  return next
+}
+
+export function removeGeneradorFavorito(id) {
+  const next = getGeneradorFavoritos().filter((f) => f.id !== id)
+  writeJSON(KEYS.generadorFavoritos, next)
+  return next
+}
+
+// ---------- Ficha integral: objetivos individuales y observaciones ----------
+// Viven dentro del propio jugador (no en otra colección) para que no haya
+// "una ficha por departamento": todo el cuerpo técnico escribe en la misma.
+
+function patchPlayerList(playerId, field, fn) {
+  const p = getPlayers().find((x) => x.id === playerId)
+  if (!p) return null
+  updatePlayer(playerId, { [field]: fn(p[field] || []) })
+  return getPlayers().find((x) => x.id === playerId)
+}
+
+export function addPlayerObjetivo(playerId, objetivo) {
+  const perfil = getPerfilActivo()
+  return patchPlayerList(playerId, 'objetivos', (list) => [
+    { id: uid(), texto: '', area: 'General', estado: 'en_curso', fechaLimite: '', autorRol: perfil.rol, autorStaffId: perfil.staffId || null, creado: toISODate(new Date()), ...objetivo },
+    ...list,
+  ])
+}
+
+export function updatePlayerObjetivo(playerId, id, patch) {
+  return patchPlayerList(playerId, 'objetivos', (list) => list.map((o) => (o.id === id ? { ...o, ...patch, actualizado: toISODate(new Date()) } : o)))
+}
+
+export function removePlayerObjetivo(playerId, id) {
+  return patchPlayerList(playerId, 'objetivos', (list) => list.filter((o) => o.id !== id))
+}
+
+export function addPlayerObservacion(playerId, { texto, area = 'General', visibilidad = 'cuerpo_tecnico' }) {
+  const perfil = getPerfilActivo()
+  return patchPlayerList(playerId, 'observaciones', (list) => [
+    { id: uid(), texto, area, visibilidad, autorRol: perfil.rol, autorStaffId: perfil.staffId || null, fecha: new Date().toISOString() },
+    ...list,
+  ])
+}
+
+export function removePlayerObservacion(playerId, id) {
+  return patchPlayerList(playerId, 'observaciones', (list) => list.filter((o) => o.id !== id))
+}
+
+// ---------- Preparación física: tests y evaluaciones ----------
+
+export function getEvaluacionTests() {
+  return readJSON(KEYS.evaluacionTests, null) || TESTS_POR_DEFECTO
+}
+
+export function saveEvaluacionTests(list) {
+  writeJSON(KEYS.evaluacionTests, list)
+}
+
+export function getEvaluacionSesiones() {
+  return readJSON(KEYS.evaluacionSesiones, [])
+}
+
+export function saveEvaluacionSesion(sesion) {
+  const list = getEvaluacionSesiones()
+  const perfil = getPerfilActivo()
+  const next = sesion.id && list.some((s) => s.id === sesion.id)
+    ? list.map((s) => (s.id === sesion.id ? { ...s, ...sesion } : s))
+    : [{ ...sesion, id: uid(), autorRol: perfil.rol, autorStaffId: perfil.staffId || null }, ...list]
+  writeJSON(KEYS.evaluacionSesiones, next)
+  return next
+}
+
+export function removeEvaluacionSesion(id) {
+  const next = getEvaluacionSesiones().filter((s) => s.id !== id)
+  writeJSON(KEYS.evaluacionSesiones, next)
+  return next
+}
+
+// ---------- Biblioteca de sesiones ----------
+
+export function getSesiones() {
+  return readJSON(KEYS.sesiones, [])
+}
+
+export function saveSesion(sesion) {
+  const list = getSesiones()
+  const now = new Date().toISOString()
+  const next = sesion.id && list.some((x) => x.id === sesion.id)
+    ? list.map((x) => (x.id === sesion.id ? { ...x, ...sesion, updatedAt: now } : x))
+    : [{ ...sesion, id: uid(), createdAt: now, updatedAt: now }, ...list]
+  writeJSON(KEYS.sesiones, next)
+  return next
+}
+
+export function removeSesion(id) {
+  const next = getSesiones().filter((x) => x.id !== id)
+  writeJSON(KEYS.sesiones, next)
+  return next
+}
+
+// ---------- Movimientos entre equipos del club ----------
+
+// Inicio de temporada para los contadores: el de la ficha de organización o,
+// si no está, el 1 de julio de la temporada en curso.
+export function inicioTemporada() {
+  const org = getOrganizacion()
+  if (org.inicioTemporada) return org.inicioTemporada
+  const hoy = new Date()
+  const y = hoy.getMonth() >= 6 ? hoy.getFullYear() : hoy.getFullYear() - 1
+  return `${y}-07-01`
+}
+
+export function getJugadoresExternos() {
+  return readJSON(KEYS.jugadoresExternos, [])
+}
+
+export function saveJugadorExterno(j) {
+  const list = getJugadoresExternos()
+  const next = j.id && list.some((x) => x.id === j.id)
+    ? list.map((x) => (x.id === j.id ? { ...x, ...j } : x))
+    : [...list, { posicion: '', dorsal: '', notas: '', ...j, id: uid() }]
+  writeJSON(KEYS.jugadoresExternos, next)
+  return next
+}
+
+export function removeJugadorExterno(id) {
+  const next = getJugadoresExternos().filter((x) => x.id !== id)
+  writeJSON(KEYS.jugadoresExternos, next)
+  return next
+}
+
+export function getMovimientosManuales() {
+  return readJSON(KEYS.movimientos, [])
+}
+
+export function addMovimiento(m) {
+  const next = [{ ...m, id: uid() }, ...getMovimientosManuales()]
+  writeJSON(KEYS.movimientos, next)
+  return next
+}
+
+export function removeMovimiento(id) {
+  const next = getMovimientosManuales().filter((x) => x.id !== id)
+  writeJSON(KEYS.movimientos, next)
+  return next
+}
+
+// ---------- Documentos ----------
+
+export function getDocumentos() {
+  return readJSON(KEYS.documentos, [])
+}
+
+export function saveDocumento(doc) {
+  const list = getDocumentos()
+  const next = doc.id && list.some((d) => d.id === doc.id) ? list.map((d) => (d.id === doc.id ? { ...d, ...doc } : d)) : [{ ...doc, id: uid() }, ...list]
+  writeJSON(KEYS.documentos, next)
+  return next
+}
+
+export function removeDocumento(id) {
+  const next = getDocumentos().filter((d) => d.id !== id)
+  writeJSON(KEYS.documentos, next)
+  return next
+}
+
+// ---------- Centro de tareas (pendientes) ----------
+
+export function getPendientes() {
+  migrarAgendas()
+  return readJSON(KEYS.pendientes, [])
+}
+
+export function addPendiente(t) {
+  const perfil = getPerfilActivo()
+  const nueva = {
+    id: uid(), titulo: '', notas: '', estado: 'pendiente', prioridad: 'media', fecha: '', etiquetas: [], relacion: null, subtareas: [],
+    origen: 'manual', responsable: perfil.staffId || null, autorRol: perfil.rol, creado: new Date().toISOString(), ...t,
+  }
+  writeJSON(KEYS.pendientes, [nueva, ...getPendientes()])
+  return nueva
+}
+
+export function updatePendiente(id, patch) {
+  const next = getPendientes().map((t) => {
+    if (t.id !== id) return t
+    const cambia = patch.estado && patch.estado !== t.estado
+    return { ...t, ...patch, ...(cambia ? { completado: patch.estado === 'hecha' ? new Date().toISOString() : null } : {}) }
+  })
+  writeJSON(KEYS.pendientes, next)
+  return next
+}
+
+export function removePendiente(id) {
+  const next = getPendientes().filter((t) => t.id !== id)
+  writeJSON(KEYS.pendientes, next)
+  return next
+}
+
+// ---------- Notas y decisiones ----------
+
+export function getNotas() {
+  return readJSON(KEYS.notas, [])
+}
+
+export function saveNota(n) {
+  const list = getNotas()
+  const perfil = getPerfilActivo()
+  const ahora = new Date().toISOString()
+  const next = n.id && list.some((x) => x.id === n.id)
+    ? list.map((x) => (x.id === n.id ? { ...x, ...n, actualizado: ahora } : x))
+    : [{ titulo: '', texto: '', tipo: 'nota', etiquetas: [], relacion: null, fijada: false, autorRol: perfil.rol, autorStaffId: perfil.staffId || null, ...n, id: uid(), creado: ahora, actualizado: ahora }, ...list]
+  writeJSON(KEYS.notas, next)
+  return next
+}
+
+export function removeNota(id) {
+  const next = getNotas().filter((x) => x.id !== id)
+  writeJSON(KEYS.notas, next)
+  return next
+}
+
+// ---------- Avisos de los asistentes descartados o aplazados ----------
+
+export function getAvisosOcultos() {
+  return readJSON(KEYS.avisosOcultos, {})
+}
+
+// hasta = fecha ISO hasta la que no se muestra (aplazar) o '9999-12-31' (descartar).
+export function ocultarAviso(clave, hasta) {
+  writeJSON(KEYS.avisosOcultos, { ...getAvisosOcultos(), [clave]: hasta })
+}
+
+// ---------- Memoria de trabajo del asistente ----------
+// Criterios, preferencias y convenciones que el usuario quiere que la IA
+// tenga siempre en cuenta. Editable y borrable desde el asistente.
+
+export const TIPOS_MEMORIA = [
+  { id: 'criterio', label: 'Criterio metodológico' },
+  { id: 'preferencia', label: 'Preferencia' },
+  { id: 'convencion', label: 'Nomenclatura / convención' },
+  { id: 'contexto', label: 'Contexto del equipo' },
+]
+
+export function getMemoria() {
+  return readJSON(KEYS.memoria, [])
+}
+
+export function saveMemoria(m) {
+  const list = getMemoria()
+  const next = m.id && list.some((x) => x.id === m.id) ? list.map((x) => (x.id === m.id ? { ...x, ...m } : x)) : [...list, { tipo: 'criterio', ...m, id: uid(), creado: new Date().toISOString() }]
+  writeJSON(KEYS.memoria, next)
+  return next
+}
+
+export function removeMemoria(id) {
+  const next = getMemoria().filter((x) => x.id !== id)
+  writeJSON(KEYS.memoria, next)
+  return next
+}
+
+// ---------- Automatizaciones ----------
+
+export function getAutomatizaciones() {
+  return { reglas: [], ejecutadas: [], historial: [], ...readJSON(KEYS.automatizaciones, {}) }
+}
+
+export function saveAutomatizaciones(datos) {
+  writeJSON(KEYS.automatizaciones, datos)
+  return datos
+}
+
+// ---------- Análisis importados de Atalaya (solo el resumen) ----------
+
+export function getAnalisisAtalaya() {
+  return readJSON(KEYS.analisisAtalaya, [])
+}
+
+export function addAnalisisAtalaya(resumen) {
+  const next = [{ ...resumen, id: uid(), importado: new Date().toISOString() }, ...getAnalisisAtalaya()]
+  writeJSON(KEYS.analisisAtalaya, next)
+  return next
+}
+
+export function updateAnalisisAtalaya(id, patch) {
+  const next = getAnalisisAtalaya().map((a) => (a.id === id ? { ...a, ...patch } : a))
+  writeJSON(KEYS.analisisAtalaya, next)
+  return next
+}
+
+export function removeAnalisisAtalaya(id) {
+  const next = getAnalisisAtalaya().filter((a) => a.id !== id)
+  writeJSON(KEYS.analisisAtalaya, next)
+  return next
+}
+
+// ---------- Proyectos ----------
+
+export function getProyectos() {
+  return readJSON(KEYS.proyectos, [])
+}
+
+export function saveProyecto(p) {
+  const list = getProyectos()
+  const next = p.id && list.some((x) => x.id === p.id) ? list.map((x) => (x.id === p.id ? { ...x, ...p } : x)) : [{ nombre: '', objetivo: '', plazo: '', estado: 'activo', indicadores: [], resultado: '', ...p, id: uid(), creado: new Date().toISOString() }, ...list]
+  writeJSON(KEYS.proyectos, next)
+  return next
+}
+
+export function removeProyecto(id) {
+  // Las tareas del proyecto se conservan, solo pierden la relación.
+  writeJSON(KEYS.pendientes, getPendientes().map((t) => (t.relacion?.tipo === 'proyecto' && t.relacion.id === id ? { ...t, relacion: null } : t)))
+  const next = getProyectos().filter((x) => x.id !== id)
+  writeJSON(KEYS.proyectos, next)
+  return next
+}
+
+// ---------- Selección (ventanas, pool, convocatorias) ----------
+
+export function getSeleccion() {
+  return { config: { modo: 'nacional', categoria: 'Absoluta', maxConvocados: 14, limiteAmarillas: 3, sesiones: 8 }, pool: [], ventanas: [], ...readJSON(KEYS.seleccion, {}) }
+}
+
+export function saveSeleccion(s) {
+  writeJSON(KEYS.seleccion, s)
+  return s
+}
+
+// ---------- Informes guardados (constructor) ----------
+
+export function getInformesGuardados() {
+  return readJSON(KEYS.informesGuardados, [])
+}
+
+export function saveInformeGuardado(inf) {
+  const list = getInformesGuardados()
+  const next = inf.id && list.some((x) => x.id === inf.id) ? list.map((x) => (x.id === inf.id ? { ...x, ...inf } : x)) : [{ ...inf, id: uid(), creado: new Date().toISOString() }, ...list]
+  writeJSON(KEYS.informesGuardados, next)
+  return next
+}
+
+export function removeInformeGuardado(id) {
+  const next = getInformesGuardados().filter((x) => x.id !== id)
+  writeJSON(KEYS.informesGuardados, next)
+  return next
+}
+
+// ---------- Biblioteca importada (tareas + sesiones de una vez) ----------
+
+export function guardarBibliotecaImportada({ tareas = [], sesiones = [], documentos = [] }) {
+  const ahora = new Date().toISOString()
+  // los ids provisionales de las tareas se mantienen: los bloques de las
+  // sesiones importadas apuntan a ellos
+  writeJSON(KEYS.tareas, [...getTareas(), ...tareas.map((t) => ({ videoUrl: '', createdAt: Date.now(), ...t }))])
+  writeJSON(KEYS.sesiones, [...sesiones.map((s) => ({ ...s, id: uid(), createdAt: ahora, updatedAt: ahora })), ...getSesiones()])
+  if (documentos.length) writeJSON(KEYS.documentos, [...documentos.map((d) => ({ ...d, id: uid() })), ...getDocumentos()])
+  return { tareas: tareas.length, sesiones: sesiones.length, documentos: documentos.length }
+}
+
+// ---------- Diario del entrenador ----------
+
+export function getDiario() {
+  return readJSON(KEYS.diario, [])
+}
+
+export function saveEntradaDiario(e) {
+  const list = getDiario()
+  const ahora = new Date().toISOString()
+  const next = e.id && list.some((x) => x.id === e.id)
+    ? list.map((x) => (x.id === e.id ? { ...x, ...e, actualizado: ahora } : x))
+    : [{ ...e, id: uid(), creado: ahora }, ...list]
+  next.sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0))
+  writeJSON(KEYS.diario, next)
+  return next
+}
+
+export function removeEntradaDiario(id) {
+  const next = getDiario().filter((x) => x.id !== id)
+  writeJSON(KEYS.diario, next)
+  return next
+}
+
+// ---------- Material y gastos ----------
+
+export function getMaterial() {
+  return readJSON(KEYS.material, [])
+}
+export function saveMaterial(list) {
+  writeJSON(KEYS.material, list)
+  return list
+}
+// ---------- Preparación física (registros del PF) ----------
+// { rutinas: { [playerId]: [rutinaId] }, cumplimiento: { 'playerId|rutinaId|fecha': true },
+//   readaptacion: { [lesionId]: { 'f1:criterio': true } }, gps: [{ nombre, fecha, metricas }],
+//   externas: { [playerId]: [{ fecha, minutos, intensidad, que }] }, pesos: [{ playerId, fecha, pre, post }],
+//   ciclo: { [playerId]: 'AAAA-MM-DD' } (privado y opcional), md: { 'AAAA-MM-DD': 'MD-3' } }
+export function getPrepFisica() {
+  return { rutinas: {}, cumplimiento: {}, readaptacion: {}, gps: [], externas: {}, pesos: [], ciclo: {}, md: {}, ...readJSON(KEYS.prepFisica, {}) }
+}
+export function updatePrepFisica(patch) {
+  const next = { ...getPrepFisica(), ...patch }
+  writeJSON(KEYS.prepFisica, next)
+  return next
+}
+
+// ---------- Segundo entrenador ----------
+// { abp: { 'SE-of': { Ejecutor: playerId } }, checklistBase: [texto], checklist: { [matchId]: { [texto]: true } },
+//   notas: { [matchId]: [{ id, categoria, texto, parte, minuto }] }, rival: { [matchId]: [{ tipo, valor, lado, resultado }] },
+//   amarillas: { [matchId]: [playerId] }, rotacion: { [matchId]: { bloques: [{ nombre, jugadores, minutos }], defensaFinal: [] } },
+//   cincoXcuatro: { portero, sistema, perdida }, cuatroXcinco: { sistema, segundoPalo, robar },
+//   saques: { [matchId]: [{ equipo, distancia, lado, perdido }] }, penaltis: [{ fecha, equipo, rival, lanzador, lado, gol }],
+//   acuerdos: [{ id, fecha, texto, origen }], termometro: [{ fecha, nivel, nota }] (privado), charlas: [{ playerId, fecha, nota }],
+//   pistas: { [opponentId]: texto }, arbitros: { [nombre]: texto } (privado) }
+export function getSegundo() {
+  return { abp: {}, checklistBase: null, checklist: {}, notas: {}, rival: {}, amarillas: {}, rotacion: {}, cincoXcuatro: {}, cuatroXcinco: {}, saques: {}, penaltis: [], acuerdos: [], termometro: [], charlas: [], pistas: {}, arbitros: {}, ...readJSON(KEYS.segundo, {}) }
+}
+export function updateSegundo(patch) {
+  const next = { ...getSegundo(), ...patch }
+  writeJSON(KEYS.segundo, next)
+  return next
+}
+
+// Ediciones a mano del calendario semanal: { 'YYYY-MM-DD': [ { tipo, hora, label, sub, lugar } ] }.
+// Un día con edición sustituye a lo generado automáticamente; borrarlo lo restaura.
+export function getPlanSemanal() {
+  return readJSON(KEYS.planSemanal, {})
+}
+export function setDiaPlanSemanal(fecha, items) {
+  const next = { ...getPlanSemanal() }
+  if (items) next[fecha] = items
+  else delete next[fecha]
+  writeJSON(KEYS.planSemanal, next)
+  return next
+}
+
+export function getGastos() {
+  return readJSON(KEYS.gastos, [])
+}
+export function saveGastos(list) {
+  writeJSON(KEYS.gastos, list)
+  return list
+}
+
+// ---------- Vídeo del partido: segundo del vídeo en que empieza cada parte ----------
+export function getVideoInicios() {
+  return readJSON(KEYS.videoInicios, {})
+}
+export function setVideoInicios(partidoId, inicios) {
+  const next = { ...getVideoInicios(), [partidoId]: { ...(getVideoInicios()[partidoId] || {}), ...inicios } }
+  writeJSON(KEYS.videoInicios, next)
+  return next
+}
+
+// ---------- Informe grupal (capa manual: DAFO, plan, rúbrica, texto del staff) ----------
+// Una sola ficha por equipo/temporada (el espacio ya separa equipos). La lógica vive en informeGrupal/manual.js.
+
+export function getInformeGrupal() {
+  return readJSON(KEYS.informeGrupal, null)
+}
+
+export function saveInformeGrupal(estado) {
+  writeJSON(KEYS.informeGrupal, estado)
+  return estado
 }

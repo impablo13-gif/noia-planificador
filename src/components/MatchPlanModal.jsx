@@ -55,7 +55,7 @@ export default function MatchPlanModal({ match, opponent, players, onClose }) {
         {opponent && (
           <div className="card">
             <div className="row" style={{ gap: 9, marginBottom: 8 }}>
-              <div className="icon-chip" style={{ '--chip-color': 'var(--red-600)' }}><ShieldHalf size={15} /></div>
+              <div className="icon-chip" style={{ '--chip-color': 'var(--accent-600)' }}><ShieldHalf size={15} /></div>
               <h4 style={{ margin: 0, fontSize: 14 }}>Scouting</h4>
             </div>
             {scouting.resumen && <p style={{ fontSize: 13, marginTop: 0 }}>{scouting.resumen}</p>}

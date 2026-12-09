@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { Dumbbell, Plus, Image as ImageIcon, FileText, Download, Paperclip } from 'lucide-react'
 import { getTareas, getFile, saveFile, updateTarea, addTareasBulk, TAREA_MOMENTOS } from '../db.js'
 import PageHeader from './PageHeader.jsx'
+import DashboardTareas from './DashboardTareas.jsx'
 import TareaModal from './TareaModal.jsx'
 import catalogoRfef from '../tareasCatalogoRfef.json'
 
-function TareaThumb({ fileId }) {
+export function TareaThumb({ fileId }) {
   const [url, setUrl] = useState(null)
   const [isPdf, setIsPdf] = useState(false)
   useEffect(() => {
@@ -31,7 +32,7 @@ function TareaThumb({ fileId }) {
 
   if (url) return <img src={url} alt="" style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 'var(--radius-sm)', flexShrink: 0 }} />
   return (
-    <div className="icon-chip" style={{ '--chip-color': isPdf ? 'var(--red-600)' : 'var(--blue-600)' }}>
+    <div className="icon-chip" style={{ '--chip-color': isPdf ? 'var(--accent-600)' : 'var(--blue-600)' }}>
       {isPdf ? <FileText size={16} /> : <ImageIcon size={16} />}
     </div>
   )
@@ -42,6 +43,7 @@ function TareaThumb({ fileId }) {
 // sin ninguna acción extra, no depende de tener los PDF a mano.
 function ImportCatalogoButton({ onImported }) {
   const [msg, setMsg] = useState('')
+  if (!catalogoRfef.length) return null
 
   function handleImport() {
     const { added, skipped } = addTareasBulk(catalogoRfef)
@@ -137,6 +139,7 @@ export default function TareasView() {
         </button>
       </PageHeader>
 
+      {todasLasTareas.length > 0 && <DashboardTareas tareas={todasLasTareas} />}
       <div className="card" style={{ marginBottom: 16 }}>
         <p className="field__help" style={{ marginTop: 0, marginBottom: 10 }}>
           Catálogo real de ejercicios RFEF (nombre, espacio/tiempo, consigna) listo para importar de golpe. El diagrama de cada uno se puede adjuntar después seleccionando de una vez todos los PDF de la carpeta.

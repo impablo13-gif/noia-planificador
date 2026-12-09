@@ -1,3 +1,4 @@
+import { equipoPorDefecto, jugadoresNuestros } from '../marca.js'
 import { useState } from 'react'
 import { Flame, HeartPulse, Moon, Zap, Bone, BatteryMedium, Gauge, MapPin, TrendingUp, ChevronLeft, ChevronRight, Filter, X, ShieldAlert } from 'lucide-react'
 import { getPlayers } from '../db.js'
@@ -5,6 +6,7 @@ import { teamWellnessSnapshot, teamMetricTrend, teamBienestarDates, teamPainBrea
 import { formatDateShort, parseISODate } from '../dateUtils.js'
 import TrendChart from './TrendChart.jsx'
 import PageHeader from './PageHeader.jsx'
+import RpeNubeCard from './RpeNubeCard.jsx'
 import SessionRpePanel from './SessionRpePanel.jsx'
 import WellnessDayPanel from './WellnessDayPanel.jsx'
 import PlayerAvatar from './PlayerAvatar.jsx'
@@ -21,7 +23,7 @@ const WELLNESS_METRICS = [
   { key: 'dolorMuscular', label: 'Dolor muscular', icon: Bone, min: 1, max: 5, invert: false, color: 'var(--danger-600)' },
   { key: 'energia', label: 'Energía', icon: BatteryMedium, min: 1, max: 5, invert: false, color: 'var(--success-600)' },
   { key: 'fatiga', label: 'Fatiga', icon: Gauge, min: 1, max: 5, invert: false, color: 'var(--orange-600)' },
-  { key: 'condicionGeneral', label: 'Condición', icon: HeartPulse, min: 1, max: 5, invert: false, color: 'var(--red-600)' },
+  { key: 'condicionGeneral', label: 'Condición', icon: HeartPulse, min: 1, max: 5, invert: false, color: 'var(--accent-600)' },
 ]
 
 function HeroStat({ label, value, unit, sub }) {
@@ -163,9 +165,9 @@ export default function BienestarView() {
   const [, setRefreshKey] = useState(0)
   const bump = () => setRefreshKey((k) => k + 1)
 
-  const players = getPlayers()
+  const players = jugadoresNuestros(getPlayers())
   const equipos = [...new Set(players.map((p) => p.equipo).filter(Boolean))]
-  const defaultEquipo = equipos.find((eq) => /juvenil/i.test(eq)) || equipos[0] || null
+  const defaultEquipo = equipoPorDefecto(equipos)
   const activeEquipo = equipoFilter && equipos.includes(equipoFilter) ? equipoFilter : defaultEquipo
   const equipoPlayers = activeEquipo ? players.filter((p) => p.equipo === activeEquipo) : players
   // Jugadores que sí cuentan para las medias/tendencias — los paneles de
@@ -199,6 +201,7 @@ export default function BienestarView() {
     return (
       <div className="stack">
         <PageHeader icon={HeartPulse} title="Bienestar" hint="Wellness (pre-entreno) y RPE (post-entreno), mezclados y por separado." />
+        <RpeNubeCard />
         {equipos.length > 1 && (
           <div className="chip-group">
             {equipos.map((eq) => (
@@ -222,6 +225,7 @@ export default function BienestarView() {
   return (
     <div className="stack">
       <PageHeader icon={HeartPulse} title="Bienestar" hint="Wellness (pre-entreno) y RPE (post-entreno), mezclados y por separado." />
+        <RpeNubeCard />
 
       <div className="row spread" style={{ flexWrap: 'wrap', gap: 10 }}>
         <div className="chip-group">
@@ -295,10 +299,10 @@ export default function BienestarView() {
           <div className="grid cols-2">
             <div className="card">
               <div className="row" style={{ gap: 9, marginBottom: 12 }}>
-                <div className="icon-chip" style={{ '--chip-color': 'var(--red-600)' }}><Flame size={15} /></div>
+                <div className="icon-chip" style={{ '--chip-color': 'var(--accent-600)' }}><Flame size={15} /></div>
                 <h4 style={{ margin: 0, fontSize: 13.5 }}>RPE medio por día</h4>
               </div>
-              <TrendChart data={rpeTrend} color="var(--red-600)" min={0} max={10} />
+              <TrendChart data={rpeTrend} color="var(--accent-600)" min={0} max={10} />
             </div>
             <div className="card">
               <div className="row" style={{ gap: 9, marginBottom: 12 }}>
@@ -374,10 +378,10 @@ export default function BienestarView() {
           <SessionRpePanel fecha={currentFecha} players={equipoPlayers} title={`RPE del ${formatDateShort(parseISODate(currentFecha))}`} onChange={bump} />
           <div className="card">
             <div className="row" style={{ gap: 9, marginBottom: 12 }}>
-              <div className="icon-chip" style={{ '--chip-color': 'var(--red-600)' }}><Flame size={15} /></div>
+              <div className="icon-chip" style={{ '--chip-color': 'var(--accent-600)' }}><Flame size={15} /></div>
               <h4 style={{ margin: 0, fontSize: 13.5 }}>RPE medio por día</h4>
             </div>
-            <TrendChart data={rpeTrend} color="var(--red-600)" min={0} max={10} maxPoints={16} height={150} />
+            <TrendChart data={rpeTrend} color="var(--accent-600)" min={0} max={10} maxPoints={16} height={150} />
           </div>
         </div>
       )}

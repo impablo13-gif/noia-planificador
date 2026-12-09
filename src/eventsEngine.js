@@ -35,8 +35,11 @@ export function getEventsInRange(rangeStart, rangeEnd) {
 
   const rule = getTrainingRule()
   const ruleFrom = parseISODate(rule.fromDate)
+  // Fecha de fin opcional (fin de temporada): sin ella la regla no acaba.
+  const ruleTo = rule.toDate ? parseISODate(rule.toDate) : null
+  const end = ruleTo && ruleTo < rangeEnd ? ruleTo : rangeEnd
   let cursor = rangeStart < ruleFrom ? ruleFrom : rangeStart
-  while (cursor <= rangeEnd) {
+  while (cursor <= end && (rule.daysOfWeek || []).length) {
     const iso = toISODate(cursor)
     if (rule.daysOfWeek.includes(isoWeekday(cursor))) {
       const ov = overrides[iso] || {}

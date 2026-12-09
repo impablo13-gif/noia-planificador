@@ -52,7 +52,7 @@ function buildDataSummary({ startDate, endDate }) {
   } else {
     matches.forEach((m) => {
       const opponent = opponents.find((o) => o.id === m.opponentId)
-      lines.push(`- ${formatDateLong(parseISODate(m.date))} · ${m.competition}${m.jornada ? ` (jornada ${m.jornada})` : ''} · ${m.isHome ? 'en casa' : 'fuera'} vs ${opponent ? opponent.name : 'rival por confirmar'}`)
+      lines.push(`- ${formatDateLong(parseISODate(m.date))} · ${m.competition}${m.jornada ? ` (jornada ${m.jornada})` : ''} · ${m.isHome === true ? 'en casa' : m.isHome === false ? 'fuera' : 'sede por confirmar'} vs ${opponent ? opponent.name : 'rival por confirmar'}`)
       const highlights = opponent?.scouting?.highlights?.filter(Boolean)
       if (highlights?.length) {
         highlights.forEach((h) => lines.push(`  - Scouting: ${h}`))
@@ -70,7 +70,7 @@ function buildDataSummary({ startDate, endDate }) {
   ].filter(([, v]) => v?.trim())
   if (modeloLines.length > 0) {
     lines.push('')
-    lines.push('### Modelo de Juego del club (definido por Pablo, no lo inventes)')
+    lines.push('### Modelo de Juego del club (definido por el entrenador, no lo inventes)')
     modeloLines.forEach(([label, v]) => lines.push(`- ${label}: ${v.trim()}`))
   }
 
@@ -107,7 +107,7 @@ export default function MesocicloView() {
   const fullPrompt = useMemo(() => {
     const dataSummary = buildDataSummary({ startDate, endDate })
     const lines = []
-    lines.push('## Petición de Pablo')
+    lines.push('## Petición del entrenador')
     lines.push('')
     lines.push(`- Ámbito: ${ambito === 'microciclo' ? `Microciclo (${weeks} semana${weeks === 1 ? '' : 's'})` : `Mesociclo (${weeks} semanas)`}`)
     lines.push(`- Periodo de temporada: ${periodo}`)

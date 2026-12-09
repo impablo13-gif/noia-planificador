@@ -1,7 +1,7 @@
-// Cálculos derivados de los partidos importados de NPA Stats: resumen de
+// Cálculos derivados de los partidos importados de Quinteto: resumen de
 // equipo, una estimación sencilla de goles esperados, quintetos en pista por
 // gol y desglose por fase de juego. Todo a partir de goalEvents/players que
-// NPA Stats ya registra durante el partido — aquí solo se agrega y visualiza.
+// Quinteto ya registra durante el partido — aquí solo se agrega y visualiza.
 
 export function summarize(matches) {
   const s = { partidos: matches.length, goles: 0, encajados: 0, shotsOn: 0, shotsOff: 0, shotsPost: 0, saves: 0, occFor: 0, occAgainst: 0, victorias: 0, empates: 0, derrotas: 0 }
@@ -90,7 +90,7 @@ export function buildMatchRows(matches) {
     })
 }
 
-// Filtra partidos de NPA Stats por la competición del partido de Calendario
+// Filtra partidos de Quinteto por la competición del partido de Calendario
 // enlazado (Liga/Amistoso/Copa) — `competitionByNpaId` es el mapa
 // npaMatchId -> competition que ya construyen las vistas de Estadísticas a
 // partir de getMatches(). `competition` null/undefined = sin filtrar.
@@ -106,7 +106,7 @@ export function matchPlayerByName(players, name) {
 }
 
 // Agrega, para un jugador por nombre, sus datos across todos los partidos de
-// NPA Stats importados (goles/asistencias/tiros/faltas/paradas/minutos…) más
+// Quinteto importados (goles/asistencias/tiros/faltas/paradas/minutos…) más
 // el desglose partido a partido.
 export function computePlayerStats(matches, nombre) {
   const norm = (nombre || '').trim().toLowerCase()
@@ -155,7 +155,7 @@ export function computeQuintetos(matches) {
   return { aFavor: top(forMap), enContra: top(againstMap) }
 }
 
-// Mismo catálogo de fases (clave, etiqueta, grupo, color) que NPA Stats usa
+// Mismo catálogo de fases (clave, etiqueta, grupo, color) que Quinteto usa
 // al etiquetar cada gol en directo -- se repite aquí en vez de importarse
 // porque son dos repos hermanos independientes, pero las claves tienen que
 // coincidir letra por letra con las que llegan en goalEvents[].phase.

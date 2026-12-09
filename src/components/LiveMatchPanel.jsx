@@ -14,7 +14,7 @@ function formatClock(ms) {
 // general y, para cada jugador convocado, su propio acumulado que solo
 // corre mientras el cronómetro general está en marcha Y el jugador está en
 // pista — así una sustitución o una pausa del partido no le sigue sumando
-// tiempo a nadie. Independiente de los minutos que luego traiga NPA Stats:
+// tiempo a nadie. Independiente de los minutos que luego traiga Quinteto:
 // esto es un apunte propio en vivo, no sustituye esa fuente.
 export default function LiveMatchPanel({ match, players, onClose }) {
   const stateRef = useRef({
@@ -115,11 +115,11 @@ export default function LiveMatchPanel({ match, players, onClose }) {
   return (
     <div className="card">
       <div className="row" style={{ gap: 9, marginBottom: 4 }}>
-        <div className="icon-chip" style={{ '--chip-color': 'var(--red-600)' }}><Timer size={15} /></div>
+        <div className="icon-chip" style={{ '--chip-color': 'var(--accent-600)' }}><Timer size={15} /></div>
         <h4 style={{ margin: 0, fontSize: 14 }}>Partido en directo</h4>
       </div>
       <p className="section-hint" style={{ marginTop: 4, marginBottom: 10 }}>
-        Marca quién está en pista — sus minutos corren solo mientras el cronómetro está en marcha. Es un apunte propio, no sustituye a NPA Stats.
+        Marca quién está en pista — sus minutos corren solo mientras el cronómetro está en marcha. Es un apunte propio, no sustituye a Quinteto.
       </p>
 
       <div className="hero-card card" style={{ padding: 16, marginBottom: 12 }}>

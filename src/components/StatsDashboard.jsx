@@ -52,7 +52,7 @@ export default function StatsDashboard({ matches, players, onChanged }) {
       <div className="empty-state">
         <PieChart size={36} />
         <h3>Todavía no hay partidos importados</h3>
-        <p>Pulsa "Subir informe (NPA Stats)" y selecciona el archivo para traer los datos de los partidos.</p>
+        <p>Pulsa "Subir informe (Quinteto)" y selecciona el archivo para traer los datos de los partidos.</p>
       </div>
     )
   }
@@ -123,7 +123,7 @@ export default function StatsDashboard({ matches, players, onChanged }) {
       <div className="dashboard-grid">
         <div className="card">
           <div className="leaderboard-card__head">
-            <div className="icon-chip" style={{ '--chip-color': 'var(--red-600)' }}><Goal size={15} /></div>
+            <div className="icon-chip" style={{ '--chip-color': 'var(--accent-600)' }}><Goal size={15} /></div>
             <h4>Goles esperados a favor</h4>
           </div>
           {(() => {
@@ -134,9 +134,9 @@ export default function StatsDashboard({ matches, players, onChanged }) {
               <div className="stack" style={{ gap: 8 }}>
                 <div className="leaderboard-name-row">
                   <span className="leaderboard-name">Reales</span>
-                  <span className="leaderboard-value" style={{ color: 'var(--red-600)' }}>{stats.goles}</span>
+                  <span className="leaderboard-value" style={{ color: 'var(--accent-600)' }}>{stats.goles}</span>
                 </div>
-                <div className="leaderboard-bar-track"><div className="leaderboard-bar-fill" style={{ width: `${(stats.goles / max) * 100}%`, background: 'linear-gradient(90deg, var(--red-700), var(--red-500))' }} /></div>
+                <div className="leaderboard-bar-track"><div className="leaderboard-bar-fill" style={{ width: `${(stats.goles / max) * 100}%`, background: 'linear-gradient(90deg, var(--accent-700), var(--accent-500))' }} /></div>
                 <div className="leaderboard-name-row">
                   <span className="leaderboard-name">Esperados</span>
                   <span className="leaderboard-value" style={{ color: 'var(--ink-500)' }}>{xgTotal.toFixed(1)}</span>
@@ -220,7 +220,7 @@ export default function StatsDashboard({ matches, players, onChanged }) {
 
         <div className="card">
           <div className="leaderboard-card__head">
-            <div className="icon-chip" style={{ '--chip-color': 'var(--red-600)' }}><Users2 size={15} /></div>
+            <div className="icon-chip" style={{ '--chip-color': 'var(--accent-600)' }}><Users2 size={15} /></div>
             <h4>Quintetos que más anotan</h4>
           </div>
           {quintetos.aFavor.length === 0 ? (
@@ -228,7 +228,7 @@ export default function StatsDashboard({ matches, players, onChanged }) {
           ) : (
             <div className="stack" style={{ gap: 14 }}>
               {quintetos.aFavor.map((q, i) => (
-                <QuintetoRow key={i} q={q} max={maxQuintetoFor} textColor="var(--red-600)" barColor="linear-gradient(90deg, var(--red-700), var(--red-500))" players={players} />
+                <QuintetoRow key={i} q={q} max={maxQuintetoFor} textColor="var(--accent-600)" barColor="linear-gradient(90deg, var(--accent-700), var(--accent-500))" players={players} />
               ))}
             </div>
           )}

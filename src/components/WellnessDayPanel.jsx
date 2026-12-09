@@ -118,7 +118,7 @@ export default function WellnessDayPanel({ fecha, players, title = 'Wellness del
               <option key={p.id} value={p.id}>{p.nombre}</option>
             ))}
           </select>
-          <button type="button" className="btn btn-sm" style={{ background: '#fff', color: 'var(--red-700)' }} onClick={handleAdd} disabled={!addingId}>
+          <button type="button" className="btn btn-sm" style={{ background: '#fff', color: 'var(--accent-700)' }} onClick={handleAdd} disabled={!addingId}>
             <Plus size={13} />
           </button>
         </div>

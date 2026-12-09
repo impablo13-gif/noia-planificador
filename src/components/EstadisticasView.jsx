@@ -1,6 +1,7 @@
+import { esNuestroEquipo, nombreNuestro } from '../marca.js'
 import { useState } from 'react'
 import { Upload, ChevronRight, ArrowLeft, BarChart3, ListOrdered, Trash2 } from 'lucide-react'
-import { getPartidosNpa, getPlayers, getMatches, removeMatch, updateMatch, removePartidoNpa } from '../db.js'
+import { getPartidosNpa, getPlayers, getMatches, removeMatch, updateMatch, removePartidoNpa, updatePartidoNpa } from '../db.js'
 import { isNpaExport, syncNpaExport, previewNpaMatchImport } from '../npaSync.js'
 import { buildMatchRows, filterByCompetition } from '../statsEngine.js'
 import { formatDateShort, formatDateLong, parseISODate } from '../dateUtils.js'
@@ -9,7 +10,7 @@ import PageHeader from './PageHeader.jsx'
 import NpaMatchReviewModal from './NpaMatchReviewModal.jsx'
 
 const COMPETITION_ROW_CLASS = { Liga: 'match-row--liga', Amistoso: 'match-row--amistoso', Copa: 'match-row--copa' }
-const COMPETICIONES = ['Liga', 'Amistoso', 'Copa']
+const COMPETICIONES = ['Liga', 'Amistoso', 'Copa', 'Campeonato']
 
 export default function EstadisticasView() {
   const [refreshKey, setRefreshKey] = useState(0)
@@ -21,10 +22,10 @@ export default function EstadisticasView() {
 
   const players = getPlayers()
   // Esta pantalla es solo para el Juvenil (el único equipo del que Pablo
-  // sube partidos de NPA Stats aquí) — cualquier partido importado con otro
+  // sube partidos de Quinteto aquí) — cualquier partido importado con otro
   // nombre de equipo (pruebas, "1º Equipo", el nombre de club tal cual sin
   // corregir…) queda fuera sin más, no aparece ni como chip ni como opción.
-  const allMatches = getPartidosNpa().filter((m) => /juvenil/i.test(m.equipo || ''))
+  const allMatches = getPartidosNpa().filter((m) => esNuestroEquipo(m.equipo || ''))
   const competitionByNpaId = new Map(getMatches().filter((cm) => cm.npaMatchId).map((cm) => [cm.npaMatchId, cm.competition]))
   const matchesByCompetition = filterByCompetition(allMatches, competitionByNpaId, competicionFilter)
   const rivales = [...new Set(allMatches.map((m) => m.rivalName).filter(Boolean))].sort((a, b) => a.localeCompare(b))
@@ -86,7 +87,7 @@ export default function EstadisticasView() {
   }
 
   // Mismo criterio que ya usa MatchModal para borrar un partido enlazado:
-  // si el Calendario lo creó el propio import de NPA Stats (id "npa-…"), se
+  // si el Calendario lo creó el propio import de Quinteto (id "npa-…"), se
   // borra entero con él; si ya existía antes (una jornada de liga sembrada a
   // la que solo se le enganchó el resultado), se desengancha en vez de
   // borrar el partido del Calendario, que Pablo puso a mano.
@@ -117,27 +118,57 @@ export default function EstadisticasView() {
             hint={`${formatDateLong(parseISODate(openMatch.date.slice(0, 10)))}${openMatch.venue ? ` · ${openMatch.venue}` : ''}`}
           >
             <span className="badge badge-red" style={{ fontSize: 15, padding: '8px 16px' }}>
-              Noia {openMatch.teamGoals} - {openMatch.rivalScore} {openMatch.rivalName}
+              {nombreNuestro()} {openMatch.teamGoals} - {openMatch.rivalScore} {openMatch.rivalName}
             </span>
             <button type="button" className="btn btn-danger" onClick={() => handleRemoveMatch(openMatch)}>
               <Trash2 size={14} />
               Eliminar
             </button>
           </PageHeader>
+          <div className="card" style={{ marginBottom: 14 }}>
+            <h4 style={{ margin: '0 0 8px', fontSize: 14 }}>Datos del partido (editables)</h4>
+            <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
+              {[
+                ['Rival', 'rivalName', 'text', openMatch.rivalName || ''],
+                ['Fecha', 'date', 'date', openMatch.date.slice(0, 10)],
+                ['Hora', 'startTime', 'time', openMatch.startTime || ''],
+                ['Pabellón', 'venue', 'text', openMatch.venue || ''],
+                ['Minutos por parte', 'halfLength', 'number', openMatch.halfLength ?? 20],
+              ].map(([label, field, type, value]) => (
+                <label key={`${openMatch.id}-${field}`} className="field__help" style={{ display: 'grid', gap: 3 }}>
+                  {label}
+                  <input
+                    type={type}
+                    defaultValue={value}
+                    min={type === 'number' ? 1 : undefined}
+                    onBlur={(e) => {
+                      let v = e.target.value
+                      if (field === 'date') { if (!v) return; v = v + openMatch.date.slice(10) } // conserva la hora del ISO original
+                      if (field === 'halfLength') v = Math.max(1, Math.round(Number(v)) || 20)
+                      if (v === openMatch[field]) return
+                      updatePartidoNpa(openMatch.id, { [field]: v })
+                      bump()
+                    }}
+                    style={{ fontSize: 13, padding: '5px 8px', width: type === 'text' ? 170 : 130 }}
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
           <StatsDashboard matches={[openMatch]} players={players} onChanged={bump} />
         </>
       ) : (
         <>
-          <PageHeader icon={BarChart3} title="Estadísticas" hint="Datos de partido del Juvenil importados de NPA Stats">
+          <PageHeader icon={BarChart3} title="Estadísticas" hint="Datos de partido del Juvenil importados de Quinteto">
             <label className="btn btn-primary" style={{ cursor: 'pointer' }}>
               <Upload size={15} />
-              Subir informe (NPA Stats)
+              Subir informe (Quinteto)
               <input type="file" accept="application/json,.json" onChange={handleUpdateFile} style={{ display: 'none' }} />
             </label>
           </PageHeader>
 
           <p className="field__help" style={{ marginTop: -10, marginBottom: 16 }}>
-            Sube el JSON de "Descargar datos (JSON)" del informe de un partido, o la "Copia de seguridad" completa de NPA Stats — no el PDF, que es una imagen y no lleva los datos por dentro. Al subirlo se actualizan Estadísticas, Plantilla, la ficha del partido en el Calendario y la Asistencia de esa fecha. Solo se muestran aquí los partidos del Juvenil.
+            Sube el JSON de "Descargar datos (JSON)" del informe de un partido, o la "Copia de seguridad" completa de Quinteto — no el PDF, que es una imagen y no lleva los datos por dentro. Al subirlo se actualizan Estadísticas, Plantilla, la ficha del partido en el Calendario y la Asistencia de esa fecha. Solo se muestran aquí los partidos del Juvenil.
           </p>
 
           {syncMsg && <div className="banner banner-info" style={{ marginBottom: 16 }}>{syncMsg}</div>}

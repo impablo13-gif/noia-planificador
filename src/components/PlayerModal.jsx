@@ -7,9 +7,13 @@ import PlayerStatsPanel from './PlayerStatsPanel.jsx'
 import PlayerLoadPanel from './PlayerLoadPanel.jsx'
 import PlayerConceptosPanel from './PlayerConceptosPanel.jsx'
 import RadarChart from './RadarChart.jsx'
+import { PlayerResumenPanel, PlayerSeguimientoPanel } from './PlayerProfilePanels.jsx'
+import { CamposForm, definicionesDe } from './CamposPersonalizados.jsx'
 import { addPlayer, updatePlayer, removePlayer, PUESTOS, LATERALIDADES, CUALIDADES_EJES } from '../db.js'
 
 const TABS = [
+  { id: 'resumen', label: 'Resumen' },
+  { id: 'seguimiento', label: 'Seguimiento' },
   { id: 'datos', label: 'Datos' },
   { id: 'cualidades', label: 'Cualidades' },
   { id: 'estadisticas', label: 'Estadísticas' },
@@ -18,8 +22,11 @@ const TABS = [
   { id: 'club', label: 'Ficha de club' },
 ]
 
-export default function PlayerModal({ player, onClose, onSaved }) {
-  const [tab, setTab] = useState('datos')
+export default function PlayerModal({ player: initialPlayer, onClose, onSaved }) {
+  // Objetivos y observaciones se guardan al momento (no esperan a
+  // «Guardar»), así que la ficha guarda su propia copia actualizada.
+  const [player, setPlayer] = useState(initialPlayer)
+  const [tab, setTab] = useState(initialPlayer.id ? 'resumen' : 'datos')
   const [nombre, setNombre] = useState(player.nombre || '')
   const [dorsal, setDorsal] = useState(player.dorsal ?? '')
   const [posicion, setPosicion] = useState(player.posicion || PUESTOS[0])
@@ -34,6 +41,9 @@ export default function PlayerModal({ player, onClose, onSaved }) {
   const [tutorTelefono, setTutorTelefono] = useState(player.tutorTelefono || '')
   const [tutorEmail, setTutorEmail] = useState(player.tutorEmail || '')
   const [talla, setTalla] = useState(player.talla || '')
+  const [licenciaCaduca, setLicenciaCaduca] = useState(player.licenciaCaduca || '')
+  const [reconocimientoCaduca, setReconocimientoCaduca] = useState(player.reconocimientoCaduca || '')
+  const [autorizacionMenor, setAutorizacionMenor] = useState(!!player.autorizacionMenor)
   const [fichaFederativaFileId, setFichaFederativaFileId] = useState(player.fichaFederativaFileId || null)
   const [cualidades, setCualidades] = useState(() => {
     const base = {}
@@ -49,7 +59,7 @@ export default function PlayerModal({ player, onClose, onSaved }) {
     if (!nombre.trim()) return
     const patch = {
       nombre: nombre.trim(), dorsal, posicion, equipo: equipo.trim(), lateralidad, clubProcedencia: clubProcedencia.trim(), fechaNacimiento, fotoFileId, notas, stats,
-      tutorNombre: tutorNombre.trim(), tutorTelefono: tutorTelefono.trim(), tutorEmail: tutorEmail.trim(), talla: talla.trim(), fichaFederativaFileId,
+      tutorNombre: tutorNombre.trim(), tutorTelefono: tutorTelefono.trim(), tutorEmail: tutorEmail.trim(), talla: talla.trim(), fichaFederativaFileId, licenciaCaduca, reconocimientoCaduca, autorizacionMenor,
       cualidades,
     }
     if (player.id) {
@@ -61,6 +71,7 @@ export default function PlayerModal({ player, onClose, onSaved }) {
   }
 
   function handleDelete() {
+    if (!window.confirm(`¿Eliminar a ${player.nombre || 'este jugador'} de la plantilla? Se pierden su ficha, objetivos y observaciones.`)) return
     if (player.id) removePlayer(player.id)
     onSaved()
   }
@@ -69,7 +80,7 @@ export default function PlayerModal({ player, onClose, onSaved }) {
     <Modal
       title={player.id ? nombre || 'Editar jugador' : 'Nuevo jugador'}
       onClose={onClose}
-      maxWidth={620}
+      maxWidth={760}
       footer={
         <>
           {player.id && (
@@ -88,7 +99,7 @@ export default function PlayerModal({ player, onClose, onSaved }) {
     >
       {player.id && (
         <div className="chip-group" style={{ marginBottom: 18 }}>
-          {TABS.map((t) => (
+          {[...TABS, ...(definicionesDe('jugador').length ? [{ id: 'campos', label: 'Campos' }] : [])].map((t) => (
             <button key={t.id} type="button" className={`chip${tab === t.id ? ' is-active' : ''}`} onClick={() => setTab(t.id)}>
               {t.label}
             </button>
@@ -181,6 +192,19 @@ export default function PlayerModal({ player, onClose, onSaved }) {
         </div>
       )}
 
+      {player.id && tab === 'campos' && (
+        <CamposForm
+          entidad="jugador"
+          valores={player.campos}
+          onChange={(campos) => {
+            updatePlayer(player.id, { campos })
+            setPlayer({ ...player, campos })
+          }}
+        />
+      )}
+      {player.id && tab === 'resumen' && <PlayerResumenPanel player={player} onGoTab={setTab} />}
+      {player.id && tab === 'seguimiento' && <PlayerSeguimientoPanel player={player} onPlayerChange={setPlayer} />}
+
       {player.id && tab === 'estadisticas' && <PlayerStatsPanel nombre={nombre} />}
 
       {player.id && tab === 'carga' && (
@@ -215,6 +239,14 @@ export default function PlayerModal({ player, onClose, onSaved }) {
 
           <hr className="divider" />
           <h4 style={{ fontSize: 13.5, color: 'var(--ink-700)' }}>Ficha federativa</h4>
+          <div className="field">
+            <label className="field__label">Caducidades</label>
+            <div className="grid cols-2">
+              <label className="range-label">Licencia federativa <input type="date" value={licenciaCaduca} onChange={(e) => setLicenciaCaduca(e.target.value)} /></label>
+              <label className="range-label">Reconocimiento médico <input type="date" value={reconocimientoCaduca} onChange={(e) => setReconocimientoCaduca(e.target.value)} /></label>
+            </div>
+            <label className="range-label" style={{ marginTop: 6 }}><input type="checkbox" checked={autorizacionMenor} onChange={(e) => setAutorizacionMenor(e.target.checked)} /> Autorización de menor firmada (imagen, desplazamientos, datos)</label>
+          </div>
           <div className="field">
             <label className="field__label">Talla de equipación <span className="field__optional">(opcional)</span></label>
             <input type="text" value={talla} onChange={(e) => setTalla(e.target.value)} placeholder="Ej. M, 14 años…" style={{ maxWidth: 160 }} />
