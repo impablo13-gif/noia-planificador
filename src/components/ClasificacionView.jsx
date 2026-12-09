@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Trophy } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
-import { getMatches, getPartidosNpa, getOpponents, getOrganizacion, updateOrganizacion, updateMatch } from '../db.js'
+import TablaClasificacion from './TablaClasificacion.jsx'
+import { getMatches, getPartidosNpa, getOpponents, getOrganizacion, updateOrganizacion, updateMatch, getClubCrestFileId } from '../db.js'
 import { resultadosPropios, puntosDe, esLiga, sinResultado, leerClasificacion, leerClasificacionJson, mismoNombre } from '../resultados.js'
 import { nombreNuestro } from '../marca.js'
 import { toISODate } from '../dateUtils.js'
@@ -79,6 +80,12 @@ export default function ClasificacionView() {
     const ult = Date.parse(org.clasificacionActualizada || '') || 0
     const u = org.clasificacionUrl ?? urlPorDefecto()
     if (u && Date.now() - ult > 3600e3) traer(u) // como mucho una vez por hora
+    // Con la pantalla abierta: cada 30 min y al volver a la pestaña (la tarea de la RFEF publica cada 3 h).
+    const fresca = () => { const l = Date.parse(getOrganizacion().clasificacionActualizada || '') || 0; const x = getOrganizacion().clasificacionUrl ?? urlPorDefecto(); if (x && Date.now() - l > 1800e3) traer(x) }
+    const t = setInterval(fresca, 1800e3)
+    const alVolver = () => { if (!document.hidden) fresca() }
+    document.addEventListener('visibilitychange', alVolver)
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', alVolver) }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
@@ -123,9 +130,7 @@ export default function ClasificacionView() {
       {tabla.length > 0 && (
         <section className="card">
           <h3 className="card-title">Clasificación</h3>
-          <table className="eval-table ib-tabla"><thead><tr><th>#</th><th>Equipo</th><th>Pts</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th></tr></thead>
-            <tbody>{tabla.map((f) => <tr key={f.pos + f.equipo} className={esMia(f) ? 'is-sel' : ''}><td className="num">{f.pos}</td><td>{f.equipo}</td><td className="num"><strong>{f.puntos}</strong></td><td className="num">{f.j ?? ''}</td><td className="num">{f.g ?? ''}</td><td className="num">{f.e ?? ''}</td><td className="num">{f.p ?? ''}</td><td className="num">{f.gf ?? ''}</td><td className="num">{f.gc ?? ''}</td></tr>)}</tbody>
-          </table>
+          <TablaClasificacion tabla={tabla} esMia={esMia} rivales={getOpponents()} escudoPropio={getClubCrestFileId()} proximo={proximo?.rival} />
         </section>
       )}
     </div>

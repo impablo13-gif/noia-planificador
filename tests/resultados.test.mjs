@@ -44,3 +44,12 @@ test('leerClasificacionJson acepta el JSON de la descarga automática y rechaza 
   assert.equal(leerClasificacionJson({ texto: 'nada' }), null)
   assert.equal(leerClasificacionJson(null), null)
 })
+
+test('siglasEquipo: iniciales sin palabras de relleno', async () => {
+  const { siglasEquipo } = await import('../src/resultados.js')
+  assert.equal(siglasEquipo('Trepalio León Sala'), 'TLS')
+  assert.equal(siglasEquipo('O Parrulo F.S.'), 'OP')
+  assert.equal(siglasEquipo('Noia Portus Apostoli'), 'NPA')
+  assert.equal(siglasEquipo('Valladolid'), 'VAL')
+  assert.equal(siglasEquipo(''), '?')
+})

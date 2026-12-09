@@ -62,3 +62,11 @@ export function leerClasificacionJson(datos) {
 }
 
 export const mismoNombre = (a, b) => { const x = norm(a); const y = norm(b); return !!x && !!y && (x === y || x.includes(y) || y.includes(x)) }
+
+// Siglas para el escudo de reserva: iniciales de las palabras con significado (máx. 3).
+const RELLENO = new Set(['fs', 'cd', 'club', 'de', 'del', 'la', 'el', 'los', 'las', 'y'])
+export function siglasEquipo(nombre = '') {
+  const pal = norm(nombre).replace(/\./g, '').replace(/[^a-z0-9 ]/g, ' ').split(/ +/).filter((w) => w && !RELLENO.has(w))
+  const sig = pal.length > 1 ? pal.slice(0, 3).map((w) => w[0]).join('') : (pal[0] || '').slice(0, 3)
+  return sig.toUpperCase() || '?'
+}
