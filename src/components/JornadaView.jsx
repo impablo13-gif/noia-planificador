@@ -17,6 +17,8 @@ import DashboardConvocatorias from './DashboardConvocatorias.jsx'
 import { compararMinutos } from '../utilidades.js'
 import PostPartidoAnalista from './PostPartidoAnalista.jsx'
 import ResumenPrevioCard from './ResumenPrevioCard.jsx'
+import PlanBCard from './PlanBCard.jsx'
+import CierrePartidoCard from './CierrePartidoCard.jsx'
 import { resultadosPropios } from '../resultados.js'
 import { computePlayerStats } from '../statsEngine.js'
 import { situacionTarjetas, repartoMinutos, mensajeConvocatoria, fechaLarga, DEBRIEF_VACIO, debriefCompleto } from '../matchday.js'
@@ -231,6 +233,8 @@ export default function JornadaView({ org, onOrgChange }) {
         />
       )}
 
+      {tab === 'convocatoria' && <PlanBCard filas={filas.filas} />}
+
       {tab === 'convocatoria' && (
         <div className="jornada-grid">
           <section className="card">
@@ -440,6 +444,8 @@ export default function JornadaView({ org, onOrgChange }) {
           </div>
         </section>
       )}
+
+      {tab === 'post' && match.date <= hoy && <CierrePartidoCard match={match} />}
 
       {tab === 'post' && (
         <section className="card">

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Save, Trash2 } from 'lucide-react'
+import { Save, Trash2, Plus, X } from 'lucide-react'
 import Modal from './Modal.jsx'
 import { addInjury, updateInjury, removeInjury } from '../db.js'
 
@@ -11,6 +11,13 @@ export default function InjuryModal({ injury, players, onClose, onSaved }) {
   const [playerId, setPlayerId] = useState(injury.playerId || players[0]?.id || '')
   const [zona, setZona] = useState(injury.zona || ZONAS[0])
   const [lado, setLado] = useState(injury.lado || '')
+  const [citas, setCitas] = useState(injury.citas || [])
+  const [cita, setCita] = useState({ fecha: '', hora: '', texto: '' })
+  const anadirCita = () => {
+    if (!cita.fecha) return
+    setCitas((l) => [...l, { id: `${Date.now().toString(36)}${l.length}`, ...cita, hecha: false }].sort((a, b) => a.fecha.localeCompare(b.fecha)))
+    setCita({ fecha: '', hora: '', texto: '' })
+  }
   const [tipo, setTipo] = useState(injury.tipo || TIPOS[0])
   const [estado, setEstado] = useState(injury.estado || 'Activa')
   const [fechaLesion, setFechaLesion] = useState(injury.fechaLesion || '')
@@ -20,7 +27,7 @@ export default function InjuryModal({ injury, players, onClose, onSaved }) {
 
   function handleSave() {
     if (!playerId) return
-    const patch = { playerId, zona, lado, tipo, estado, fechaLesion, fechaAltaEstimada, fechaAltaReal, notas }
+    const patch = { playerId, zona, lado, citas, tipo, estado, fechaLesion, fechaAltaEstimada, fechaAltaReal, notas }
     if (injury.id) {
       updateInjury(injury.id, patch)
     } else {
@@ -116,6 +123,25 @@ export default function InjuryModal({ injury, players, onClose, onSaved }) {
           <div className="field">
             <label className="field__label">Alta real</label>
             <input type="date" value={fechaAltaReal} onChange={(e) => setFechaAltaReal(e.target.value)} />
+          </div>
+        </div>
+
+        <div className="field">
+          <label className="field__label">Citas con fisio o médico (opcional)</label>
+          {citas.map((c) => (
+            <div key={c.id} className="cita-fila">
+              <label className="row" style={{ gap: 6, flex: 1 }}>
+                <input type="checkbox" checked={!!c.hecha} onChange={() => setCitas((l) => l.map((x) => (x.id === c.id ? { ...x, hecha: !x.hecha } : x)))} />
+                <span style={c.hecha ? { textDecoration: 'line-through', opacity: 0.6 } : undefined}>{c.fecha.slice(8, 10)}/{c.fecha.slice(5, 7)}{c.hora ? ` ${c.hora}` : ''} · {c.texto || 'cita'}</span>
+              </label>
+              <button type="button" className="btn btn-ghost btn-icon" onClick={() => setCitas((l) => l.filter((x) => x.id !== c.id))} aria-label="Quitar cita"><X size={14} /></button>
+            </div>
+          ))}
+          <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+            <input type="date" value={cita.fecha} onChange={(e) => setCita({ ...cita, fecha: e.target.value })} aria-label="Fecha de la cita" style={{ width: 'auto' }} />
+            <input type="time" value={cita.hora} onChange={(e) => setCita({ ...cita, hora: e.target.value })} aria-label="Hora" style={{ width: 'auto' }} />
+            <input type="text" value={cita.texto} onChange={(e) => setCita({ ...cita, texto: e.target.value })} placeholder="Ecografía, fisio, revisión…" style={{ flex: 1, minWidth: 140 }} />
+            <button type="button" className="btn btn-secondary btn-sm" onClick={anadirCita} disabled={!cita.fecha}><Plus size={13} /> Añadir</button>
           </div>
         </div>
 

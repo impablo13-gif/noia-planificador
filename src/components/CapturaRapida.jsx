@@ -3,6 +3,7 @@ import { Zap, Camera, X, Check } from 'lucide-react'
 import { DictadoBoton } from './IaComponents.jsx'
 import { getPlayers, saveFile, addPendiente, saveEntradaDiario, getSesiones, saveSesion, getMatches, updateMatch, addPlayerObservacion, getOrganizacion, saveTrainingOverride } from '../db.js'
 import { interpretarDictado } from '../ayudasEntrenador.js'
+import { repartirDictado } from '../ayudasUsuario.js'
 import { clasificarCaptura, DESTINOS_CAPTURA } from '../utilidades.js'
 import { temasDiario } from '../staffVirtual.js'
 import { toISODate } from '../dateUtils.js'
@@ -22,6 +23,23 @@ export function CapturaRapidaModal({ onCerrar }) {
   const horaCal = manual?.hora ?? auto.hora ?? ''
   const cancelarCal = manual?.cancelar ?? auto.cancelar ?? false
   const playerId = manual?.playerId !== undefined ? manual.playerId : auto.playerId
+  // Un dictado largo con varios jugadores se reparte en una nota por frase (se puede deshacer).
+  const partes = useMemo(() => repartirDictado(texto, players), [texto, players])
+  const [unaSola, setUnaSola] = useState(false)
+  const varias = partes.length > 1 && !unaSola
+
+  function guardarVarias() {
+    partes.forEach((p) => {
+      const jugador = players.find((x) => x.id === p.playerId)
+      if ((p.destino === 'salud' || p.destino === 'jugador') && jugador) addPlayerObservacion(jugador.id, { texto: p.texto, area: p.destino === 'salud' ? 'Salud' : 'General', visibilidad: p.destino === 'salud' ? 'sanitaria' : 'cuerpo_tecnico' })
+      else if (p.destino === 'tarea' || p.destino === 'salud' || p.destino === 'jugador') addPendiente({ titulo: p.texto, fecha: hoy, etiquetas: p.destino === 'tarea' ? [] : [p.destino] })
+      else saveEntradaDiario({ fecha: hoy, tipo: p.destino === 'partido' ? 'Partido' : p.destino === 'sesion' ? 'Sesión' : 'Otro', dictado: p.texto, pagina: '', temas: temasDiario(p.texto) })
+    })
+    setHecho(`Repartido en ${partes.length} notas.`)
+    setTexto('')
+    setManual(null)
+    setUnaSola(false)
+  }
 
   async function guardar() {
     const fotoId = foto ? await saveFile(foto) : null
@@ -67,6 +85,23 @@ export function CapturaRapidaModal({ onCerrar }) {
           <textarea rows={3} autoFocus value={texto} onChange={(e) => { setTexto(e.target.value); setHecho('') }} placeholder="Ej. «Hugo se ha resentido del aductor» · «Tengo que pedir balones» · «Mañana entreno a las 20:00»" aria-label="Qué quieres apuntar" />
           <DictadoBoton onTexto={(t) => { setTexto((x) => `${x ? `${x} ` : ''}${t}`); setHecho('') }} />
         </div>
+        {partes.length > 1 && (
+          <div className="captura-partes">
+            <strong>{varias ? `Nexo ha separado ${partes.length} notas:` : 'Se guardará como una sola nota'}</strong>
+            {varias && (
+              <ul>
+                {partes.map((p, i) => {
+                  const j = players.find((x) => x.id === p.playerId)
+                  return <li key={i}><span className="pf-area">{DESTINOS_CAPTURA.find((d) => d.id === p.destino)?.label}</span>{j ? <b> {j.nombre}</b> : null} · {p.texto}</li>
+                })}
+              </ul>
+            )}
+            <div className="row" style={{ gap: 6 }}>
+              {varias && <button type="button" className="btn btn-primary btn-sm" onClick={guardarVarias}><Check size={13} /> Guardar {partes.length} notas</button>}
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setUnaSola(!unaSola)}>{varias ? 'Guardar como una sola nota' : 'Separar en varias'}</button>
+            </div>
+          </div>
+        )}
         <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
           <select value={destino} onChange={(e) => setManual({ ...(manual || {}), destino: e.target.value })} style={{ width: 'auto' }} aria-label="Destino">{DESTINOS_CAPTURA.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}</select>
           {destino === 'calendario' && (
@@ -80,7 +115,7 @@ export function CapturaRapidaModal({ onCerrar }) {
             <select value={playerId || ''} onChange={(e) => setManual({ ...(manual || {}), playerId: e.target.value || null })} style={{ width: 'auto' }} aria-label="Jugador"><option value="">¿Qué jugador?</option>{players.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}</select>
           )}
           <label className="btn btn-ghost btn-sm" style={{ cursor: 'pointer' }}><Camera size={13} /> {foto ? foto.name.slice(0, 18) : 'Foto'}<input type="file" accept="image/*" capture="environment" hidden onChange={(e) => setFoto(e.target.files?.[0] || null)} /></label>
-          <button type="button" className="btn btn-primary btn-sm" onClick={guardar} disabled={!texto.trim()}><Check size={13} /> Guardar</button>
+          <button type="button" className="btn btn-primary btn-sm" onClick={guardar} disabled={!texto.trim() || varias}><Check size={13} /> Guardar</button>
         </div>
         {hecho && <p className="pos" style={{ fontSize: 13, margin: '8px 0 0' }}>{hecho}</p>}
       </section>

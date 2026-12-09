@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { CalendarCheck2, House, Plane, TriangleAlert, Clock3, ShieldHalf } from 'lucide-react'
 import PlayerAvatar from './PlayerAvatar.jsx'
 import { vueltaPrevista } from '../ideasRoles.js'
+import { citasProximas } from '../ayudasUsuario.js'
 import { fechaLarga } from '../matchday.js'
 
 // Anillo de progreso (días transcurridos de la baja) con los días que faltan
@@ -29,7 +30,8 @@ function Anillo({ progreso, dias, retrasada }) {
 // partidos que se pierde. Solo orienta: la decisión es del fisio y del médico.
 export default function VueltaPrevistaPanel({ injuries, players, matches, opponents, hoy }) {
   const { filas, sinFecha, resumen } = useMemo(() => vueltaPrevista({ injuries, players, matches, opponents, hoy }), [injuries, players, matches, opponents, hoy])
-  if (!filas.length && !sinFecha.length) return null
+  const citas = useMemo(() => citasProximas({ injuries, players, hoy, dias: 14 }), [injuries, players, hoy])
+  if (!filas.length && !sinFecha.length && !citas.length) return null
   const prox = resumen.proxima
   return (
     <section className="vp" aria-label="Vuelta prevista">
@@ -38,6 +40,15 @@ export default function VueltaPrevistaPanel({ injuries, players, matches, oppone
         <div className="vp-kpi"><strong>{prox ? (prox.retrasada ? 'revisar' : `${prox.diasRestantes} d`) : '—'}</strong><span>{prox ? `próxima alta · ${prox.player.nombre}` : 'sin altas estimadas'}</span></div>
         <div className="vp-kpi"><strong>{resumen.partidosPerdidos}</strong><span>partidos que se pierden en total</span></div>
       </div>
+
+      {citas.length > 0 && (
+        <div className="vp-citas" aria-label="Próximas citas">
+          <strong>Próximas citas</strong>
+          {citas.map((c) => (
+            <span key={c.id} className="vp-chip"><Clock3 size={12} /> {c.player.nombre} · {c.texto || 'cita'} · {c.falta === 0 ? 'hoy' : c.falta === 1 ? 'mañana' : `${c.fecha.slice(8, 10)}/${c.fecha.slice(5, 7)}`}{c.hora ? ` ${c.hora}` : ''}</span>
+          ))}
+        </div>
+      )}
 
       <div className="vp__grid">
         {filas.map((f) => (

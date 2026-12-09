@@ -9,6 +9,7 @@ import WellnessBadge from './WellnessBadge.jsx'
 import { definicionesDe } from './CamposPersonalizados.jsx'
 import SugerenciasPanel from './SugerenciasPanel.jsx'
 import { radarOlvidados } from '../staffVirtual.js'
+import { feedbackPendiente } from '../ayudasUsuario.js'
 import { getBienestar } from '../db.js'
 import { getPlayers, getInjuries, disponibilidadDe, DISPONIBILIDAD_ESTADOS, getPartidosNpa, getAsistencia, getMovimientosManuales, getOrganizacion } from '../db.js'
 import { construirTabla, formatear } from '../informesEngine.js'
@@ -264,6 +265,17 @@ export default function PlantillaCentroView() {
           )}
 
           <SugerenciasPanel modulo="olvidados" titulo="Radar del grupo" items={radarOlvidados({ players: filas.map((f) => f.p), partidos: getPartidosNpa(), bienestar: getBienestar(), hoy })} max={2} />
+          <SugerenciasPanel
+            modulo="feedback"
+            titulo="Devolución pendiente"
+            items={feedbackPendiente({ players: filas.map((f) => f.p), hoy }).slice(0, 8).map((x) => ({
+              clave: `fb-${x.player.id}-${hoy}`,
+              nivel: 'info',
+              texto: x.dias == null ? `${x.player.nombre}: aún sin ninguna nota de seguimiento.` : `${x.player.nombre}: ${Math.floor(x.dias / 7)} semanas sin una nota de seguimiento.`,
+              detalle: 'Una palabra suya tras el entreno o una nota en su ficha ya cuenta.',
+            }))}
+            max={2}
+          />
 
           <div className="pc-toolbar">
             <div className="segmented">

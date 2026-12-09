@@ -5,6 +5,8 @@ import { getEventsInRange } from '../eventsEngine.js'
 import { parseISODate } from '../dateUtils.js'
 import { resumenHoy } from '../staffVirtual.js'
 import { datosStaff, semaforo } from './staffDatos.js'
+import { alertasCoherencia } from '../ideasRoles.js'
+import { sesionExplicada, citasProximas } from '../ayudasUsuario.js'
 
 // «¿Qué hago hoy?»: lo que te diría tu segundo entrenador al llegar, en una
 // tarjeta. Solo lee; cada línea lleva a su pantalla.
@@ -34,10 +36,36 @@ export default function ResumenHoyCard({ onNavigate }) {
       convocatoriaPendiente: prox ? !(prox.convocatoria?.jugadores || []).length : false,
     })
   }, [])
-  if (!items.length) return null
+  // Sesión sugerida con sus motivos y citas médicas de los próximos días.
+  const extra = useMemo(() => {
+    const d = datosStaff()
+    const prox = d.matches.filter((m) => m.date >= d.hoy).sort((a, b) => a.date.localeCompare(b.date))[0]
+    const ses = sesionExplicada({
+      hoy: d.hoy,
+      proximoPartido: prox?.date || null,
+      rival: prox ? getOpponents().find((o) => o.id === prox.opponentId)?.name || '' : '',
+      cargaAlta: semaforo(d).filter((f) => f.nivel === 'muy_alto').map((f) => f.player.nombre),
+      coherencia: alertasCoherencia({ sesiones: d.sesiones, partidos: d.partidos, hoy: d.hoy }),
+      bajas: d.players.filter((p) => disponibilidadDe(p.id, d.injuries).estado === 'no_disponible').map((p) => p.nombre),
+    })
+    return { ses, citas: citasProximas({ injuries: d.injuries, players: d.players, hoy: d.hoy, dias: 3 }) }
+  }, [])
+  if (!items.length && !extra.ses.motivos.length && !extra.citas.length) return null
   return (
     <section className="hoy-card">
       <h3><Sun size={16} /> Hoy</h3>
+      {extra.ses.motivos.length > 0 && (
+        <div className="hoy-explica">
+          <strong>Sesión sugerida: {extra.ses.foco}</strong>
+          <ul>{extra.ses.motivos.map((m) => <li key={m}>{m}</li>)}</ul>
+        </div>
+      )}
+      {extra.citas.length > 0 && (
+        <div className="hoy-explica">
+          <strong>Citas médicas</strong>
+          <ul>{extra.citas.map((c) => <li key={c.id}>{c.player.nombre}: {c.texto || 'cita'} {c.falta === 0 ? 'hoy' : c.falta === 1 ? 'mañana' : `en ${c.falta} días`}{c.hora ? ` a las ${c.hora}` : ''}</li>)}</ul>
+        </div>
+      )}
       <ul>
         {items.map((it) => (
           <li key={it.id} className={`hoy-card__item hoy-card__item--${it.nivel}`}>
