@@ -50,3 +50,19 @@ test('lesiones por mes y baja media', () => {
   assert.equal(mediaDiasBaja([{ fechaLesion: '2026-11-01', fechaAltaReal: '2026-11-11' }, { fechaLesion: '2026-11-01', fechaAltaReal: '2026-11-21' }, { fechaLesion: '2026-11-01' }]).media, 15)
   assert.equal(mediaDiasBaja([{ fechaLesion: '2026-11-01' }]), null)
 })
+
+test('convocatoriasPorJugador cuenta convocados y titulares solo con convocatoria guardada', async () => {
+  const { convocatoriasPorJugador } = await import('../src/graficos.js')
+  const ps = [
+    { date: '2026-10-01', convocatoria: { jugadores: ['a', 'b'], inicial: ['a'] } },
+    { date: '2026-10-08', convocatoria: { jugadores: ['a'], inicial: [] } },
+    { date: '2026-10-15' },
+    { date: '2027-01-01', convocatoria: { jugadores: ['b'] } },
+  ]
+  const js = [{ id: 'a', nombre: 'Ana Ruiz' }, { id: 'b', nombre: 'Beto' }, { id: 'c', nombre: 'Cris' }]
+  const r = convocatoriasPorJugador(ps, js, '2026-12-09')
+  assert.equal(r.partidos, 2)
+  assert.deepEqual(r.convocados, [{ label: 'Ana', v: 2 }, { label: 'Beto', v: 1 }])
+  assert.deepEqual(r.titulares, [{ label: 'Ana', v: 1 }])
+  assert.deepEqual(convocatoriasPorJugador([], js).convocados, [])
+})

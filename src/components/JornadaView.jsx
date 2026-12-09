@@ -13,6 +13,7 @@ import { getMatches, getOpponents, getPlayers, getPartidosNpa, getInjuries, upda
 import { datosCartel, dibujarCartel } from '../cartel.js'
 import { EQUIPOS_CLUB_POR_DEFECTO, listaMovimientos } from '../movimientos.js'
 import { avisosConvocatoria } from '../analisisEquipo.js'
+import DashboardConvocatorias from './DashboardConvocatorias.jsx'
 import { compararMinutos } from '../utilidades.js'
 import PostPartidoAnalista from './PostPartidoAnalista.jsx'
 import ResumenPrevioCard from './ResumenPrevioCard.jsx'
@@ -199,6 +200,8 @@ export default function JornadaView({ org, onOrgChange }) {
           {pasados.length > 0 && <optgroup label="Jugados">{pasados.map((m) => <option key={m.id} value={m.id}>{m.date} · {opponents.find((o) => o.id === m.opponentId)?.name || 'Rival'}</option>)}</optgroup>}
         </select>
       </PageHeader>
+
+      <DashboardConvocatorias matches={matches} players={players} hoy={hoy} />
 
       <div className="jornada-hero no-print">
         <div>

@@ -101,3 +101,8 @@ suite de tests (`npm test`) no ejecutada en esta auditoría.
 ## Panel de Documentos
 
 - `components/DashboardDocumentos.jsx` en `DocumentosView`: documentos por carpeta, estado de caducidad (solo los que tienen fecha) y adjuntos de la app por origen. Sin datos no se dibuja. Validado con 4 documentos de prueba (2/1/1 por carpeta; 1 vencido, 1 en ≤30 días, 1 vigente). No cubre los archivos del índice de disco ni Convocatorias.
+
+## Panel de Convocatorias
+
+- `components/DashboardConvocatorias.jsx` en `JornadaView` (no se imprime): por jugador, veces convocado y veces de inicio, sobre partidos ya jugados con convocatoria guardada (`convocatoriasPorJugador` en `graficos.js`, con test). Sin convocatorias guardadas no se dibuja.
+- Validado con 3 jugadores y 2 convocatorias de prueba. Solo cubre las convocatorias del club; las de Selección (`seleccion.js`) no tienen panel. Sin filtro por competición ni comparación con minutos reales.

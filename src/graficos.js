@@ -88,3 +88,15 @@ export function mediaDiasBaja(lesiones = []) {
   const dias = lesiones.filter((l) => l.fechaLesion && l.fechaAltaReal).map((l) => Math.round((Date.parse(l.fechaAltaReal) - Date.parse(l.fechaLesion)) / DIA)).filter((d) => d >= 0)
   return dias.length ? { media: Math.round(dias.reduce((a, d) => a + d, 0) / dias.length), n: dias.length } : null
 }
+
+// Convocatorias ya jugadas: por jugador, veces convocado y veces titular
+// (convocatoria.inicial). Solo cuenta partidos con convocatoria guardada.
+export function convocatoriasPorJugador(partidos = [], jugadores = [], hoy) {
+  const hechos = partidos.filter((m) => m.convocatoria?.jugadores?.length && (!hoy || m.date <= hoy))
+  const por = jugadores.map((j) => ({
+    label: String(j.nombre || '').split(' ')[0],
+    convocado: hechos.filter((m) => m.convocatoria.jugadores.includes(j.id)).length,
+    titular: hechos.filter((m) => (m.convocatoria.inicial || []).includes(j.id)).length,
+  })).filter((j) => j.convocado > 0).sort((a, b) => b.convocado - a.convocado || a.label.localeCompare(b.label))
+  return { partidos: hechos.length, convocados: por.map((j) => ({ label: j.label, v: j.convocado })), titulares: por.map((j) => ({ label: j.label, v: j.titular })).filter((j) => j.v > 0).sort((a, b) => b.v - a.v) }
+}
