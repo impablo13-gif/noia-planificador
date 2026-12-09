@@ -1848,6 +1848,10 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .clasif__nombre em { font-style: normal; font-weight: 500; color: var(--accent-600); font-size: 12px; }
 .clasif__escudo { flex: none; width: 28px; height: 28px; object-fit: contain; border-radius: 6px; }
 .clasif__escudo--siglas { display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .02em; }
+.clasif--forma .clasif__fila { grid-template-columns: 34px minmax(0, 1fr) repeat(6, 38px) 120px 46px 110px; }
+.clasif__forma { display: flex; gap: 3px; justify-content: center; }
+.clasif__r { width: 17px; height: 17px; border-radius: 4px; font-size: 10.5px; line-height: 17px; text-align: center; color: #fff; }
+.clasif__r--G { background: var(--success-600); } .clasif__r--E { background: var(--warn-600); } .clasif__r--P { background: var(--danger-600); }
 .clasif__dg.is-pos { color: var(--success-600); } .clasif__dg.is-neg { color: var(--danger-600); }
 .clasif__pts { position: relative; display: flex; align-items: center; justify-content: flex-end; height: 24px; padding-right: 8px; }
 .clasif__pts strong { position: relative; font-size: 15px; }
@@ -1857,5 +1861,6 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 @media (max-width: 720px) {
   .clasif__fila { grid-template-columns: 26px minmax(0, 1fr) 40px 84px; }
   .clasif__sec { display: none; }
+  .clasif--forma .clasif__fila { grid-template-columns: 26px minmax(0, 1fr) 40px 84px; }
   .clasif__nombre { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 13px; line-height: 1.2; }
 }

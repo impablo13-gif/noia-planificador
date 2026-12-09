@@ -130,3 +130,10 @@ suite de tests (`npm test`) no ejecutada en esta auditoría.
 - Nuevo: `TablaClasificacion.jsx`: escudo, DG, barra de puntos, fila propia y próximo rival resaltados, líder marcado; en móvil oculta G/E/P/GF/GC. La RFEF **no publica escudos** (la página solo trae su logo): se usan los que ya hay en Nexo (escudo del club y `shieldFileId` de cada rival, emparejados por nombre) y, si no hay, siglas con color estable (`siglasEquipo`, con test).
 - Refresco: además de al abrir (si pasó más de 1 h), cada 30 min con la pantalla abierta y al volver a la pestaña.
 - Validado en el navegador con el JSON real de hoy (NPA 5º, 23 pts, +13, próximo rival San Cristóbal marcado), con escudo subido para NPA y un rival, y en móvil. No validado: refresco programado a los 30 min (no se esperó), ni el flujo con un equipo que no sea el principal. Los escudos de los rivales hay que subirlos una vez en Rivales (hay botón por rival).
+
+## Forma de los equipos del grupo (últimos 5 resultados)
+
+- La RFEF ofusca los marcadores de la página de resultados, pero la clasificación acepta `codjornada=N` y es acumulada: restando la tabla de una jornada a la siguiente salen los goles a favor/en contra exactos de cada equipo en cada partido (los descansos no suman partido). `formaDeTablas` en `scripts/rfef-clasificacion.mjs` lo calcula y el JSON publicado gana el campo `forma` (`{ equipo: ['3-1', …] }`). Si falla, se publica solo la tabla como hasta ahora.
+- La app guarda `forma` con la tabla y `TablaClasificacion` muestra G/E/P de los últimos 5 con el marcador al pasar el ratón.
+- Validado: 3 tests de la lógica (restas, descansos, vacío) y la interfaz con una `forma` de PRUEBA inyectada a mano. NO validado con datos reales: la RFEF dejó de responder desde esta máquina tras las pruebas (respuestas vacías) y no se insistió para no bloquearla.
+- PENDIENTE (requiere tu OK, es publicar): copiar el `scripts/rfef-clasificacion.mjs` actualizado al repositorio público `nexo-datos`; hasta entonces el JSON publicado no trae `forma` y la columna no aparece. El script hace ~12 peticiones por ejecución en vez de 3 (cada 3 h); si la RFEF limita, subir el intervalo en el workflow.
