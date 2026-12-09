@@ -4,12 +4,13 @@ import Modal from './Modal.jsx'
 import { addInjury, updateInjury, removeInjury } from '../db.js'
 
 import { ZONAS_LESION as ZONAS, LADOS } from '../cuerpoLesiones.js'
+import CuerpoSelector from './CuerpoSelector.jsx'
 const TIPOS = ['Sobrecarga muscular', 'Rotura fibrilar', 'Esguince', 'Contractura', 'Tendinitis', 'Fractura', 'Contusión', 'Otra']
 const ESTADOS = ['Activa', 'En recuperación', 'De alta']
 
 export default function InjuryModal({ injury, players, onClose, onSaved }) {
   const [playerId, setPlayerId] = useState(injury.playerId || players[0]?.id || '')
-  const [zona, setZona] = useState(injury.zona || ZONAS[0])
+  const [zona, setZona] = useState(injury.zona || 'Muslo')
   const [lado, setLado] = useState(injury.lado || '')
   const [citas, setCitas] = useState(injury.citas || [])
   const [cita, setCita] = useState({ fecha: '', hora: '', texto: '' })
@@ -71,6 +72,8 @@ export default function InjuryModal({ injury, players, onClose, onSaved }) {
             ))}
           </select>
         </div>
+
+        <CuerpoSelector zona={zona} lado={lado} onPick={(z, l) => { setZona(z); setLado(l || '') }} />
 
         <div className="field">
           <label className="field__label">Lado</label>

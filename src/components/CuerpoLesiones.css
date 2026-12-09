@@ -1,0 +1,7 @@
+/* Formas poligonales del mapa del cuerpo y selector de zona del formulario */
+.cl-relleno polygon { stroke-width: 8; stroke-linejoin: round; }
+.cl-reg polygon { fill: var(--c); stroke: #fff; stroke-width: 1.5; stroke-linejoin: round; transition: fill .15s; }
+.cl-reg.is-sel polygon { stroke: var(--accent-700); stroke-width: 3; }
+.cl-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; max-width: 240px; margin: 0 auto; }
+.cl-selector .cl-fig svg { max-height: 250px; }
+.cl-selector__pie { text-align: center; font-size: 12.5px; margin: 4px 0 0; }

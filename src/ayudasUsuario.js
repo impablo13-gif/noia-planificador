@@ -97,6 +97,24 @@ export function feedbackPendiente({ players = [], hoy, dias = 21 }) {
     .sort((a, b) => (b.dias ?? 9999) - (a.dias ?? 9999))
 }
 
+// ---------- 5b. Grupos para un aviso ----------
+// Nexo no tiene grupos propios: se derivan de lo que ya hay (puesto,
+// convocatoria, lesiones). Solo salen los que tienen gente.
+const PUESTO_GRUPO = (pos) => (pos === 'Ala-Cierre' ? 'Cierre' : pos === 'Ala-Pívot' ? 'Pívot' : pos)
+export function gruposAviso({ players = [], convocados = [], lesionados = [] }) {
+  const por = (f) => players.filter(f).map((p) => p.nombre)
+  const grupos = [
+    { id: 'todos', label: 'Todo el grupo', nombres: [] },
+    { id: 'porteros', label: 'Porteros', nombres: por((p) => PUESTO_GRUPO(p.posicion) === 'Portero') },
+    { id: 'cierres', label: 'Cierres', nombres: por((p) => PUESTO_GRUPO(p.posicion) === 'Cierre') },
+    { id: 'alas', label: 'Alas', nombres: por((p) => PUESTO_GRUPO(p.posicion) === 'Ala') },
+    { id: 'pivots', label: 'Pívots', nombres: por((p) => PUESTO_GRUPO(p.posicion) === 'Pívot') },
+    { id: 'convocados', label: 'Convocados', nombres: por((p) => convocados.includes(p.id)) },
+    { id: 'lesionados', label: 'Lesionados', nombres: por((p) => lesionados.includes(p.id)) },
+  ]
+  return grupos.filter((g) => g.id === 'todos' || g.nombres.length)
+}
+
 // ---------- 6. Citas médicas de las lesiones ----------
 export function citasProximas({ injuries = [], players = [], hoy, dias = 14 }) {
   return injuries.filter((i) => i.estado !== 'De alta').flatMap((i) => (i.citas || [])

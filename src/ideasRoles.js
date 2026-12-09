@@ -160,6 +160,6 @@ export function datosUltimoPartido({ resultados = [], partidosNpa = [], matches 
 export const PLANTILLAS_COMUNICACION = [
   { id: 'cronica', titulo: 'Crónica del partido', texto: '{{jornada_ultimo}} · {{equipo}} {{marcador_ultimo}} {{rival_ultimo}}\n{{equipo}} firmó una {{verbo_ultimo}} {{lugar_ultimo}} frente a {{rival_ultimo}} ({{marcador_ultimo}}).\nGoles: {{goleadores_ultimo}}\nLo mejor del partido: \nPróximo compromiso: {{rival}} ({{fecha_partido}})' },
   { id: 'post', titulo: 'Post para redes', texto: '{{marcador_ultimo}} · {{equipo}} vs {{rival_ultimo}} ({{verbo_ultimo}} {{lugar_ultimo}})\nGoles: {{goleadores_ultimo}}\nGracias a todos por el apoyo. Seguimos. 💪' },
-  { id: 'cambio', titulo: 'Aviso de cambio', texto: 'Atención {{equipo}}: cambio de última hora.\n{{cambio_que}}\nNueva hora: {{nueva_hora}} · Lugar: {{nuevo_lugar}}\nPor favor, confirmad que lo habéis visto. ¡Gracias!' },
+  { id: 'cambio', titulo: 'Aviso de cambio', texto: 'Atención {{destinatarios}} ({{equipo}}): cambio de última hora.\n{{cambio_que}}\nNueva hora: {{nueva_hora}} · Lugar: {{nuevo_lugar}}\nPor favor, confirmad que lo habéis visto. ¡Gracias!' },
   { id: 'semana', titulo: 'Resumen de la semana', texto: 'Resumen {{equipo}} · semana del {{lunes}}\nÚltimo partido: {{ultimo_resultado}}\nEntrenos: {{entrenos_semana}}\nPróximo: {{rival}} ({{fecha_partido}}, {{lugar}})\nFoco: {{foco}}' },
 ]

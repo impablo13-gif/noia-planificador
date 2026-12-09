@@ -1,6 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { planB, sesionExplicada, repartirDictado, pasosCierre, feedbackPendiente, citasProximas } from '../src/ayudasUsuario.js'
+import { planB, sesionExplicada, repartirDictado, pasosCierre, feedbackPendiente, citasProximas, gruposAviso } from '../src/ayudasUsuario.js'
+
+test('grupos de aviso: por puesto, convocados y lesionados; solo los que tienen gente', () => {
+  const ps = [{ id: '1', nombre: 'Iker', posicion: 'Portero' }, { id: '2', nombre: 'Rai', posicion: 'Ala-Pívot' }, { id: '3', nombre: 'Ana', posicion: 'Ala' }]
+  const g = gruposAviso({ players: ps, convocados: ['1', '3'], lesionados: [] })
+  assert.deepEqual(g.map((x) => x.id), ['todos', 'porteros', 'alas', 'pivots', 'convocados'])
+  assert.deepEqual(g.find((x) => x.id === 'pivots').nombres, ['Rai'])
+  assert.deepEqual(g.find((x) => x.id === 'convocados').nombres, ['Iker', 'Ana'])
+  assert.equal(g.find((x) => x.id === 'lesionados'), undefined)
+  assert.equal(g[0].id, 'todos')
+})
 
 const P = (id, nombre, posicion) => ({ id, nombre, posicion })
 const fila = (p, estado = 'disponible') => ({ player: p, disp: { estado } })

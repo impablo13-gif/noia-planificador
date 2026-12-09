@@ -8,6 +8,7 @@ import ResumenHoyCard from './ResumenHoyCard.jsx'
 import CapturaRapidaBoton from './CapturaRapida.jsx'
 import { getTareas, getSesiones, saveSesion, uid, getOrganizacion, updateOrganizacion, getOpponents, getBienestar, upsertBienestar, disponibilidadDe, getInjuries, getPartidosNpa } from '../db.js'
 import { PLANTILLAS_COMUNICACION, datosUltimoPartido } from '../ideasRoles.js'
+import { gruposAviso } from '../ayudasUsuario.js'
 import { resultadosPropios } from '../resultados.js'
 import { getEventsInRange } from '../eventsEngine.js'
 import { addDays, toISODate, parseISODate } from '../dateUtils.js'
@@ -235,7 +236,16 @@ export function TextosListosView() {
   const [sel, setSel] = useState(PLANTILLAS_TEXTO[0].id)
   const [editar, setEditar] = useState(false)
   const [msg, setMsg] = useState('')
-  const { valores } = useMemo(() => datosTextos(), [])
+  const { valores: valoresBase, convocadosIds } = useMemo(() => datosTextos(), [])
+  // A quién va el aviso: todo el grupo o un grupo derivado de puesto, convocatoria o lesiones.
+  const [dest, setDest] = useState('todos')
+  const grupos = useMemo(() => {
+    const d = datosStaff()
+    const inj = getInjuries()
+    return gruposAviso({ players: d.players, convocados: convocadosIds, lesionados: d.players.filter((p) => ['no_disponible', 'readaptacion'].includes(disponibilidadDe(p.id, inj).estado)).map((p) => p.id) })
+  }, [convocadosIds])
+  const grupo = grupos.find((x) => x.id === dest) || grupos[0]
+  const valores = { ...valoresBase, destinatarios: grupo.nombres.length ? grupo.nombres.join(', ') : 'todo el grupo' }
   const base = TODAS_PLANTILLAS.find((p) => p.id === sel)
   const plantilla = propios[sel] ?? base.texto
   const texto = rellenarPlantilla(plantilla, valores)
@@ -250,6 +260,12 @@ export function TextosListosView() {
       <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
         {TODAS_PLANTILLAS.map((p) => <button key={p.id} type="button" className={`chip${sel === p.id ? ' is-active' : ''}`} onClick={() => { setSel(p.id); setEditar(false); setMsg('') }}>{p.titulo}</button>)}
       </div>
+      {sel === 'cambio' && (
+        <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 10 }} role="group" aria-label="A quién va el aviso">
+          <span className="muted" style={{ fontSize: 12.5, alignSelf: 'center' }}>Para:</span>
+          {grupos.map((g) => <button key={g.id} type="button" className={`chip${grupo.id === g.id ? ' is-active' : ''}`} onClick={() => setDest(g.id)}>{g.label}{g.nombres.length ? ` · ${g.nombres.length}` : ''}</button>)}
+        </div>
+      )}
       <section className="card" style={{ marginTop: 0 }}>
         {editar ? (
           <>
