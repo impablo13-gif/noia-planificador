@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FolderOpen, Upload, Link2, Trash2, Search, FileText, ExternalLink, Download, AlertTriangle, Paperclip } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
+import IndiceCarpetas from './IndiceCarpetas.jsx'
 import { getDocumentos, saveDocumento, removeDocumento, saveFile, getFile, deleteFile, getOpponents, getMatches, getPlayers, getTrainingOverrides, getTareas } from '../db.js'
 import { CARPETAS_POR_DEFECTO, adjuntosDeLaApp, filtrarDocumentos, documentosPorCaducar } from '../documentos.js'
 import { toISODate } from '../dateUtils.js'
@@ -110,6 +111,7 @@ export default function DocumentosView({ onNavigate }) {
           <div className="segmented" style={{ marginBottom: 10 }}>
             <button type="button" className={vista === 'propios' ? 'is-active' : ''} onClick={() => setVista('propios')}>Mis documentos</button>
             <button type="button" className={vista === 'adjuntos' ? 'is-active' : ''} onClick={() => setVista('adjuntos')}>En la app ({adjuntos.length})</button>
+            <button type="button" className={vista === 'disco' ? 'is-active' : ''} onClick={() => setVista('disco')}>En mi ordenador</button>
           </div>
           {vista === 'propios' && (
             <ul className="folder-list">
@@ -155,6 +157,8 @@ export default function DocumentosView({ onNavigate }) {
                 ))}
               </ul>
             </>
+          ) : vista === 'disco' ? (
+            <IndiceCarpetas />
           ) : (
             <ul className="doc-rows">
               {adjuntos.length === 0 && <p className="ops-empty">Todavía no hay archivos adjuntos en otras secciones.</p>}
