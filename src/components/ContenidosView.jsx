@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import { PieChart, AlertTriangle } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
-import { getSesiones } from '../db.js'
+import { getSesiones, getPartidosNpa } from '../db.js'
+import SugerenciasPanel from './SugerenciasPanel.jsx'
+import { alertasCoherencia } from '../ideasRoles.js'
 import { resumenSemanas, ultimaVezContenidos, CONTENIDOS_BASE } from '../sesionesEngine.js'
 import { rpeForDate } from '../bienestarStats.js'
 import { toISODate } from '../dateUtils.js'
@@ -34,6 +36,7 @@ export default function ContenidosView({ onNavigate }) {
   const maxMin = Math.max(1, ...resumen.map((r) => r.minutos))
   const maxCarga = Math.max(1, ...resumen.map((r) => r.carga))
   const olvidados = ultima.filter((u) => u.dias == null || u.dias > 21)
+  const coherencia = useMemo(() => alertasCoherencia({ sesiones, partidos: getPartidosNpa(), hoy }), [sesiones, hoy])
 
   if (sesiones.length === 0) {
     return (
@@ -54,6 +57,8 @@ export default function ContenidosView({ onNavigate }) {
           {[4, 8, 12, 20].map((n) => <option key={n} value={n}>Últimas {n} semanas</option>)}
         </select>
       </PageHeader>
+
+      <SugerenciasPanel modulo="coherencia" titulo="Lo encajado frente a lo trabajado" items={coherencia} />
 
       {olvidados.length > 0 && (
         <div className="aviso aviso--media" style={{ marginBottom: 16 }}>

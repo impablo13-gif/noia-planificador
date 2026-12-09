@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import SaludPanel from './SaludPanel.jsx'
 import { Bandage, Plus, AlertTriangle } from 'lucide-react'
-import { getInjuries, getPlayers } from '../db.js'
+import { getInjuries, getPlayers, getMatches, getOpponents } from '../db.js'
+import VueltaPrevistaPanel from './VueltaPrevistaPanel.jsx'
+import CuerpoLesiones from './CuerpoLesiones.jsx'
 import PlayerAvatar from './PlayerAvatar.jsx'
 import InjuryModal from './InjuryModal.jsx'
 import PageHeader from './PageHeader.jsx'
 import DashboardLesiones from './DashboardLesiones.jsx'
-import { formatDateShort, parseISODate } from '../dateUtils.js'
+import { formatDateShort, parseISODate, toISODate } from '../dateUtils.js'
 
 const ESTADO_BADGE = {
   'Activa': 'badge-danger',
@@ -42,7 +44,10 @@ export default function InjuriesView() {
         </button>
       </PageHeader>
 
-      {injuries.length > 0 && <DashboardLesiones injuries={injuries} />}      <SaludPanel />
+      <CuerpoLesiones injuries={injuries} players={players} hoy={toISODate(new Date())} onNueva={setEditing} onEditar={setEditing} />
+      {injuries.length > 0 && <DashboardLesiones injuries={injuries} />}
+      <VueltaPrevistaPanel injuries={injuries} players={players} matches={getMatches()} opponents={getOpponents()} hoy={toISODate(new Date())} />
+      <SaludPanel />
 
       {activas.length > 0 ? (
         <div className="banner banner-danger" style={{ marginBottom: 16 }}>

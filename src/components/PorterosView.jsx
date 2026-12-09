@@ -1,6 +1,10 @@
 import { esNuestroEquipo } from '../marca.js'
 import { useMemo } from 'react'
-import { Hand, Target, Dumbbell, Wand2, MessageSquare } from 'lucide-react'
+import { Hand, Target, Dumbbell, Wand2, MessageSquare, CalendarDays } from 'lucide-react'
+import { getEventsInRange } from '../eventsEngine.js'
+import { addDays } from '../dateUtils.js'
+import { planSemanalPorteros } from '../ideasRoles.js'
+import { fechaLarga } from '../matchday.js'
 import PageHeader from './PageHeader.jsx'
 import PlayerAvatar from './PlayerAvatar.jsx'
 import { EstadoPill } from './DisponibilidadPanel.jsx'
@@ -28,6 +32,18 @@ export default function PorterosView({ onNavigate }) {
     return [...propias, ...catalogoRfef.filter((t) => esTareaPortero(t) && !nombres.has(t.nombre))]
   }, [])
   const maxParadas = Math.max(1, ...data.map((x) => x.s.paradas))
+  // Plan de la semana: un foco por entreno según los días que faltan para el partido.
+  const plan = useMemo(() => {
+    const hoy = new Date()
+    hoy.setHours(0, 0, 0, 0)
+    const ev = getEventsInRange(hoy, addDays(hoy, 7))
+    const fechas = Object.keys(ev)
+    return planSemanalPorteros({
+      entrenos: fechas.filter((f) => ev[f].trainings.some((t) => !t.cancelled)),
+      partidos: fechas.filter((f) => ev[f].matches.length > 0),
+      tareas,
+    })
+  }, [tareas])
 
   function abrirGenerador() {
     try {
@@ -83,6 +99,25 @@ export default function PorterosView({ onNavigate }) {
           )
         })}
       </div>
+
+      {porteros.length > 0 && (
+        <section className="card" style={{ marginTop: 16 }}>
+          <h3 className="card-title"><CalendarDays size={15} style={{ verticalAlign: -2 }} /> Plan de porteros de la semana</h3>
+          {plan.length === 0 ? <p className="ops-empty">No hay entrenos en los próximos 7 días.</p> : (
+            <ul className="gk-plan">
+              {plan.map((d) => (
+                <li key={d.fecha}>
+                  <strong>{fechaLarga(d.fecha)}</strong>
+                  {d.md != null && <span className="pf-area">MD-{d.md}</span>}
+                  <span>{d.foco}</span>
+                  <span className="muted">{d.tarea ? d.tarea.nombre : 'sin tarea en la biblioteca: pídela al generador'}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="muted" style={{ fontSize: 12, margin: '8px 0 0' }}>Sugerencia: el día previo al partido, activación y colocación; más lejos, trabajo más exigente. Cámbialo como prefieras.</p>
+        </section>
+      )}
 
       <section className="card" style={{ marginTop: 16 }}>
         <div className="row spread">

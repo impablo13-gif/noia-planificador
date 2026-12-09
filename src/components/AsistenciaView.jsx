@@ -3,7 +3,9 @@ import { useState, useMemo } from 'react'
 import { ChevronLeft, ChevronRight, ClipboardCheck, Users, Dumbbell, Trophy } from 'lucide-react'
 import { getMonthMatrix, dowLabels, monthLabel, toISODate } from '../dateUtils.js'
 import { getEventsInRange } from '../eventsEngine.js'
-import { getPlayers, getAsistenciaForDate } from '../db.js'
+import { getPlayers, getAsistenciaForDate, getAsistencia } from '../db.js'
+import SugerenciasPanel from './SugerenciasPanel.jsx'
+import { cambioAsistencia } from '../ideasRoles.js'
 import AsistenciaModal from './AsistenciaModal.jsx'
 import PageHeader from './PageHeader.jsx'
 
@@ -20,6 +22,14 @@ export default function AsistenciaView() {
   const activeEquipo = equipoFilter && equipos.includes(equipoFilter) ? equipoFilter : defaultEquipo
   const equipoPlayers = activeEquipo ? players.filter((p) => p.equipo === activeEquipo) : players
 
+  const hoyISO = toISODate(today)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const cambiosAsistencia = useMemo(() => cambioAsistencia({ asistencia: getAsistencia(), players: equipoPlayers, hoy: hoyISO }).map((c) => ({
+    clave: `asist-${c.player.id}-${hoyISO}`,
+    nivel: 'media',
+    texto: `${c.player.nombre}: asistencia del ${c.antes}% al ${c.ahora}% en las últimas 4 semanas${c.seguidas > 1 ? ` (${c.seguidas} faltas seguidas)` : ''}.`,
+    detalle: 'Puede haber una razón ajena (exámenes, trabajo, familia). Conviene preguntar con calma, sin presionar.',
+  })), [activeEquipo, refreshKey, hoyISO])
   const weeks = useMemo(() => getMonthMatrix(cursor.getFullYear(), cursor.getMonth()), [cursor])
   const rangeStart = weeks[0][0]
   const rangeEnd = weeks[weeks.length - 1][6]
@@ -58,6 +68,8 @@ export default function AsistenciaView() {
           ))}
         </div>
       )}
+
+      <SugerenciasPanel modulo="asistencia-patron" titulo="Cambios en la asistencia" items={cambiosAsistencia} />
 
       {sessions.length === 0 ? (
         <div className="empty-state">

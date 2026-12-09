@@ -3,13 +3,14 @@ import { Save, Trash2 } from 'lucide-react'
 import Modal from './Modal.jsx'
 import { addInjury, updateInjury, removeInjury } from '../db.js'
 
-const ZONAS = ['Muslo', 'Isquios', 'Gemelo', 'Rodilla', 'Tobillo', 'Espalda', 'Hombro', 'Ingle', 'Otra']
+import { ZONAS_LESION as ZONAS, LADOS } from '../cuerpoLesiones.js'
 const TIPOS = ['Sobrecarga muscular', 'Rotura fibrilar', 'Esguince', 'Contractura', 'Tendinitis', 'Fractura', 'Contusión', 'Otra']
 const ESTADOS = ['Activa', 'En recuperación', 'De alta']
 
 export default function InjuryModal({ injury, players, onClose, onSaved }) {
   const [playerId, setPlayerId] = useState(injury.playerId || players[0]?.id || '')
   const [zona, setZona] = useState(injury.zona || ZONAS[0])
+  const [lado, setLado] = useState(injury.lado || '')
   const [tipo, setTipo] = useState(injury.tipo || TIPOS[0])
   const [estado, setEstado] = useState(injury.estado || 'Activa')
   const [fechaLesion, setFechaLesion] = useState(injury.fechaLesion || '')
@@ -19,7 +20,7 @@ export default function InjuryModal({ injury, players, onClose, onSaved }) {
 
   function handleSave() {
     if (!playerId) return
-    const patch = { playerId, zona, tipo, estado, fechaLesion, fechaAltaEstimada, fechaAltaReal, notas }
+    const patch = { playerId, zona, lado, tipo, estado, fechaLesion, fechaAltaEstimada, fechaAltaReal, notas }
     if (injury.id) {
       updateInjury(injury.id, patch)
     } else {
@@ -62,6 +63,15 @@ export default function InjuryModal({ injury, players, onClose, onSaved }) {
               <option key={p.id} value={p.id}>{p.nombre}{p.equipo ? ` · ${p.equipo}` : ''}</option>
             ))}
           </select>
+        </div>
+
+        <div className="field">
+          <label className="field__label">Lado</label>
+          <div className="chip-group">
+            {['', ...LADOS].map((l) => (
+              <button key={l || 'sin'} type="button" className={`chip${lado === l ? ' is-active' : ''}`} onClick={() => setLado(l)}>{l || 'Sin indicar'}</button>
+            ))}
+          </div>
         </div>
 
         <div className="grid cols-2">

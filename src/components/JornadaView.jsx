@@ -15,6 +15,8 @@ import { EQUIPOS_CLUB_POR_DEFECTO, listaMovimientos } from '../movimientos.js'
 import { avisosConvocatoria } from '../analisisEquipo.js'
 import { compararMinutos } from '../utilidades.js'
 import PostPartidoAnalista from './PostPartidoAnalista.jsx'
+import ResumenPrevioCard from './ResumenPrevioCard.jsx'
+import { resultadosPropios } from '../resultados.js'
 import { computePlayerStats } from '../statsEngine.js'
 import { situacionTarjetas, repartoMinutos, mensajeConvocatoria, fechaLarga, DEBRIEF_VACIO, debriefCompleto } from '../matchday.js'
 import { toISODate } from '../dateUtils.js'
@@ -64,6 +66,8 @@ export default function JornadaView({ org, onOrgChange }) {
     })
     return repartoMinutos(base)
   }, [players, org.cicloAmarillas])
+
+  const resultados = useMemo(() => resultadosPropios({ matches, partidosNpa: getPartidosNpa(), opponents }), [matches, opponents])
 
   if (!match) {
     return (
@@ -213,6 +217,16 @@ export default function JornadaView({ org, onOrgChange }) {
           <button type="button" className={tab === 'post' ? 'is-active' : ''} onClick={() => setTab('post')}><ClipboardPen size={13} /> Post-partido{debriefCompleto(match.debrief) ? ' ✓' : ''}</button>
         </div>
       </div>
+
+      {tab === 'convocatoria' && (
+        <ResumenPrevioCard
+          match={match}
+          rival={rival}
+          resultados={resultados}
+          bajas={filas.filas.filter((f) => f.disp.estado === 'no_disponible').map((f) => f.player)}
+          enCiclo={filas.filas.filter((f) => f.tarjetas.aUnaDeSancion).map((f) => f.player)}
+        />
+      )}
 
       {tab === 'convocatoria' && (
         <div className="jornada-grid">

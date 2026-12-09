@@ -112,6 +112,6 @@ export const FASES_JUEGO = [
   { id: 'TO', label: 'Transición ofensiva (TO)' },
   { id: 'TD', label: 'Transición defensiva (TD)' },
   { id: 'ABP', label: 'Acciones a balón parado (ABP)' },
-  { id: 'POR', label: 'Portero / portero-jugador' },
+  { id: 'POR', label: 'Portero' },
   { id: 'TEC', label: 'Técnica / fundamentos' },
 ]

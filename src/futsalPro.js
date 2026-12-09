@@ -319,7 +319,7 @@ export function diaMicrociclo(fecha, fechasPartido = []) {
 
 // ---------- Competencias del puesto ----------
 export const COMPETENCIAS = {
-  Portero: ['Blocaje y desvíos', '1x1 y salidas', 'Juego con pies / pase', 'Saque y distribución', 'Lectura y colocación', 'Portero-jugador'],
+  Portero: ['Blocaje y desvíos', '1x1 y salidas', 'Juego con pies / pase', 'Saque y distribución', 'Lectura y colocación'],
   Cierre: ['Defensa 1x1', 'Coberturas y vigilancias', 'Salida de presión', 'Pase largo / cambio de orientación', 'Liderazgo y comunicación', 'Finalización exterior'],
   Ala: ['1x1 ofensivo', 'Desmarques y rupturas', 'Finalización', 'Defensa de banda', 'Transición', 'Toma de decisiones'],
   'Pívot': ['Juego de espaldas', 'Fijación y descarga', 'Giro y finalización', 'Segundo palo', 'Presión al cierre rival', 'Juego aéreo / ABP'],

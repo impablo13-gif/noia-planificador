@@ -6,7 +6,9 @@ import PageHeader from './PageHeader.jsx'
 import SemanaClic from './SemanaClic.jsx'
 import ResumenHoyCard from './ResumenHoyCard.jsx'
 import CapturaRapidaBoton from './CapturaRapida.jsx'
-import { getTareas, getSesiones, saveSesion, uid, getOrganizacion, updateOrganizacion, getOpponents, getBienestar, upsertBienestar, disponibilidadDe, getInjuries } from '../db.js'
+import { getTareas, getSesiones, saveSesion, uid, getOrganizacion, updateOrganizacion, getOpponents, getBienestar, upsertBienestar, disponibilidadDe, getInjuries, getPartidosNpa } from '../db.js'
+import { PLANTILLAS_COMUNICACION, datosUltimoPartido } from '../ideasRoles.js'
+import { resultadosPropios } from '../resultados.js'
 import { getEventsInRange } from '../eventsEngine.js'
 import { addDays, toISODate, parseISODate } from '../dateUtils.js'
 import { fechaLarga, mensajeConvocatoria } from '../matchday.js'
@@ -220,11 +222,13 @@ function datosTextos() {
       lunes: fechaLarga(lunes), ultimo_resultado: ult ? `${ult.resultText} contra ${opp.find((o) => o.id === ult.opponentId)?.name || 'rival'}` : '',
       disponibles: d.players.length - bajas.length, bajas: bajas.map((p) => p.nombre).join(', ') || 'ninguna', foco: focoActual(d.matches, []) || '',
       claves_rival: (rival?.scouting?.highlights || []).filter(Boolean).join('; '),
+      ...datosUltimoPartido({ resultados: resultadosPropios({ matches: d.matches, partidosNpa: getPartidosNpa(), opponents: opp }), partidosNpa: getPartidosNpa(), matches: d.matches, hoy: d.hoy }),
     },
   }
 }
 
 // ---------- Textos listos ----------
+const TODAS_PLANTILLAS = [...PLANTILLAS_TEXTO, ...PLANTILLAS_COMUNICACION]
 export function TextosListosView() {
   const org = getOrganizacion()
   const [propios, setPropios] = useState(org.textosPropios || {})
@@ -232,7 +236,7 @@ export function TextosListosView() {
   const [editar, setEditar] = useState(false)
   const [msg, setMsg] = useState('')
   const { valores } = useMemo(() => datosTextos(), [])
-  const base = PLANTILLAS_TEXTO.find((p) => p.id === sel)
+  const base = TODAS_PLANTILLAS.find((p) => p.id === sel)
   const plantilla = propios[sel] ?? base.texto
   const texto = rellenarPlantilla(plantilla, valores)
   function guardarPlantilla(v) {
@@ -244,7 +248,7 @@ export function TextosListosView() {
     <div>
       <PageHeader icon={MessageCircle} title="Textos listos" hint="Convocatoria, mensaje a familias, recordatorio, informe para el club y plan de partido, ya rellenos con tus datos. Lo que falte sale entre [corchetes] para que lo completes." />
       <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
-        {PLANTILLAS_TEXTO.map((p) => <button key={p.id} type="button" className={`chip${sel === p.id ? ' is-active' : ''}`} onClick={() => { setSel(p.id); setEditar(false); setMsg('') }}>{p.titulo}</button>)}
+        {TODAS_PLANTILLAS.map((p) => <button key={p.id} type="button" className={`chip${sel === p.id ? ' is-active' : ''}`} onClick={() => { setSel(p.id); setEditar(false); setMsg('') }}>{p.titulo}</button>)}
       </div>
       <section className="card" style={{ marginTop: 0 }}>
         {editar ? (
