@@ -155,7 +155,7 @@ export function contextoAsistente(id, s) {
     })
   }
   if (id === 'fisio') {
-    s.lesionesActivas.forEach((l) => L.push(`- Lesión activa: ${s.players.find((p) => p.id === l.playerId)?.nombre || '?'} — ${[l.zona, l.tipo].filter(Boolean).join(', ')}, desde ${l.fechaLesion || '?'}${l.fechaAltaEstimada ? `, alta estimada ${l.fechaAltaEstimada}` : ''}.`))
+    s.lesionesActivas.forEach((l) => L.push(`- Lesión activa: ${s.players.find((p) => p.id === l.playerId)?.nombre || '?'} — ${[l.nombre, l.zona, l.lado && l.lado.toLowerCase(), l.tipo].filter(Boolean).join(', ')}, desde ${l.fechaLesion || '?'}${l.fechaAltaEstimada ? `, alta estimada ${l.fechaAltaEstimada}` : ''}.`))
     s.dolorRepetido.forEach((d) => L.push(`- Dolor repetido: ${d.nombre} en ${d.zona} (${d.veces} respuestas).`))
   }
   if (id === 'segundo') {

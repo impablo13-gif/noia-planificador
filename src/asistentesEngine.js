@@ -313,6 +313,7 @@ export function promptAsistente({ asistente, cfg, org, contexto, avisos, pregunt
     lines.push('', '## Avisos que ha detectado la aplicación', ...avisos.map((a) => `- ${a.titulo}${a.detalle ? ` (${a.detalle})` : ''}`))
   }
   lines.push('', '## Lo que te pido', pregunta?.trim() || `Revisa la situación desde el punto de vista de ${asistente.rol}, dime qué es lo prioritario esta semana y dame un plan concreto (qué hacer, cuándo y cómo), con lo que pueda aplicar yo solo.`)
+  if (asistente.id === 'fisio') lines.push('', 'No tengo formación sanitaria: explícame todo con palabras sencillas, di qué es normal y qué señales exigen derivar al médico, y no diagnostiques: orienta y ayúdame a hacer las preguntas correctas al fisio o médico.')
   lines.push('', 'Si te falta un dato importante, pregúntamelo en vez de suponerlo. Responde en español, en listas o tablas, sin teoría de relleno.')
   return lines.join('\n')
 }

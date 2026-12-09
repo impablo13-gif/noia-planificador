@@ -1752,7 +1752,7 @@ input.depth-min { width: 44px !important; min-width: 0; height: 24px; padding: 1
 .cl-fig figcaption { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-500); margin-top: 2px; }
 .cl-relleno * { fill: color-mix(in srgb, var(--accent-500) 10%, var(--gray-200)); stroke: color-mix(in srgb, var(--accent-500) 10%, var(--gray-200)); }
 .cl-relleno rect { stroke-width: 0; }
-.cl-reg { --c: color-mix(in srgb, var(--accent-500) 20%, var(--gray-200)); cursor: pointer; outline: none; }
+.cl-reg { --c: #b4c0d0; cursor: pointer; outline: none; }
 .cl-reg circle, .cl-reg ellipse, .cl-reg rect { fill: var(--c); stroke: #fff; stroke-width: 1.5; transition: fill .15s; }
 .cl-reg line { stroke: var(--c); transition: stroke .15s; }
 .cl-reg.is-ninguna:hover, .cl-reg.is-ninguna:focus-visible { --c: color-mix(in srgb, var(--accent-500) 55%, var(--gray-200)); }

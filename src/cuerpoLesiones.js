@@ -3,7 +3,7 @@
 // en los dos lados, y las zonas centrales (pecho, espalda…) no tienen lado.
 
 export const ZONAS_CUERPO = [
-  'Cabeza', 'Cuello', 'Hombro', 'Pecho', 'Brazo', 'Codo', 'Antebrazo', 'Abdomen', 'Espalda', 'Lumbar',
+  'Cabeza', 'Cuello', 'Hombro', 'Pecho', 'Brazo', 'Codo', 'Antebrazo', 'Mano', 'Abdomen', 'Espalda', 'Lumbar',
   'Cadera', 'Ingle', 'Glúteo', 'Muslo', 'Isquios', 'Rodilla', 'Espinilla', 'Gemelo', 'Tobillo', 'Pie',
 ]
 // «Otra» sigue existiendo para lo que no cabe en el mapa.

@@ -72,7 +72,7 @@ export default function ClasificacionView() {
       if (!r.ok) throw new Error(`HTTP ${r.status}`)
       const d = leerClasificacionJson(await r.json())
       if (!d) throw new Error('El archivo no trae una tabla válida.')
-      updateOrganizacion({ clasificacionUrl: u.trim(), clasificacionTexto: d.texto, clasificacionFecha: hoy, clasificacionActualizada: d.actualizado, clasificacionForma: d.forma })
+      updateOrganizacion({ clasificacionUrl: u.trim(), clasificacionTexto: d.texto, clasificacionFecha: hoy, clasificacionActualizada: d.actualizado, clasificacionForma: d.forma, clasificacionEscudos: d.escudos })
       setTexto(d.texto); setPegadaEl(hoy); setAuto({ cargando: false, error: '', actualizado: d.actualizado })
     } catch (e) { setAuto((a) => ({ ...a, cargando: false, error: `No se pudo actualizar (${e.message}). Se mantiene la última tabla.` })) }
   }
@@ -130,7 +130,7 @@ export default function ClasificacionView() {
       {tabla.length > 0 && (
         <section className="card">
           <h3 className="card-title">Clasificación</h3>
-          <TablaClasificacion tabla={tabla} esMia={esMia} rivales={getOpponents()} escudoPropio={getClubCrestFileId()} proximo={proximo?.rival} forma={org.clasificacionForma} />
+          <TablaClasificacion tabla={tabla} esMia={esMia} rivales={getOpponents()} escudoPropio={getClubCrestFileId()} proximo={proximo?.rival} forma={org.clasificacionForma} escudos={org.clasificacionEscudos} />
         </section>
       )}
     </div>

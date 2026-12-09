@@ -1,7 +1,27 @@
-/* Formas poligonales del mapa del cuerpo y selector de zona del formulario */
-.cl-relleno polygon { stroke-width: 8; stroke-linejoin: round; }
-.cl-reg polygon { fill: var(--c); stroke: #fff; stroke-width: 1.5; stroke-linejoin: round; transition: fill .15s; }
-.cl-reg.is-sel polygon { stroke: var(--accent-700); stroke-width: 3; }
-.cl-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; max-width: 240px; margin: 0 auto; }
-.cl-selector .cl-fig svg { max-height: 250px; }
+/* Figura atlética del mapa del cuerpo y selector de zona del formulario */
+.cl-fig .cl-relleno path { fill: #7f8ea3; stroke: #7f8ea3; stroke-width: 3; stroke-linejoin: round; }
+.cl-fig .cl-reg path { transition: fill .15s; }
+.cl-fig .cl-reg .cl-reg__color { fill: var(--c); stroke: rgba(255, 255, 255, .55); stroke-width: .8; stroke-linejoin: round; }
+.cl-fig .cl-reg .cl-reg__vol { stroke: none; pointer-events: none; }
+.cl-fig .cl-reg.is-ninguna:hover, .cl-fig .cl-reg.is-ninguna:focus-visible { --c: color-mix(in srgb, var(--accent-500) 45%, #b4c0d0); }
+.cl-fig .cl-reg.is-sel .cl-reg__color { stroke: var(--accent-700); stroke-width: 2; }
+.cl-fig .cl-detalle path { fill: none; stroke: rgba(15, 23, 42, .3); stroke-width: .9; stroke-linecap: round; pointer-events: none; }
+.cl-punto { pointer-events: none; }
+.cl-punto circle { fill: var(--danger-600); stroke: #fff; stroke-width: 1.6; }
+.cl-punto.is-recuperacion circle { fill: var(--gold-600); }
+.cl-punto.is-alta circle { fill: var(--success-600); }
+.cl-punto--sel circle { fill: var(--accent-700); }
+.cl-punto--sel .cl-punto__onda { fill: none; stroke: var(--accent-700); stroke-width: 1.6; animation: cl-onda 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes cl-onda { from { transform: scale(.7); opacity: .9; } to { transform: scale(2.1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cl-punto--sel .cl-punto__onda { animation: none; } }
+.cl-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; max-width: 300px; margin: 0 auto; }
+.cl-selector .cl-fig svg { max-height: 300px; }
 .cl-selector__pie { text-align: center; font-size: 12.5px; margin: 4px 0 0; }
+.lesion-guia { border: 1px solid var(--gray-200); border-radius: 10px; padding: 8px 12px; background: color-mix(in srgb, var(--accent-500) 5%, transparent); }
+.lesion-guia > summary { cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.lesion-guia__lista { margin: 8px 0; display: grid; gap: 2px; }
+.lesion-guia__lista dt { font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-500); margin-top: 6px; }
+.lesion-guia__lista dd { margin: 0; font-size: 14px; }
+.lesion-guia__mas { margin: 6px 0 10px; font-size: 13.5px; }
+.lesion-guia__mas summary { cursor: pointer; color: var(--accent-700); }
+.lesion-guia__mas ul { margin: 2px 0 6px; padding-left: 18px; }

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { formaDeTablas } from '../scripts/rfef-clasificacion.mjs'
+import { formaDeTablas, escudosDesdeHtml } from '../scripts/rfef-clasificacion.mjs'
 
 // pos, equipo, Pts, [J G E P casa], [J G E P fuera], F, C
 const fila = (pos, eq, pts, hj, aj, gf, gc) => [pos, eq, pts, hj, 0, 0, 0, aj, 0, 0, 0, gf, gc].join('\t')
@@ -19,4 +19,9 @@ test('formaDeTablas: una jornada de descanso no añade partido', () => {
 
 test('formaDeTablas: sin tablas devuelve vacío', () => {
   assert.deepEqual(formaDeTablas([]), {})
+})
+
+test('escudosDesdeHtml: local (imagen antes del nombre) y visitante (nombre antes de la imagen)', () => {
+  const html = '<img src="https://x/a.png" class=escudo_widget2> </div><div><h4> &nbsp; Equipo A </h4></div> ... <h4> Equipo B </h4> </div> <div class=escudo_widgetV> <img src="https://x/b.png" class=escudo_widget2>'
+  assert.deepEqual(escudosDesdeHtml(html), { 'Equipo A': 'https://x/a.png', 'Equipo B': 'https://x/b.png' })
 })

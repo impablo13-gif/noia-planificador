@@ -3,40 +3,74 @@ import { Plus, Pencil, MousePointerClick } from 'lucide-react'
 import PlayerAvatar from './PlayerAvatar.jsx'
 import { estadoRegion, lesionesDeRegion, zonasFrecuentes } from '../cuerpoLesiones.js'
 import { diasEntre } from '../ideasRoles.js'
-import { FRENTE, ESPALDA, RELLENO } from '../cuerpoGeometria.js'
+import { FRENTE, ESPALDA, RELLENO, DETALLE_FRENTE, DETALLE_ESPALDA } from '../cuerpoGeometria.js'
 import './CuerpoLesiones.css'
 
 function Forma({ f, ...rest }) {
-  if (f.t === 'line') return <line x1={f.x1} y1={f.y1} x2={f.x2} y2={f.y2} strokeWidth={f.w} strokeLinecap="round" {...rest} />
-  if (f.t === 'circle') return <circle cx={f.cx} cy={f.cy} r={f.rad} {...rest} />
-  if (f.t === 'ellipse') return <ellipse cx={f.cx} cy={f.cy} rx={f.rx} ry={f.ry} {...rest} />
-  if (f.t === 'poly') return <polygon points={f.pts.map((p) => p.join(',')).join(' ')} {...rest} />
-  return <rect x={f.x} y={f.y} width={f.w} height={f.h} rx={f.rx} {...rest} />
+  return <path d={f.d} transform={f.m ? 'matrix(-1 0 0 1 200 0)' : undefined} {...rest} />
 }
 
 const BADGE = { Activa: 'badge-danger', 'En recuperación': 'badge-gold', 'De alta': 'badge-success' }
 export const nombreRegion = (zona, lado) => `${zona}${lado ? ` ${lado.toLowerCase()}` : ''}`
 
-export function Figura({ titulo, regiones, injuries, sel, soloActuales, onPick, onHover }) {
+// Coordenadas del clic dentro del dibujo (para colocar la marca donde se pulsó).
+function puntoDelClic(ev) {
+  const svg = ev.currentTarget.ownerSVGElement
+  const m = svg?.getScreenCTM()
+  if (!m || ev.clientX == null || (ev.detail === 0 && !ev.clientX)) return null
+  const p = svg.createSVGPoint()
+  p.x = ev.clientX; p.y = ev.clientY
+  const q = p.matrixTransform(m.inverse())
+  return { x: Math.round(q.x), y: Math.round(q.y) }
+}
+
+// `vista`: 'F' frente, 'E' espalda. `punto`: marca de la lesión que se está
+// registrando; `injuries` también pinta las marcas de las lesiones guardadas.
+export function Figura({ titulo, vista, regiones, injuries, sel, punto, soloActuales, onPick, onHover }) {
+  const detalle = vista === 'E' ? DETALLE_ESPALDA : DETALLE_FRENTE
+  const marcas = injuries.filter((i) => i.punto?.v === vista && (!soloActuales || i.estado !== 'De alta'))
   return (
     <figure className="cl-fig">
       <svg viewBox="0 0 200 424" role="group" aria-label={`Cuerpo, vista ${titulo.toLowerCase()}`}>
+        <defs>
+          <linearGradient id="cl-vol" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stopColor="#0f172a" stopOpacity=".34" />
+            <stop offset=".32" stopColor="#0f172a" stopOpacity="0" />
+            <stop offset=".62" stopColor="#fff" stopOpacity=".1" />
+            <stop offset="1" stopColor="#0f172a" stopOpacity=".34" />
+          </linearGradient>
+        </defs>
         <g className="cl-relleno">{RELLENO.map((f, i) => <Forma key={i} f={f} />)}</g>
         {regiones.map((g, i) => {
           const e = estadoRegion(injuries, g.zona, g.lado, { soloActuales })
           const elegida = sel && sel.zona === g.zona && (!sel.lado || sel.lado === g.lado)
-          const detalle = [e.activas && `${e.activas} activa${e.activas > 1 ? 's' : ''}`, e.recuperacion && `${e.recuperacion} en recuperación`, !soloActuales && e.altas && `${e.altas} con alta`].filter(Boolean).join(', ')
-          const txt = `${nombreRegion(g.zona, g.lado)}${detalle ? ` · ${detalle}` : ''}`
+          const det = [e.activas && `${e.activas} activa${e.activas > 1 ? 's' : ''}`, e.recuperacion && `${e.recuperacion} en recuperación`, !soloActuales && e.altas && `${e.altas} con alta`].filter(Boolean).join(', ')
+          const txt = `${nombreRegion(g.zona, g.lado)}${det ? ` · ${det}` : ''}`
+          const elegir = (ev, conPunto) => onPick(g.zona, g.lado, { v: vista, ...((conPunto && puntoDelClic(ev)) || { x: g.c[0], y: g.c[1] }) })
           return (
             <g key={i} role="button" tabIndex={0} aria-label={txt} aria-pressed={!!elegida}
               className={`cl-reg is-${e.estado}${elegida ? ' is-sel' : ''}`}
-              onClick={() => onPick(g.zona, g.lado)}
-              onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onPick(g.zona, g.lado) } }}
+              onClick={(ev) => elegir(ev, true)}
+              onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); elegir(ev, false) } }}
               onMouseEnter={() => onHover(txt)} onMouseLeave={() => onHover('')} onFocus={() => onHover(txt)} onBlur={() => onHover('')}>
-              <Forma f={g} />
+              <Forma f={g} className="cl-reg__color" />
+              <Forma f={g} className="cl-reg__vol" fill="url(#cl-vol)" />
             </g>
           )
         })}
+        <g className="cl-detalle" aria-hidden="true">{detalle.map((f, i) => <Forma key={i} f={f} />)}</g>
+        {marcas.map((i) => (
+          <g key={i.id} className={`cl-punto is-${i.estado === 'Activa' ? 'activa' : i.estado === 'En recuperación' ? 'recuperacion' : 'alta'}`}>
+            <title>{i.nombre || `${i.zona}${i.tipo ? ` · ${i.tipo}` : ''}`}</title>
+            <circle cx={i.punto.x} cy={i.punto.y} r="4.5" />
+          </g>
+        ))}
+        {punto?.v === vista && (
+          <g className="cl-punto cl-punto--sel" aria-hidden="true">
+            <circle className="cl-punto__onda" cx={punto.x} cy={punto.y} r="6" />
+            <circle cx={punto.x} cy={punto.y} r="4.5" />
+          </g>
+        )}
       </svg>
       <figcaption>{titulo}</figcaption>
     </figure>
@@ -56,7 +90,7 @@ export default function CuerpoLesiones({ injuries, players, hoy, onNueva, onEdit
   const enSel = sel ? lesionesDeRegion(visibles, sel.zona, sel.lado).filter((i) => !soloActuales || i.estado !== 'De alta') : []
   const activas = visibles.filter((i) => i.estado === 'Activa').length
   const recup = visibles.filter((i) => i.estado === 'En recuperación').length
-  const pick = (zona, lado) => setSel((s) => (s && s.zona === zona && s.lado === lado ? null : { zona, lado }))
+  const pick = (zona, lado, punto) => setSel((s) => (s && s.zona === zona && s.lado === lado ? null : { zona, lado, punto }))
 
   return (
     <section className="cl card" aria-label="Mapa del cuerpo">
@@ -79,8 +113,8 @@ export default function CuerpoLesiones({ injuries, players, hoy, onNueva, onEdit
 
       <div className="cl__cuerpo">
         <div className="cl__figuras">
-          <Figura titulo="Frente" regiones={FRENTE} injuries={visibles} sel={sel} soloActuales={soloActuales} onPick={pick} onHover={setHover} />
-          <Figura titulo="Espalda" regiones={ESPALDA} injuries={visibles} sel={sel} soloActuales={soloActuales} onPick={pick} onHover={setHover} />
+          <Figura titulo="Frente" vista="F" regiones={FRENTE} injuries={visibles} sel={sel} punto={sel?.punto} soloActuales={soloActuales} onPick={pick} onHover={setHover} />
+          <Figura titulo="Espalda" vista="E" regiones={ESPALDA} injuries={visibles} sel={sel} punto={sel?.punto} soloActuales={soloActuales} onPick={pick} onHover={setHover} />
         </div>
 
         <aside className="cl__panel">
@@ -102,7 +136,7 @@ export default function CuerpoLesiones({ injuries, players, hoy, onNueva, onEdit
                         <PlayerAvatar fileId={p?.fotoFileId} size="sm" />
                         <div style={{ minWidth: 0, flex: 1 }}>
                           <strong>{p?.nombre || 'Jugador eliminado'}</strong>
-                          <span className="muted"> · {i.tipo}{i.lado ? ` · ${i.lado.toLowerCase()}` : ''}</span>
+                          <span className="muted"> · {i.nombre || i.tipo}{i.lado ? ` · ${i.lado.toLowerCase()}` : ''}</span>
                           <div className="cl__meta">
                             <span className={`badge ${BADGE[i.estado] || 'badge-gray'}`}>{i.estado}</span>
                             {i.fechaLesion && <span className="muted">hace {Math.max(0, diasEntre(i.fechaLesion, hoy))} d</span>}
@@ -115,7 +149,7 @@ export default function CuerpoLesiones({ injuries, players, hoy, onNueva, onEdit
                   })}
                 </ul>
               )}
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => onNueva({ zona: sel.zona, lado: sel.lado || '', playerId: jugador || undefined })}>
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => onNueva({ zona: sel.zona, lado: sel.lado || '', punto: sel.punto, playerId: jugador || undefined })}>
                 <Plus size={14} /> Registrar lesión en {nombreRegion(sel.zona, sel.lado).toLowerCase()}
               </button>
             </>

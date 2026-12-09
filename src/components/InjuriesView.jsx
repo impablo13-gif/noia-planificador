@@ -91,7 +91,7 @@ export default function InjuriesView() {
                   <PlayerAvatar fileId={p?.fotoFileId} />
                   <div>
                     <div className="tile-card__name">{p?.nombre || 'Jugador eliminado'}</div>
-                    <div className="tile-card__meta">{i.zona} · {i.tipo}</div>
+                    <div className="tile-card__meta">{i.nombre ? `${i.nombre} · ${i.zona}` : `${i.zona} · ${i.tipo}`}</div>
                   </div>
                 </div>
                 <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
